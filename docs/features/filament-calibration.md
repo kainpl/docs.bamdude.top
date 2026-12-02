@@ -66,6 +66,8 @@ Three pressure-advance modes, all **fully production**:
 
 All three follow the full flow: slice → FTP → print → save dialog → K-profile saved and bound to the AMS slot.
 
+Outside the X1 series a printer keeps 16 pressure-advance results per nozzle. With 16 already there, **PA Line** and **PA Pattern** ask first, as Bambu Studio does — you can delete old results in **Calibration History**, or continue, in which case the calibration runs but the printer keeps no new history entry.
+
 ### Towers
 
 | Mode | What it prints |
@@ -81,25 +83,36 @@ All four are **production**. They are print-and-eyeball calibrations: the operat
 
 A two-pass test that calibrates the filament's flow ratio — the multiplier that scales every extrusion move so the right amount of plastic comes out. **Pass 1** (coarse) prints a plate of 9 patches at modifiers from −20 % to +20 % in 5 % steps centred on your filament's current `filament_flow_ratio`. The operator picks the smoothest patch in the wizard's coarse-save dialog; **pass 2** (fine) then prints 10 patches at modifiers from −9 % to 0 %, centred on the coarse pick. The final flow ratio is `coarse_pick × (100 + fine_modifier) / 100` — written into the calibration history and ready to copy into the slicer's filament profile.
 
-The baseline the test prints at is the picked filament preset's `filament_flow_ratio`, auto-prefilled in the verify-download page when the preset is local or resolvable; the operator can also override it to test from a fresh `1.0` without editing the slicer profile.
+Pass 1 prints at the picked filament preset's `filament_flow_ratio`; pass 2 prints at your coarse pick.
 
 **Production.** The wizard's two-pass auto-dispatch runs end-to-end — pass 1 slices, prints, you pick the block, pass 2 slices automatically with the picked baseline, prints, you pick the block, the wizard saves.
 
-### In development
+### Automatic (printer-measured) { #automatic }
 
-Only **Auto** (lidar-driven, X1 / H2D Pro) calibration is still rolling out. It appears greyed-out in the wizard on supported printers until it lands.
+Two modes are run by the printer itself: it prints a short test, measures it and reports the result, which you review on the **Review auto-calibration results** page and save. They appear only on a printer that can run them — the model's own configuration and the flags the printer reports decide that, as in Bambu Studio — and are hidden elsewhere.
+
+- **Auto Flow Rate** — the printer measures the printed lines and reports a flow ratio per filament.
+- **Auto PA** — the printer measures and computes the pressure-advance K (and N) per filament.
+
+Before **Auto PA** starts, BamDude runs the checks Bambu Studio runs and refuses with the reason when one fails: a TPU nozzle, TPU 90A or TPU 85A filament, an extruder the printer does not have or a Bowden one, a 0.2 mm nozzle, or a nozzle size or type in the wizard that does not match the nozzle fitted on the printer.
+
+**Auto PA** runs in one of two ways, the one Bambu Studio uses on that printer:
+
+- On the X1 series and the A1 family it is the printer's own run — pick the filament and start.
+- Printers that report Bambu Studio's newer method (the X2D among them) get it as a short calibration print the printer measures while printing. Pick the slicer, plate and presets as for a manual mode, and one filament per run. When the print ends, the result appears on the review page. The print is sent under the name Bambu Studio uses for it, so it shows on the printer as `auto_pa_line_calib_mode`.
+
+Printers with a nozzle rack (H2C, H3C, P3C) are not offered the newer method yet.
 
 ---
 
 ## :material-state-machine: Mode lifecycle
 
-Every mode is in one of three states. This is how BamDude rolls a calibration mode out safely — modes graduate from `disabled` through `verification` to `production`.
+Every mode is in one of two states.
 
 | State | In the wizard | Meaning |
 |---|---|---|
 | `disabled` | Greyed out, not selectable | Not yet shipped in this build. |
-| `verification` | Selectable, with a **Download sliced 3MF** button | Transitional sign-off state. An operator can download the wizard's sliced output and diff it against Bambu Studio desktop before the mode is trusted to drive a real print. |
-| `production` | Full wizard flow | Slice → FTP → print → save. The mode is trusted. |
+| `production` | Full wizard flow | Slice → FTP → print → save, or the printer's own automatic run. |
 
 ---
 
@@ -188,9 +201,9 @@ The manual modes print and their result is saved as on any printer: to the
 printer's K-profile table under the hotend that measured it, and selected on
 the calibrated slot. Automatic flow calibration runs where the printer offers
 it; its review page names each result by its PrintTool and hotend —
-`3 | 0.4 mm Standard Flow`. Automatic pressure advance stays off, as on every
-printer. A calibration printed before this support keeps its earlier finish
-page.
+`3 | 0.4 mm Standard Flow`. Automatic pressure advance is offered only where the
+printer runs Bambu Studio's classic method — see [Automatic](#automatic). A
+calibration printed before this support keeps its earlier finish page.
 
 ---
 
@@ -207,7 +220,15 @@ page.
 
 **A mode is greyed out**
 
-- The mode is in the `disabled` state in this build — it has not shipped yet. Auto (lidar-driven) calibration rolls out separately; check the changelog for the build that enables it.
+- The mode is in the `disabled` state in this build — it has not shipped yet.
+
+**Auto PA or Auto Flow Rate is missing**
+
+- The printer does not report that it can run it, or (for **Auto PA**) it is a printer with a nozzle rack, where Bambu Studio's newer method is not supported yet. See [Automatic](#automatic).
+
+**Auto PA is refused before it starts**
+
+- The message names the reason — a TPU nozzle or filament, a Bowden extruder, a 0.2 mm nozzle, or a nozzle size or type that does not match the printer. Fix the wizard's nozzle settings to match the printer, or use a manual pressure-advance mode.
 
 **Calibration print didn't dispatch**
 
