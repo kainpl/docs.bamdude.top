@@ -223,7 +223,7 @@ The check response carries `is_prerelease`, `latest_version` and `update_method`
 - Accepts an optional `tag_name` body field — the frontend passes back what it just got from `/check` so apply hits the exact release the user saw.
 - Resolves to a `vX.Y.Z[bN]` git ref via `_resolve_git_ref()` (handles both `v`-prefixed and bare forms).
 - Runs `git fetch origin --tags --prune --force` followed by `git reset --hard refs/tags/<ref>`. This works for **any tag regardless of branch** — beta tags live on `dev`, not `main`.
-- Installs Python deps (`pip install -r requirements.lock`, or `requirements.txt` on a checkout from before the lock), provisions the pinned part-render Node.js runtime, refreshes the STEP preview component when it is enabled (if that fails, the UI says the component was not updated while BamDude itself was), and rebuilds the frontend bundle (`npm install && npm run build`) when npm is available.
+- Installs Python deps (`pip install -r requirements.lock`, or `requirements.txt` on a checkout from before the lock), provisions the pinned part-render Node.js runtime, refreshes the STEP preview component when it is enabled (if that fails, the UI says the component was not updated while BamDude itself was), and, when npm is available, rebuilds the frontend bundle (`npm ci && npm run build`) and the AI client packages, as `update.sh` does; a failed AI client build only marks those packages unavailable.
 - Takes no backup and restarts nothing: when it reports *Update complete! Please restart the application.*, restart the service yourself (`sudo systemctl restart bamdude`).
 
 The endpoint requires `settings:update`. Trigger from **Settings → General → Updates → Install Update** when an update is shown as available.
@@ -240,13 +240,13 @@ The endpoint requires `settings:update`. Trigger from **Settings → General →
 
 Docker installs reject `/apply` with `is_docker: True` — running `git fetch` / `pip install` / `npm build` inside a live container would corrupt the image. Instead, the UI surfaces two side-by-side blocks with concrete commands using the resolved `latest_version` + `is_prerelease`:
 
-**Image-based (typical)** — the UI pins the exact version it found; `kainpl/bamdude` (Docker Hub) and `ghcr.io/kainpl/bamdude` (the shipped compose) carry the same tags. When the **Compose directory (on the host)** field or `BAMDUDE_COMPOSE_DIR` names your compose folder, the commands start with `cd` into it:
+**Image-based (typical)** — the UI pins the exact version it found, in the image name of the shipped compose (`ghcr.io/kainpl/bamdude`); `kainpl/bamdude` on Docker Hub carries the same tags. When the **Compose directory (on the host)** field or `BAMDUDE_COMPOSE_DIR` names your compose folder, the commands start with `cd` into it:
 
 ```yaml
 # docker-compose.yml
-image: kainpl/bamdude:0.7.5b1     # for betas — explicit pin required
+image: ghcr.io/kainpl/bamdude:0.7.5b1     # for betas — explicit pin required
 # OR
-image: kainpl/bamdude:0.7.4       # the stable release found
+image: ghcr.io/kainpl/bamdude:0.7.4       # the stable release found
 ```
 
 ```bash

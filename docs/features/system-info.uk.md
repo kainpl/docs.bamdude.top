@@ -223,7 +223,7 @@ Check-response несе `is_prerelease`, `latest_version` і `update_method` (`g
 - Приймає опційний `tag_name` body field — frontend передає те, що тільки що отримав з `/check`, щоб apply ударив exact-реліз який юзер бачив.
 - Резолвить у `vX.Y.Z[bN]` git-ref через `_resolve_git_ref()` (працює і з `v`-prefixed і з bare формами).
 - Виконує `git fetch origin --tags --prune --force` потім `git reset --hard refs/tags/<ref>`. Працює для **будь-якого tag незалежно від гілки** — бета-теги живуть на `dev`, не `main`.
-- Встановлює Python-deps (`pip install -r requirements.lock` або `requirements.txt` на чекауті, старшому за lock), ставить закріплений Node.js рендерера деталей, оновлює компонент прев'ю STEP, якщо він увімкнений (якщо це не вдалося, UI каже, що компонент не оновлено, а сам BamDude — так), і ребілдить frontend-бандл (`npm install && npm run build`) коли npm доступний.
+- Встановлює Python-deps (`pip install -r requirements.lock` або `requirements.txt` на чекауті, старшому за lock), ставить закріплений Node.js рендерера деталей, оновлює компонент прев'ю STEP, якщо він увімкнений (якщо це не вдалося, UI каже, що компонент не оновлено, а сам BamDude — так), і, коли npm доступний, ребілдить frontend-бандл (`npm ci && npm run build`) та пакети AI-клієнтів, як `update.sh`; невдала збірка пакетів AI-клієнтів лише позначає їх недоступними.
 - Не робить backup і нічого не перезапускає: коли вона пише *Update complete! Please restart the application.*, перезапусти сервіс сам (`sudo systemctl restart bamdude`).
 
 Endpoint потребує `settings:update`. Запуск з **Налаштування → Загальне → Оновлення → Встановити оновлення**, коли оновлення показано як доступне.
@@ -240,13 +240,13 @@ Endpoint потребує `settings:update`. Запуск з **Налаштув�
 
 Docker-інсталам `/apply` відмовляє з `is_docker: True` — запуск `git fetch` / `pip install` / `npm build` всередині запущеного контейнера зіпсує image. Замість того UI surface-ить дві бокові секції з конкретними командами що використовують resolved `latest_version` + `is_prerelease`:
 
-**Image-based (типове)** — UI пінить ту версію, яку знайшов; `kainpl/bamdude` (Docker Hub) і `ghcr.io/kainpl/bamdude` (штатний compose) несуть ті самі теги. Коли поле **Тека з compose-файлом (на хості)** або `BAMDUDE_COMPOSE_DIR` називає теку з compose, команди починаються з `cd` у неї:
+**Image-based (типове)** — UI пінить ту версію, яку знайшов, в імені образу штатного compose (`ghcr.io/kainpl/bamdude`); `kainpl/bamdude` на Docker Hub несе ті самі теги. Коли поле **Тека з compose-файлом (на хості)** або `BAMDUDE_COMPOSE_DIR` називає теку з compose, команди починаються з `cd` у неї:
 
 ```yaml
 # docker-compose.yml
-image: kainpl/bamdude:0.7.5b1     # для бет — явний пін обов'язковий
+image: ghcr.io/kainpl/bamdude:0.7.5b1     # для бет — явний пін обов'язковий
 # АБО
-image: kainpl/bamdude:0.7.4       # знайдений стабільний реліз
+image: ghcr.io/kainpl/bamdude:0.7.4       # знайдений стабільний реліз
 ```
 
 ```bash

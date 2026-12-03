@@ -428,7 +428,7 @@ The version you roll back to **must be the one that created the backup** — oth
 
 The DB file lives at `data/bamdude.db`. SQLite pragmas: WAL journal, 15 s busy timeout, NORMAL synchronous. WAL means there's also `bamdude.db-wal` and `bamdude.db-shm` next to the main file — back up all three together (or stop the service first so the WAL is checkpointed into the main file).
 
-If a `bambuddy.db` (or `bambutrack.db`) written by **BamDude 3.0.1** is in the data directory, BamDude recognises it as its own and renames it to `bamdude.db` on start, before any migration runs — **replacing a `bamdude.db` that is already there**, so don't leave an old 3.0.1 file lying in `data/` — that is how native installs swapping the binary in-place carry their data forward. An upstream *Bambuddy* file is neither renamed nor read; see [Coming from Bambuddy](#coming-from-bambuddy).
+If a `bambuddy.db` (or `bambutrack.db`) written by **BamDude 3.0.1** is in the data directory, BamDude recognises it as its own and renames it to `bamdude.db` on start, before any migration runs — that is how native installs swapping the binary in-place carry their data forward. It takes the place only of an empty `bamdude.db`: when the `bamdude.db` already there holds data, that database stays in use, the 3.0.1 file is left untouched, and every start names it in the log as not in use — remove it once you no longer need it. An upstream *Bambuddy* file is neither renamed nor read; see [Coming from Bambuddy](#coming-from-bambuddy).
 
 ### PostgreSQL — bundled or your own
 
@@ -752,7 +752,7 @@ volumes:
 
 ### Why our legacy-DB rename doesn't always fire
 
-BamDude's startup (`migrations/__init__.py`) renames `bambuddy.db` / `bambutrack.db` to `bamdude.db` — but **only when the file is BamDude's own 3.0.1-era database**, which it recognises by the `telegram_chats` table inside it. A genuine upstream *Bambuddy* file is left untouched and merely named in the log; see [Coming from Bambuddy](#coming-from-bambuddy). For a 3.0.1 file the rename then **only fires when the legacy file is inside the new container's `/app/data`** — i.e. when the volume mount is correct. If the new container is reading from a fresh empty volume (Scenarios A, C, D, E), there is no legacy file to rename in the first place; the rename logic is irrelevant.
+BamDude's startup (`migrations/__init__.py`) renames `bambuddy.db` / `bambutrack.db` to `bamdude.db` — but **only when the file is BamDude's own 3.0.1-era database**, which it recognises by the `telegram_chats` table inside it. A genuine upstream *Bambuddy* file is left untouched and merely named in the log; see [Coming from Bambuddy](#coming-from-bambuddy). For a 3.0.1 file the rename then **only fires when the legacy file is inside the new container's `/app/data`** — i.e. when the volume mount is correct — and no `bamdude.db` holding data is already there. If the new container is reading from a fresh empty volume (Scenarios A, C, D, E), there is no legacy file to rename in the first place; the rename logic is irrelevant.
 
 The fix is always the same shape: get the new container reading from the volume that holds your data, by either pointing at the existing volume (`external: true`) or copying the data into the new one.
 
