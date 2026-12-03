@@ -205,6 +205,18 @@ Docker Compose v2 додає до named-volumes префікс **імені пр
 
 ---
 
+## :material-license: Ліцензії
+
+Образ несе ліцензію BamDude і сторонні ліцензії в `/app`:
+
+```bash
+docker exec bamdude cat /app/THIRD_PARTY_NOTICES.txt
+```
+
+`/app/THIRD_PARTY_NOTICES.txt` перелічує Python-пакети, JavaScript-пакети вебінтерфейсу, Node.js, Tailscale, шрифти й ресурси Bambu Studio з текстом кожної ліцензії, а також кожен пакет Debian в образі з версією і вихідним пакетом. Ліцензія кожного пакета Debian лежить у `/usr/share/doc/<пакет>/copyright`; його джерело — вихідний пакет Debian тієї самої версії (sources.debian.org, snapshot.debian.org), а на початку файла є письмова пропозиція надати джерела GPL-частин. **Налаштування → Загальне → Оновлення → Ліцензії** показує ці самі два файли.
+
+---
+
 ## :material-server: Розширені налаштування
 
 ### Зворотний проксі (Nginx)

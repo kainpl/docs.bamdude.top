@@ -205,6 +205,18 @@ Docker Compose v2 prefixes named volumes with the **project name** (the basename
 
 ---
 
+## :material-license: Licences
+
+The image carries BamDude's licence and its third-party notices in `/app`:
+
+```bash
+docker exec bamdude cat /app/THIRD_PARTY_NOTICES.txt
+```
+
+`/app/THIRD_PARTY_NOTICES.txt` lists the Python packages, the web interface's JavaScript packages, Node.js, Tailscale, the fonts and the Bambu Studio resources with each licence's text, and every Debian package of the image with its version and source package. The licence of each Debian package stays in `/usr/share/doc/<package>/copyright`; its source is the Debian source package of that version (sources.debian.org, snapshot.debian.org), and the file ends its first part with a written offer of the source of the GPL parts. **Settings → General → Updates → Licences** shows the same two files.
+
+---
+
 ## :material-server: Advanced Setups
 
 ### Reverse Proxy (Nginx)

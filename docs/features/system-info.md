@@ -228,6 +228,10 @@ The check response carries `is_prerelease`, `is_docker`, and `latest_version` so
 
 The endpoint requires `settings:update`. Trigger from **Settings → General → Updates → Install Update** when an update is shown as available.
 
+### Licences
+
+**Settings → General → Updates → Licences** opens BamDude's licence and the installation's third-party notices. `GET /api/v1/about/licenses/{kind}` (`kind` = `third-party` or `license`, permission `settings:read`) returns `{name, text}` from where the distribution put the files: `/app` in the Docker image, the install folder on Windows. A copy run from the source code has no notices file and answers 404 with `{"error": "notices_not_shipped"}`.
+
 ### Docker installs
 
 Docker installs reject `/apply` with `is_docker: True` — running `git fetch` / `pip install` / `npm build` inside a live container would corrupt the image. Instead, the UI surfaces two side-by-side blocks with concrete commands using the resolved `latest_version` + `is_prerelease`:

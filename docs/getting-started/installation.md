@@ -137,7 +137,7 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ## :material-microsoft-windows: Windows (native installer)
 
-Windows 10/11 has a self-contained **`.exe` installer** — no Docker, no WSL, and **no separate Python or Node install**. The setup bundles an embedded Python runtime, a static `ffmpeg` and the pinned Node.js that renders part thumbnails (about 21 MiB of the installer; measured 2026-10-12, Node v24.17.0), lays everything down, and registers BamDude as a **Windows Service** that starts on boot.
+Windows 10/11 has a self-contained **`.exe` installer** — no Docker, no WSL, and **no separate Python or Node install**. The setup bundles an embedded Python runtime, a fixed `ffmpeg` build and the pinned Node.js that renders part thumbnails (about 21 MiB of the installer; measured 2026-10-12, Node v24.17.0), lays everything down, and registers BamDude as a **Windows Service** that starts on boot.
 
 The installer also carries the component that makes [STEP thumbnails](../features/file-manager.md#step-thumbnails) (about 167 MB installed) and checks it — a real STEP turned into a picture — before it starts the service: an install whose component fails that check leaves the service stopped and says so, instead of starting with a broken one. Its copyleft parts have their source published with every release; see [STEP previews](#step-previews) above.
 
@@ -155,8 +155,11 @@ That's it — the service is already running.
 | What | Where |
 |------|-------|
 | **Program files** (embedded Python 3.12, backend + pre-built frontend, NSSM, ffmpeg) | `C:\Program Files\BamDude` |
+| **Licences** — BamDude's `LICENSE.txt` and `THIRD_PARTY_NOTICES.txt` | `C:\Program Files\BamDude` |
 | **Your data** (database, archives, plate calibration) | `C:\ProgramData\BamDude\data` |
 | **Logs** | `C:\ProgramData\BamDude\logs` |
+
+`THIRD_PARTY_NOTICES.txt` lists everything else the installer carries — Python and its packages, the web interface's JavaScript packages, Node.js, ffmpeg, NSSM, the fonts, the Bambu Studio resources — with each licence's text, where to get the source of the GPL parts (ffmpeg) and a written offer of it. **Settings → General → Updates → Licences** shows the same two files.
 
 The installer also adds Start-Menu shortcuts (**Open BamDude Dashboard**, **BamDude Logs**, **Uninstall**), an optional desktop shortcut, and — if you leave the box ticked — a **Windows Firewall** rule opening port `8000`.
 

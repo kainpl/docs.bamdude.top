@@ -137,7 +137,7 @@ sudo install/step-preview.sh status    # checks that it really renders, and says
 
 ## :material-microsoft-windows: Windows (нативний інсталятор)
 
-Для Windows 10/11 є самодостатній **`.exe`-інсталятор** — без Docker, без WSL і **без окремого встановлення Python чи Node**. Setup несе в собі embedded Python runtime, статичний `ffmpeg` і закріплений Node.js, що рендерить мініатюри деталей (близько 21 МіБ інсталятора; заміряно 2026-10-12, Node v24.17.0), розкладає все по місцях і реєструє BamDude як **Windows Service**, що стартує при завантаженні системи.
+Для Windows 10/11 є самодостатній **`.exe`-інсталятор** — без Docker, без WSL і **без окремого встановлення Python чи Node**. Setup несе в собі embedded Python runtime, закріплену збірку `ffmpeg` і закріплений Node.js, що рендерить мініатюри деталей (близько 21 МіБ інсталятора; заміряно 2026-10-12, Node v24.17.0), розкладає все по місцях і реєструє BamDude як **Windows Service**, що стартує при завантаженні системи.
 
 Інсталятор несе ще й компонент, що створює [мініатюри STEP](../features/file-manager.uk.md#step-thumbnails) (близько 167 МБ після встановлення), і перевіряє його — справжній STEP, перетворений на картинку, — перш ніж запустити службу: інсталяція, чий компонент цю перевірку не проходить, лишає службу зупиненою і каже про це, а не стартує зі зламаним компонентом. Вихідний код його copyleft-частин публікується з кожним релізом; див. [Прев’ю STEP](#step-previews) вище.
 
@@ -155,8 +155,11 @@ sudo install/step-preview.sh status    # checks that it really renders, and says
 | Що | Куди |
 |----|------|
 | **Файли програми** (embedded Python 3.12, backend + зібраний frontend, NSSM, ffmpeg) | `C:\Program Files\BamDude` |
+| **Ліцензії** — `LICENSE.txt` BamDude і `THIRD_PARTY_NOTICES.txt` | `C:\Program Files\BamDude` |
 | **Твої дані** (база, архіви, plate calibration) | `C:\ProgramData\BamDude\data` |
 | **Логи** | `C:\ProgramData\BamDude\logs` |
+
+`THIRD_PARTY_NOTICES.txt` перелічує все інше, що несе інсталятор, — Python і його пакети, JavaScript-пакети вебінтерфейсу, Node.js, ffmpeg, NSSM, шрифти, ресурси Bambu Studio — з текстом кожної ліцензії, адресою джерел GPL-частин (ffmpeg) і письмовою пропозицією їх надати. **Налаштування → Загальне → Оновлення → Ліцензії** показує ці самі два файли.
 
 Інсталятор також додає ярлики в Start-Menu (**Open BamDude Dashboard**, **BamDude Logs**, **Uninstall**), опціональний ярлик на робочому столі, і — якщо не знімати галочку — правило **Windows Firewall**, що відкриває порт `8000`.
 

@@ -228,6 +228,10 @@ Check-response несе `is_prerelease`, `is_docker`, `latest_version` — UI р
 
 Endpoint потребує `settings:update`. Запуск з **Налаштування → Загальне → Оновлення → Встановити оновлення**, коли оновлення показано як доступне.
 
+### Ліцензії
+
+**Налаштування → Загальне → Оновлення → Ліцензії** відкриває ліцензію BamDude і сторонні ліцензії установки. `GET /api/v1/about/licenses/{kind}` (`kind` = `third-party` або `license`, дозвіл `settings:read`) повертає `{name, text}` з місця, куди їх поклала поставка: `/app` у Docker-образі, тека встановлення у Windows. Копія, запущена з вихідного коду, файла сторонніх ліцензій не має і відповідає 404 з `{"error": "notices_not_shipped"}`.
+
 ### Docker-інстали
 
 Docker-інсталам `/apply` відмовляє з `is_docker: True` — запуск `git fetch` / `pip install` / `npm build` всередині запущеного контейнера зіпсує image. Замість того UI surface-ить дві бокові секції з конкретними командами що використовують resolved `latest_version` + `is_prerelease`:
