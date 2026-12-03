@@ -230,6 +230,10 @@ calibration printed before this support keeps its earlier finish page.
 
 - The message names the reason — a TPU nozzle or filament, a Bowden extruder, a 0.2 mm nozzle, or a nozzle size or type that does not match the printer. Fix the wizard's nozzle settings to match the printer, or use a manual pressure-advance mode.
 
+**Auto PA finished but returned no result**
+
+- The printer printed the line but reported no measurement, so the review page has nothing to save and offers **Close without saving**. Check that the line printed cleanly on the plate and run the calibration again.
+
 **Calibration print didn't dispatch**
 
 - The wizard slices through a slicer sidecar. Confirm the OrcaSlicer or Bambu Studio sidecar is configured and reachable under **Settings**.
