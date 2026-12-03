@@ -338,7 +338,7 @@ POST /api/v1/printers/{id}/bed-jog?distance=N
 
 There is no `force` parameter; a stray `?force=true` from an old client is ignored. A move is never wrapped in `M211 S0` … `M211 S1` — a command form that does not exist in Bambu's firmware dialect (there, bare `M211 S` means *push* the endstop state and `M211 R` means *pop* it) — so no manual move runs without the soft endstops being explicitly enabled.
 
-Step selector in the popover: `1 / 10 / 50 mm`. Only enabled when the printer is **not** running a print.
+Step selector in the popover: `1 / 10 mm`, Bambu Studio's two steps — on printers that take Studio's newer jog command the move carries only a direction and a coarse/fine flag (cut at 10 mm), not a distance, so a larger step would still move 10 mm. Only enabled when the printer is **not** running a print. The arrows wait until the previous move has been answered.
 
 The same axis is also in the **Motion Control** window below, together with X, Y and the extruder. Both go through one implementation, so the direction handling and the endstop sequence cannot drift apart. On a bed-slinger both label the control **Z** and speak of the toolhead rather than the plate — that is the part that moves on Z there, and it is how Bambu Studio labels it.
 
