@@ -98,7 +98,7 @@ Use this after manual on-printer calibration — it pulls the freshly-tuned valu
 
 The printer reports the nozzle size **once**, on the envelope of its reply — each reply is the complete profile table for one nozzle diameter. On single-nozzle models the individual profile entries carry no size at all, so a profile's size is read from that envelope; the H2D's firmware repeats the size on every entry. BamDude files each reply under its own diameter, so a profile made for a **0.6 or 0.8 mm nozzle** is listed, edited and deleted as that size. The size is more than a label:
 
-- Editing a profile is delete-and-re-add on single-nozzle printers, and the dialog rebuilds the nozzle fields from the profile's own size — saving an untouched 0.6 mm profile stores it back as 0.6 mm.
+- Editing a profile changes that row in place on every printer, as Bambu Studio does, and the dialog rebuilds the nozzle fields from the profile's own size — saving an untouched 0.6 mm profile stores it back as 0.6 mm.
 - Deleting a profile aims the command at that profile's nozzle.
 - Assigning a spool's saved calibration to an AMS slot matches on nozzle size (and extruder), so the slot gets the printer's entry for the nozzle it actually feeds.
 
@@ -137,7 +137,7 @@ Each profile still names the PrintTool whose hotend measured it. The K-Profiles 
 
 ## :material-pencil: Editing K-profiles & value guidelines
 
-Click any profile row to edit. The K-factor field accepts a decimal number; typical starting points per material:
+Click any profile row to edit. The K-factor field accepts a decimal number. An edit keeps the profile's N coefficient — a printer-measured profile has one of its own — and a new profile is filed under the filament's preset for that printer and nozzle, as Bambu Studio files it. Typical starting points per material:
 
 | Material | Typical K range |
 |----------|:--------------:|
@@ -188,9 +188,9 @@ After running flow / pressure-advance calibration on the printer:
 2. Either **Fetch from Printer** (if the printer stored the result) or add it manually.
 3. The profile is now reusable across slicer round-trips.
 
-### Bundle import
+### From an export file
 
-Drop in a previously-exported profile bundle — see **Import & export** below.
+Import a file exported from another printer — see **Import & export** below.
 
 ---
 
@@ -238,15 +238,9 @@ The K-profiles page has a **Compare** view — pick a material + nozzle and BamD
 
 ## :material-import: Import & export
 
-Three import paths:
+**Export** saves the selected printer's profiles for the nozzle size shown as one JSON file: each profile's name, K and N, filament, nozzle and extruder.
 
-| Source | Notes |
-|---|---|
-| **Single profile JSON** | The Profiles page accepts an upload of a previously-exported profile. |
-| **Bundle import** | Profiles + matching spool-overrides as one ZIP; useful when migrating between installs. |
-| **OrcaSlicer preset** | OrcaSlicer ships filament presets that map cleanly onto K-profile parameters. Drop a folder of `.json` Orca filament presets and BamDude imports them in one click. |
-
-Export is the inverse — single profile, full bundle, or "everything modified since X" diff bundle.
+**Import** reads such a file into the selected printer: each profile is added as a new one. A file exported before N was included imports its profiles with N 0.
 
 ## :material-cloud-upload: Git-backup integration
 
