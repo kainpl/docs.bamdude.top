@@ -153,6 +153,21 @@ Pressing **Save result** records the value in the calibration history as a farm 
 
 ---
 
+## :material-eye-off: What a calibration print leaves behind { #what-a-calibration-print-leaves-behind }
+
+A test print the wizard sends is, for you, what a calibration started from Bambu Studio is:
+
+- **It is not in the archive.** Not in the list, search, tags, similar or duplicate prints, statistics, orders, the queue's counters, exports or the Git backup; a link to it answers *not found*. The result lives in the [Calibration History](#calibration-history-modal).
+- **It sends nothing.** No print notification of any kind, no Telegram message, no external MQTT event, no finish photo and no per-print energy reading, and AI failure detection takes no action on it. Alerts about the printer rather than the print — a printer error, filament running low or out, a plate that is not empty, maintenance due — still reach you.
+- **It records no timelapse.** The wizard's options have no timelapse choice, as in Bambu Studio.
+- **Its filament is charged.** The spool's usage history shows the entry as **Calibration**.
+- **It ends with «Plate clear» only.** On a printer that waits for a clear plate, the prompt offers no repeat and no defects.
+- **It shows live like any print** on the printer card, without a link to the archive or **Copy to queue**. Macros, smart-plug auto-off, bed cooldown and maintenance counters work as for any print.
+
+Its sliced file is removed once the calibration is saved, closed or cancelled and its filament has been charged.
+
+---
+
 ## :material-fingerprint: Result identity
 
 Every calibration result is keyed on a **5-tuple**:
@@ -171,7 +186,7 @@ This means AMS slot reorders and RFID re-taps cannot silently fall back to the w
 
 ---
 
-## :material-history: Calibration History modal
+## :material-history: Calibration History modal { #calibration-history-modal }
 
 The **Calibration History** kebab entry opens a modal that lists BamDude's stored calibration rows side-by-side with the printer's live 16-slot K-profile table.
 

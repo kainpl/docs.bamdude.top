@@ -166,7 +166,7 @@ See [Cameras reconnect by themselves](../features/camera.md#cameras-reconnect).
 1. **SD card inserted?** Required for file downloads
 2. **Developer Mode enabled?** Required for FTP access
 3. **Every print is archived** — there is no per-printer switch to turn archiving off. A print whose file could not be fetched still has its archive row, without a 3MF — see [3MF Download Recovery](../features/archiving.md#3mf-download-recovery)
-4. **The printer's own built-in calibration** is not a print and is not archived. Test prints of the Filament Calibration wizard are archived, as calibration prints
+4. **A calibration is not archived** — neither the printer's own built-in calibration nor a test print of the Filament Calibration wizard, just as a calibration started from Bambu Studio is not. A wizard test print still charges its filament; see [What a calibration print leaves behind](../features/filament-calibration.md#what-a-calibration-print-leaves-behind)
 
 ---
 
