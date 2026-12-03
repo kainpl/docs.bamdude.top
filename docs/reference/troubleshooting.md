@@ -454,7 +454,9 @@ automatically recovers a current-format broker runtime **only when its inherited
 OS lifetime lock proves that no old broker retains ownership**. A closed port
 or a missing PID is not sufficient. Persistent broker data is preserved; only
 BamDude's disposable preview buckets are reset. This requires a local filesystem,
-not a network-shared runtime directory.
+not a network-shared runtime directory. ZFS and btrfs qualify: they give the
+same files a new device number when they are mounted again after a reboot, and
+recovery still proceeds.
 
 A live broker, a legacy/damaged marker, a copied runtime directory or an
 unverifiable lock still requires the manual checks below. WARNING logs include
