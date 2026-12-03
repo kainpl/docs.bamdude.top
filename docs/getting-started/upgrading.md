@@ -129,17 +129,19 @@ On an install made by `install.sh`, run the shipped updater, as root:
 sudo /opt/bamdude/install/update.sh
 ```
 
-It brings the install to the newest commit of the branch it is on (`main` = the latest stable release), and asks before it changes anything. In order: it checks the install's owner and Python, fetches, asks *Install now?* (and, if the tree has local edits, whether to overwrite them), stops the service, resets the code, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, builds the web interface with `npm ci`, and starts the service again. If a step after the stop fails, the code goes back to the commit it ran before.
+It brings the install to the newest commit of the branch it is on (`main` = the latest stable release), and asks before it changes anything. In order: it checks the install's owner and Python, fetches, asks *Install now?* (and, if the tree has local edits, whether to overwrite them), stops the service, backs up the data directory, resets the code, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, builds the web interface with `npm ci`, and starts the service again. If a step after the stop fails, the code goes back to the commit it ran before.
 
-!!! warning "Back up before you run it"
-    The script asks the running BamDude for a backup ZIP through the API, but downloading a backup is an administrator's right that no API key has, so that step ends with a warning: with `BACKUP_MODE=auto` the update goes on without a backup, with `require` it stops. Make the [UI backup](#backup-commands) first.
+!!! info "The backup it takes"
+    With the service stopped, the script packs the whole data directory (the database — SQLite or the bundled PostgreSQL — the archive, the library and the key files) and `.env` into `/opt/bamdude/backups/bamdude-data-<timestamp>.tar.gz`, leaving out only the regenerable worker cache, and keeps the newest three. Before it stops anything it checks that the copy fits on that disk. A database on a PostgreSQL server of its own is not in the data directory: back it up there (`pg_dump`). The log ends the step with the two commands that restore the copy.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `INSTALL_DIR` | `/opt/bamdude` | Where BamDude lives |
 | `SERVICE_NAME` | `bamdude` | systemd unit to stop and start |
 | `BRANCH` | current checked-out branch | Update to the head of another branch |
-| `BACKUP_MODE` | `auto` | `auto` goes on when the backup step fails, `require` stops, `skip` leaves it out |
+| `BACKUP_DIR` | `/opt/bamdude/backups` | Where the backups go — point it at a bigger disk if the data does not fit |
+| `BACKUP_KEEP_COUNT` | `3` | How many backups to keep |
+| `BACKUP_MODE` | `auto` | `auto` goes on without a backup when it cannot take one, `require` stops (nothing changed), `skip` leaves it out |
 | `FORCE` | `0` | `1` skips only the question about overwriting local edits |
 
 By hand, the same steps for a release tag — as the install's owner, with the service stopped:
@@ -771,7 +773,7 @@ The fix is always the same shape: get the new container reading from the volume 
 : Stop both the source and the destination container first. The `--rm` alpine container mounting both volumes cannot share the filesystem with a running service holding open files.
 
 **Native update leaves the service broken**
-: `update.sh` puts the code back on the previous commit by itself when a step after the service stop fails. Its built-in backup does not currently succeed (see [Native update](#native-update)), so restore the **Settings → Backup** ZIP you took before updating if the data needs to go back.
+: `update.sh` puts the code back on the previous commit by itself when a step after the service stop fails. If the data needs to go back too, stop the service, empty the data directory and unpack the newest `bamdude-data-*.tar.gz` from `/opt/bamdude/backups/` with the two commands the update logged (see [Native update](#native-update)).
 
 **Long pause on 0.4.1 first boot**
 : That's `m022` walking every 3MF on disk. Tail the log — you should see `m022 library_files: progress N/M` lines every batch of 100. Don't kill the process; restarting just resumes from where the batch commit left off.
