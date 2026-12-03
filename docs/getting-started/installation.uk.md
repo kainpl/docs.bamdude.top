@@ -13,7 +13,7 @@ description: Встановлення BamDude на вашу систему, вк
 
 | Вимога | Деталі |
 |--------|--------|
-| **Python** | 3.12+ (лише для нативної інсталяції — Docker і Windows-інсталятор везуть власний) |
+| **Python** | 3.12 або новіший, перевірено до 3.14 (лише для нативної інсталяції — Docker і Windows-інсталятор везуть власний). Він є в Ubuntu 24.04 і Debian 13; у Debian 12 та Ubuntu 22.04 — ні |
 | **macOS** | 12 або новіша для нативної інсталяції |
 | **Мережа** | Та сама локальна мережа, що й принтер Bambu Lab |
 | **Принтер** | Увімкнений Developer Mode ([інструкція](index.uk.md#developer-mode)) |
@@ -23,6 +23,20 @@ description: Встановлення BamDude на вашу систему, вк
     Якщо ви віддаєте перевагу контейнерам, перегляньте [посібник зі встановлення Docker](docker.uk.md) -- це ще простіше!
 
 ---
+
+## :material-script-text-play: Скрипт встановлення (Linux / macOS) {#install-script}
+
+`install/install.sh` робить усе нативне встановлення: ставить Python, ffmpeg і Node.js, де їх бракує, клонує BamDude, створює venv із `requirements.lock`, завантажує закріплений Node.js для мініатюр деталей, пропонує компонент STEP, збирає веб-інтерфейс і налаштовує BamDude як сервіс (systemd на Linux, під власним користувачем `bamdude`; агент launchd на macOS).
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kainpl/bamdude/main/install/install.sh -o install.sh
+chmod +x install.sh
+./install.sh
+```
+
+Він питає шлях встановлення (`/opt/bamdude`; `~/bamdude` на macOS, де його треба запускати без `sudo`), порт, базу даних і решту. Для встановлення без питань передайте `--yes` і потрібні параметри — `./install.sh --help` їх перелічує, серед них `--path`, `--port`, `--db sqlite|embedded|external` і `--with-step-preview`. Переданий одразу в оболонку через конвеєр, він працює лише без питань: `curl -fsSL <url> | bash -s -- --yes`.
+
+Підтримуються Debian/Ubuntu, Fedora/RHEL, Arch Linux, openSUSE і macOS. Подальші оновлення: `sudo /opt/bamdude/install/update.sh` — див. [Оновлення](upgrading.uk.md#native-update).
 
 ## :material-download: Ручна інсталяція
 
@@ -34,7 +48,7 @@ description: Встановлення BamDude на вашу систему, вк
     ```bash
     # Install prerequisites
     sudo apt update
-    sudo apt install python3 python3-venv python3-pip git
+    sudo apt install python3 python3-venv python3-pip git ffmpeg
 
     # Clone and setup
     git clone https://github.com/kainpl/bamdude.git
@@ -54,7 +68,7 @@ description: Встановлення BamDude на вашу систему, вк
 
     ```bash
     # Install prerequisites (if needed)
-    brew install python@3.12
+    brew install python@3.12 ffmpeg
 
     # Clone and setup
     git clone https://github.com/kainpl/bamdude.git
@@ -73,7 +87,7 @@ description: Встановлення BamDude на вашу систему, вк
 !!! warning "macOS: принтер недоступний, хоча все інше працює"
     macOS видає доступ до локальної мережі підпису коду, а Python з Homebrew на Intel-маках його не має — тоді кожне з'єднання з принтером мовчки відкидається, без помилки й без запиту. `install/install.sh` під час встановлення на macOS підписує інтерпретатор (лише якщо він не підписаний), а повторний запуск після `brew upgrade python` підписує новий. Вручну: `codesign --force --sign - "$(python3 -c 'import os,sys;print(os.path.realpath(sys._base_executable))')"`. Перевірка **Дозвіл macOS на доступ до локальної мережі** в діагностиці з'єднання каже, який у вас випадок.
 
-Мініатюри деталей рендеряться закріпленим Node.js. `install/install.sh`, `update.sh` і оновлення з налаштувань BamDude завантажують його раз у `runtime/` встановлення — 26–30 МіБ залежно від платформи, близько 118 МіБ розпакованим на Linux, — а ручне встановлення виконує рядок `provision` вище. Нативне встановлення, що стартує без нього — ручний `git clone` чи `git pull`, чекаут для розробки або перше оновлення з 0.7.0, чий оновлювач старший за цей крок, — ставить його саме у фоні, раз на старт; тим часом сторінка «Інформація» показує `runtime_provisioning`. Те, що лишило перерване встановлення, прибирає наступне. Не підтримується, коли кілька машин одночасно ставлять Node.js в один каталог встановлення — каталог на мережевій теці, з якого працює більше однієї машини; це стосується лише каталогу встановлення, не спільного каталогу даних. Якщо Node.js так і не з'явився, сторінка «Інформація» показує **Воркер мініатюр деталей** зі станом `runtime_missing`; див. [Воркер мініатюр деталей](../reference/troubleshooting.md#part-thumbnail-worker). Інсталятор Windows і образ Docker уже несуть Node.js.
+Мініатюри деталей рендеряться закріпленим Node.js. `install/install.sh`, `update.sh` і оновлення з налаштувань BamDude завантажують його раз у `runtime/` встановлення — 25–31 МіБ завантаження залежно від платформи, — а ручне встановлення виконує рядок `provision` вище. Нативне встановлення, що стартує без нього — ручний `git clone` чи `git pull`, чекаут для розробки або перше оновлення з 0.7.0, чий оновлювач старший за цей крок, — ставить його саме у фоні, раз на старт; тим часом сторінка «Інформація» показує `runtime_provisioning`. Те, що лишило перерване встановлення, прибирає наступне. Не підтримується, коли кілька машин одночасно ставлять Node.js в один каталог встановлення — каталог на мережевій теці, з якого працює більше однієї машини; це стосується лише каталогу встановлення, не спільного каталогу даних. Якщо Node.js так і не з'явився, сторінка «Інформація» показує **Воркер мініатюр деталей** зі станом `runtime_missing`; див. [Воркер мініатюр деталей](../reference/troubleshooting.md#part-thumbnail-worker). Інсталятор Windows і образ Docker уже несуть Node.js.
 
 Який Node.js отримує машина: Linux і macOS на x64 чи arm64, а також Windows x64 працюють на Node.js 24. Raspberry Pi з 32-бітною Raspberry Pi OS (armhf — Pi 2, 3, 4, 5, Zero 2 W) працює на Node.js 22 — останній лінійці, яку Node.js випускає для 32-бітного ARM, — до кінця її підтримки 30 квітня 2027 року; після цього оновлення BamDude повертає його до запасної картинки. Там рекомендовано 2 ГБ оперативної пам'яті й більше: що Pi з 1 ГБ відрендерить важку плиту поряд зі службою, не обіцяється. armv6 (Pi 1, Zero, Zero W), 32-бітна система armel чи musl і RISC-V не мають офіційної збірки Node.js: деталі отримують лише запасну картинку, яку дозволяє файл.
 
@@ -137,7 +151,7 @@ sudo install/step-preview.sh status    # checks that it really renders, and says
 
 ## :material-microsoft-windows: Windows (нативний інсталятор)
 
-Для Windows 10/11 є самодостатній **`.exe`-інсталятор** — без Docker, без WSL і **без окремого встановлення Python чи Node**. Setup несе в собі embedded Python runtime, статичний `ffmpeg` і закріплений Node.js, що рендерить мініатюри деталей (близько 21 МіБ інсталятора; заміряно 2026-10-12, Node v24.17.0), розкладає все по місцях і реєструє BamDude як **Windows Service**, що стартує при завантаженні системи.
+Для Windows 10/11 є самодостатній **`.exe`-інсталятор** — без Docker, без WSL і **без окремого встановлення Python чи Node**. Setup несе в собі embedded Python runtime, статичний `ffmpeg` і закріплений Node.js, що рендерить мініатюри деталей, розкладає все по місцях і реєструє BamDude як **Windows Service**, що стартує при завантаженні системи.
 
 Інсталятор несе ще й компонент, що створює [мініатюри STEP](../features/file-manager.uk.md#step-thumbnails) (близько 167 МБ після встановлення), і перевіряє його — справжній STEP, перетворений на картинку, — перш ніж запустити службу: інсталяція, чий компонент цю перевірку не проходить, лишає службу зупиненою і каже про це, а не стартує зі зламаним компонентом. Вихідний код його copyleft-частин публікується з кожним релізом; див. [Прев’ю STEP](#step-previews) вище.
 
@@ -314,7 +328,7 @@ CLI відмовляється запускатися, поки існує хо�
 
 === ":material-linux: systemd (Linux)"
 
-    Створіть файл сервісу:
+    [Скрипт встановлення](#install-script) пише цей юніт за вас. Вручну створіть файл сервісу:
 
     ```bash
     sudo nano /etc/systemd/system/bamdude.service
@@ -330,16 +344,19 @@ CLI відмовляється запускатися, поки існує хо�
     User=YOUR_USERNAME
     Group=YOUR_USERNAME
     WorkingDirectory=/home/YOUR_USERNAME/bamdude
-    Environment="PATH=/home/YOUR_USERNAME/bamdude/venv/bin"
-    ExecStartPre=-/usr/bin/pkill -9 ffmpeg
-    ExecStopPost=-/usr/bin/pkill -9 ffmpeg
+    EnvironmentFile=-/home/YOUR_USERNAME/bamdude/.env
     ExecStart=/home/YOUR_USERNAME/bamdude/venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --loop asyncio --timeout-graceful-shutdown 15
-    Restart=always
-    RestartSec=10
+    Restart=on-failure
+    RestartSec=5
+    # BamDude зупиняє власні робочі процеси під час вимкнення; дайте йому час, потім приберіть решту.
+    TimeoutStopSec=90
+    KillMode=mixed
 
     [Install]
     WantedBy=multi-user.target
     ```
+
+    `--loop asyncio` обов'язковий: без нього віртуальний принтер може обрізати завантаження.
 
     Активація та запуск:
 
@@ -383,14 +400,16 @@ Linux-деплой з `network_mode: host` у compose забирає всі ці
 
 ## :material-folder-cog: Збірка frontend з вихідного коду
 
-Репозиторій містить попередньо зібрані файли frontend. Для збірки з вихідного коду:
+Репозиторій містить зібраний веб-інтерфейс (`static/`), тож чекаут релізу збирати не треба. Для збірки з вихідного коду потрібен Node.js 22.22.0 або новіший:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run build
 cd ..
 ```
+
+`npm ci` ставить точні версії з `package-lock.json`; `npm install` може їх зсунути.
 
 ---
 

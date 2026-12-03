@@ -25,6 +25,8 @@ description: Запустіть BamDude за кілька хвилин
 
 === ":material-language-python: Python"
 
+    Потрібен Python 3.12 або новіший (`python3 --version`). На Linux і macOS [скрипт встановлення](installation.uk.md#install-script) робить усе це сам і налаштовує BamDude як сервіс.
+
     ```bash
     git clone https://github.com/kainpl/bamdude.git
     cd bamdude

@@ -175,7 +175,7 @@ BamDude сам керує радіо через USB чи Ethernet — розет
 ### Backend
 :material-language-python: Python
 :material-api: FastAPI
-:material-database: SQLAlchemy + SQLite
+:material-database: SQLAlchemy + SQLite / PostgreSQL
 </div>
 
 <div class="feature-card" markdown>

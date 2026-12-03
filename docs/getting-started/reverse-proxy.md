@@ -73,7 +73,7 @@ The `Settings → Network → External URL` field in the UI is the same value as
 
 ## :simple-nginx: nginx config
 
-Drop this in `/etc/nginx/sites-available/bamdude` and `ln -s` it into `sites-enabled/`. Ports + paths assume BamDude listens on `127.0.0.1:8000` on the same host as nginx.
+Drop this in `/etc/nginx/sites-available/bamdude` and `ln -s` it into `sites-enabled/`. Ports + paths assume BamDude listens on `127.0.0.1:8000` on the same host as nginx. To make the proxy the only way in, bind BamDude to loopback: `install.sh --bind 127.0.0.1` on a native install, `HOST=127.0.0.1` in Docker with host networking. A hybrid setup that also serves the LAN directly keeps the default `0.0.0.0`.
 
 ```nginx
 # HTTP → HTTPS redirect for the public hostname.

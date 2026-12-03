@@ -15,7 +15,7 @@ description: Резервна копія перед оновленням, нот
 
 [Changelog](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) перелічує, що змінив кожен реліз. Нотатки нижче накопичуються: прочитайте кожну для релізу, новішого за вашу поточну версію. Саме оновлення образу не застосовує зміни Compose і не вмикає статистику запитів на сторонньому PostgreSQL; див. [PostgreSQL](../features/postgresql.md).
 
-### До 0.7.4
+### До 0.7.4 {#to-074}
 
 - **Усі входять заново, а ключі API замінюються.** Сесії, ключі API та довгострокові токени камер і моніторів тепер належать обліковим записам, які неможливо створити заново. Старі ключі API (зокрема ключі Bambuddy `bb_…`) і довгострокові токени вилучаються під час першого запуску; випустіть для кожної інтеграції новий ключ лише з потрібними їй принтерами й правами. Див. [Ключі API](../features/api-keys.md) та [Автентифікацію](../features/authentication.md).
 - **Заплановані Git-бекапи чекають на адміністратора.** Вони стоять на паузі, доки адміністратор знову не збереже кожну конфігурацію — див. [Git-бекап](../features/backup.md).
@@ -30,7 +30,7 @@ description: Резервна копія перед оновленням, нот
 ### Якщо ви оновлюєтеся з версії, нижчої за 0.7.1
 
 - **Swap-ферми: у старих архівів невідома декларація swap.** Перегляньте декларацію, перш ніж передруковувати їх зі swap-макросами BamDude; завдання в черзі з невідомим джерелом можуть не пройти перевірку перед відправкою — їх треба переглянути й натиснути **Повторити**. Перед відновленням утриманої черги огляньте стіл. Див. [Swap-режим](../features/swap-mode.md).
-- **Прев’ю STEP** входять до Docker-образу та Windows-інсталятора; нативна інсталяція вмикає їх командою `install/step-preview.sh enable` — див. [Прев’ю STEP](installation.md#step-previews).
+- **Прев’ю STEP** входять до Docker-образу та Windows-інсталятора; нативна інсталяція вмикає їх командою `install/step-preview.sh enable` — див. [Прев’ю STEP](installation.uk.md#step-previews).
 
 ### Якщо ви оновлюєтеся з версії, нижчої за 0.7.0
 
@@ -40,13 +40,12 @@ description: Резервна копія перед оновленням, нот
 
 Перед тим, як щось чіпати:
 
-1. **Зупиніть сервіс BamDude** (`sudo systemctl stop bamdude` або `docker compose down`).
-2. **Зробіть backup директорії з даними** -- див. команди backup нижче.
-3. **Запишіть свою поточну версію** -- відкрийте **Інформація** (`/system`) у вебінтерфейсі або прочитайте встановлену версію в `backend/app/core/config.py` для нативної інсталяції. Корисно, якщо доведеться відкочуватись.
-4. **Якщо ви за reverse proxy** (nginx / Caddy / Traefik), скопіюйте конфіг убік, щоб перевірити його після оновлення.
-5. **Перевірте розмір логів** -- якщо `data/logs/` величезна, це гарний момент її зротейтити.
+1. **Запишіть свою поточну версію** -- відкрийте **Інформація** (`/system`) у вебінтерфейсі або прочитайте встановлену версію в `backend/app/core/config.py` для нативної інсталяції. Корисно, якщо доведеться відкочуватись.
+2. **Зробіть backup** -- див. команди backup нижче. Backup з інтерфейсу потребує запущеного BamDude; копія файлів -- зупиненого (`sudo systemctl stop bamdude` або `docker compose down`).
+3. **Якщо ви за reverse proxy** (nginx / Caddy / Traefik), скопіюйте конфіг убік, щоб перевірити його після оновлення.
+4. **Перевірте розмір логів** -- якщо каталог логів (`logs/` нативної інсталяції, том `bamdude_logs` у Docker) величезний, це гарний момент його зротейтити.
 
-### Команди backup
+### Команди backup {#backup-commands}
 
 === "Docker volumes"
 
@@ -95,69 +94,73 @@ docker compose up -d
 docker compose logs -f       # дивитись, як застосовуються міграції
 ```
 
-Пінити конкретний тег у `compose.yaml` -- це ок і навіть рекомендовано для стабільних інсталяцій -- `:0.7.0` обирає цей реліз; `:latest` іде за останнім стабільним релізним тегом, а `:dev` — за beta-релізами.
+Пінити конкретний тег у `docker-compose.yml` -- це ок і навіть рекомендовано для стабільних інсталяцій -- `:0.7.4` обирає цей реліз; `:latest` іде за останнім стабільним релізним тегом, а `:dev` — за beta-релізами.
 
 ```yaml
 # Запіноване, рекомендовано
-image: ghcr.io/kainpl/bamdude:0.7.0
+image: ghcr.io/kainpl/bamdude:0.7.4
 
 # Останній стабільний реліз
 image: ghcr.io/kainpl/bamdude:latest
 ```
 
-Слідкуйте за стартовим логом для прогресу міграцій. Довгі міграції логують пакетний прогрес (напр. `m020 library_files: progress` на m020/m022). **Чекайте на "Migrations complete", перш ніж тестувати.**
+Слідкуйте за стартовим логом для прогресу міграцій. Міграції, що обходять ваші файли, логують пакетний прогрес (напр. `m022 library_files: progress`). **Чекайте на `Application startup complete.`, перш ніж тестувати.**
 
 ```text
-INFO  [backend.app.migrations] Applying m019_archive_queue_batch_error
-INFO  [backend.app.migrations] Applied m019 (version 19)
-INFO  [backend.app.migrations] Applying m022_label_object_metadata_backfill
-INFO  [backend.app.migrations] m022 library_files: progress 100/847
-INFO  [backend.app.migrations] m022 library_files: progress 200/847
+Found 3 pending migration(s)
+Applying migration 22: label_object_metadata_backfill ...
+m022 library_files: progress 100/847 (updated=100, missing=0, unreadable=0)
+m022 library_files: progress 200/847 (updated=200, missing=0, unreadable=0)
 ...
-INFO  [backend.app.migrations] Applied m022 (version 22)
-INFO  [backend.app.main] Startup complete
+Migration 22 applied successfully
+...
+Application startup complete.
 ```
 
-Sanity-check `/system/health` повертає 200.
+Перевірте, що `http://<host>:8000/health` повертає 200.
 
 ---
 
-## :material-server: 3. Процедура оновлення -- Manual (Python venv)
+## :material-server: 3. Процедура оновлення -- Manual (Python venv) {#native-update}
 
-```bash
-cd /opt/bamdude
-sudo systemctl stop bamdude
-
-# Підтягнути сорси
-sudo -u bamdude git fetch
-sudo -u bamdude git checkout v0.7.0     # або який там тег
-
-# Python-залежності
-sudo -u bamdude ./venv/bin/pip install -r requirements.lock
-
-# Frontend-бандл (регенерує треканий каталог static/).
-# Пропустіть цей крок, якщо завжди тягнете pre-built теги -- бандл їде
-# in-tree на release-коміті. Потрібно лише якщо збираєте з кастомної гілки.
-sudo -u bamdude bash -c 'cd frontend && npm ci && npm run build'
-
-# Перезапустити та хвостити логи
-sudo systemctl start bamdude
-sudo journalctl -u bamdude -f
-```
-
-Поставлений `install/update.sh` автоматизує всю послідовність (stop → backup → git pull → pip install → npm build → start) і підтримує env-перевизначення:
+На інсталяції, зробленій `install.sh`, запустіть оновлювач, що йде з нею, від root:
 
 ```bash
 sudo /opt/bamdude/install/update.sh
 ```
 
+Він доводить інсталяцію до найновішого коміту гілки, на якій вона стоїть (`main` = останній стабільний реліз), і питає, перш ніж щось змінити. По черзі: перевіряє власника інсталяції та Python, робить fetch, питає *Install now?* (а якщо в дереві є локальні зміни — чи їх перезаписати), зупиняє службу, скидає код, ставить `requirements.lock`, оновлює закріплений Node.js для мініатюр деталей і увімкнений компонент STEP, збирає веб-інтерфейс через `npm ci` і знову запускає службу. Якщо крок після зупинки впаде, код повертається до коміту, на якому працював.
+
+!!! warning "Зробіть backup перед запуском"
+    Скрипт просить у запущеного BamDude ZIP-backup через API, але завантаження backup — право адміністратора, якого не має жоден ключ API, тож цей крок закінчується попередженням: з `BACKUP_MODE=auto` оновлення йде далі без backup, з `require` — зупиняється. Спершу зробіть [backup з інтерфейсу](#backup-commands).
+
 | Змінна | Дефолт | Призначення |
 |---|---|---|
 | `INSTALL_DIR` | `/opt/bamdude` | Де живе BamDude |
-| `SERVICE_NAME` | `bamdude` | systemd-юніт для рестарту |
-| `BRANCH` | поточна вичекаутена гілка | Перемкнутись на іншу гілку під час оновлення |
-| `BACKUP_MODE` | `auto` | `auto` пропускає, коли нема чого бекапити, `require` обриває, якщо backup впав, `skip` вимикає |
-| `FORCE` | `0` | Виставити `1`, щоб обійти перевірки dirty-worktree / backup |
+| `SERVICE_NAME` | `bamdude` | systemd-юніт, який зупинити й запустити |
+| `BRANCH` | поточна вичекаутена гілка | Оновити до голови іншої гілки |
+| `BACKUP_MODE` | `auto` | `auto` іде далі, коли крок backup не вдався, `require` зупиняється, `skip` пропускає його |
+| `FORCE` | `0` | `1` пропускає лише питання про перезапис локальних змін |
+
+Вручну, ті самі кроки для релізного тегу — від власника інсталяції, зі зупиненою службою:
+
+```bash
+cd /opt/bamdude
+sudo systemctl stop bamdude
+
+sudo -u bamdude git fetch --tags
+sudo -u bamdude git checkout v0.7.4          # реліз, який вам потрібен
+
+sudo -u bamdude ./venv/bin/pip install -r requirements.lock
+
+# Релізний коміт несе зібраний веб-інтерфейс; збирайте лише власну гілку.
+sudo -u bamdude bash -c 'cd frontend && npm ci && npm run build'
+
+sudo systemctl start bamdude
+sudo journalctl -u bamdude -f
+```
+
+Закріплений Node.js для мініатюр деталей BamDude ставить сам на наступному старті; увімкнений компонент STEP оновлює `install/step-preview.sh enable`.
 
 Поки служба зупинена, скрипт ще й перевіряє, що юніт запускає uvicorn з `--loop asyncio`. Інсталяції, створені до того, як інсталятор почав його ставити (липень 2026), цього прапорця так і не отримали, а без нього сервер працює на uvloop, який може непомітно обрізати завантаження у віртуальний принтер. Простому однорядковому юніту uvicorn прапорець дописується (файл спершу копіюється поруч); юніт із drop-in-ами, скриптом-обгорткою чи перенесеним рядком команди лишається як є, і скрипт каже, що дописати руками. BamDude ще й пише попередження на старті, щойно опиняється на uvloop.
 
@@ -181,14 +184,14 @@ sudo /opt/bamdude/install/update.sh
 
 ---
 
-## :material-cursor-default-click-outline: 4. Процедура оновлення -- In-app апдейтер (сторінка Інформація)
+## :material-cursor-default-click-outline: 4. Процедура оновлення -- In-app апдейтер (Налаштування → Загальне)
 
-Для native-інсталів найпростіший шлях -- in-app апдейтер. У боковому меню пункт **Інформація** (route `/system`) → **Check for updates** показує latest реліз; кнопка **Install Update** під ним виконує повну послідовність (`git fetch --tags`, `git reset --hard refs/tags/<release>`, `pip install`, `npm run build`) не виходячи з UI.
+Для native-інсталів найпростіший шлях -- in-app апдейтер. **Налаштування → Загальне → Оновлення**, блок **Програмне забезпечення BamDude**: **Перевірити зараз** показує latest реліз, а кнопка **Встановити оновлення** виконує повну послідовність, не виходячи з UI: підтягує релізний тег і скидає код до нього, ставить `requirements.lock`, оновлює закріплений Node.js для мініатюр деталей і увімкнений компонент STEP та перезбирає веб-інтерфейс, коли є `npm`. Backup вона не робить — зробіть його спершу — і BamDude не перезапускає: перезапустіть службу, коли вона скаже *Update complete* (`sudo systemctl restart bamdude`).
 
 Toggles на тій самій панелі:
 
-- **Check for updates automatically** -- вимкни щоб перестати polling-увати GitHub.
-- **Include beta updates** -- показувати `vX.Y.ZbN` релізи теж. За замовчуванням off. Апдейтер поважає або version-name convention, або GitHub-prerelease-флаг -- реліз явно marked-prerelease у GitHub UI теж сховається за цей toggle.
+- **Перевіряти оновлення** -- вимкни щоб перестати polling-увати GitHub.
+- **Включати бета-версії** -- показувати `vX.Y.ZbN` релізи теж. За замовчуванням off. Апдейтер поважає або version-name convention, або GitHub-prerelease-флаг -- реліз явно marked-prerelease у GitHub UI теж сховається за цей toggle.
 
 Docker-інсталам in-app `Install Update` відмовлено -- запуск `git fetch` / `pip install` / `npm build` у запущеному контейнері зіпсує image. Замість того панель surface-ить дві бокові секції з resolved-тегом pre-filled: **image-based** (`pull && up -d` з правильним рядком `image:`, з beta-специфічним hint що `:latest` бети не трекає), і **source-build** (`git fetch --tags && git checkout v<tag> && compose build --pull && up -d`). Скопіюй один із блоків залежно від install-shape -- повний reference у [System Info → Update checker](../features/system-info.uk.md#update-checker).
 
@@ -251,7 +254,7 @@ BamDude записує застосовані міграції в таблицю
 
 ### З Bambuddy HE 3.0.x → BamDude 0.4.x
 
-Ваш `bambuddy.db` -- це власний файл BamDude: стартове перейменування робить із нього `bamdude.db`, `m002` адаптує схему, `m005`+ -- BamDude-нативні. (Видалення імпорту Bambuddy 2.2.2 у 0.5.6 цього не стосується -- воно завжди було лише про файли апстріму.)
+Ваш `bambuddy.db` -- це власний файл BamDude: стартове перейменування робить із нього `bamdude.db`, `m002` адаптує схему, `m005`+ -- BamDude-нативні. (Видалення імпорту Bambuddy v0.2.2.2 у 0.6.0 цього не стосується -- воно завжди було лише про файли апстріму.)
 
 !!! warning "Завжди оновлюйтесь до **0.4.0.1** або пізніше"
     Перехід зі спадкової інсталяції 3.0.1 одразу на **0.4.0** падав на `m005_swap_profiles.seed()` з `no such column: printers.awaiting_plate_clear` -- seed використовував ORM-овий `select(Printer)`, який підвантажував кожну колонку з *поточної* моделі, включно з колонками, яких на момент m005 у ланцюжку ще не існує. Виправлено в 0.4.0.1 переписуванням seed на raw SQL з явними списками колонок.
@@ -260,7 +263,7 @@ BamDude записує застосовані міграції в таблицю
 
 ## :material-swap-horizontal: Перехід з Bambuddy {#perekhid-z-bambuddy}
 
-**Не підтримується з 0.5.6.** BamDude відгалузився від Bambuddy на 2.2.2, і схеми розійшлись надто далеко, щоб одноразовому імпорту можна було довіряти, тож імпортер прибрано.
+**Не підтримується з 0.6.0.** BamDude відгалузився від Bambuddy на v0.2.2.2, і схеми розійшлись надто далеко, щоб одноразовому імпорту можна було довіряти, тож імпортер прибрано.
 
 Стартуйте BamDude з порожньою текою даних і додайте принтери та котушки заново.
 
@@ -296,19 +299,22 @@ docker run -d --name bamdude --network host \
 sudo systemctl disable bamdude
 ```
 
+Якщо нативна інсталяція працює на `DATABASE_URL=embedded`, не копіюйте `data/`: Docker не може запустити вбудований сервер, тож контейнер стартує як свіжа інсталяція на SQLite. Натомість зробіть ZIP у **Налаштування → Backup** і відновіть його в Docker-інстанції або підключіть Docker до сервера PostgreSQL.
+
 ### Docker → Native
 
 ```bash
 docker compose down
 
-# Скопіюйте том на диск
+# Скопіюйте том на диск (справжню назву тому покаже docker volume ls)
 docker run --rm \
   -v bamdude_data:/from \
-  -v "$(pwd)/extracted":/to \
+  -v /var/lib/bamdude:/to \
   alpine cp -a /from/. /to/
 
-# Встановіть native, націлений на витягнуті дані
-sudo ./install/install.sh --data-dir "$(pwd)/extracted" --yes
+# Встановіть native, націлений на скопійовані дані
+curl -fsSL https://raw.githubusercontent.com/kainpl/bamdude/main/install/install.sh -o install.sh
+sudo bash install.sh --data-dir /var/lib/bamdude --yes
 ```
 
 ### Docker Hub → GHCR (або навпаки)
@@ -331,25 +337,26 @@ docker compose up -d
 
 Коли сервіс знову на ходу:
 
-1. **`/system/health` повертає 200.**
+1. **`curl http://<host>:8000/health` повертає `{"status":"healthy"}`.**
 2. **Сторінка «Інформація» → версія** відображає новий реліз.
 3. **Підключіться до принтера, який працював до оновлення** -- має реконектнутись за 30 секунд; перевірте картку принтера на сторінці Принтери.
 4. **Відкрийте кілька найновіших архівів** -- мініатюри мають усе ще рендеритись, 3D-перегляд -- працювати, клік на іконку принтера -- стрибати на принтер-власник.
 5. **Тригерніть диспатч на двох принтерах одночасно** -- тост у нижньому правому куті має показати, як обидва завдання прогресять паралельно. Фаза DB-insert ненадовго серіалізована (startup-lock), але FTP-завантаження + старт відбуваються одночасно. Див. [Черги для кожного принтера → Поведінка диспатчу](../features/print-queue.md#dispatch-behaviour).
-6. **Перелогіньтесь** (якщо оновлюєтесь з 0.3.x → 0.4.x), щоб видали refresh-token cookie і перебрав на себе sliding-session флоу.
+6. **Перелогіньтесь** — потрібно після 0.3.x → 0.4.x і після будь-якого оновлення до 0.7.4 з ранішої версії. На 0.7.4 також перевипустіть виведені з ужитку ключі API й довгоживучі токени (див. [До 0.7.4](#to-074)).
 
 Фрагменти лог міграції, які корисно грепнути:
 
 ```text
-INFO  [backend.app.migrations] Applied m019 (version 19)
-INFO  [backend.app.migrations] Applied m022 (version 22)
-INFO  [backend.app.main] Startup complete
+INFO  [backend.app.migrations] Found 3 pending migration(s)
+INFO  [backend.app.migrations] Applying migration 278: <name> ...
+INFO  [backend.app.migrations] Migration 278 applied successfully
+INFO:     Application startup complete.
 ```
 
 Індикатори падіння:
 
 ```text
-ERROR  [backend.app.migrations] Migration mXXX failed: ...
+ERROR  [backend.app.migrations] Migration 278 failed during DDL (OperationalError)
 sqlite3.OperationalError: no such column: ...
 ```
 
@@ -377,13 +384,13 @@ sqlite3.OperationalError: no such column: ...
       alpine sh -c 'cd /to && tar xzf /from/bamdude-data-YYYYMMDD.tar.gz'
 
     # Запіньте compose на попередній Docker-тег перед стартом:
-    # image: ghcr.io/kainpl/bamdude:0.4.0
+    # image: ghcr.io/kainpl/bamdude:<previous-version>   # e.g. 0.7.3
     docker compose up -d
     ```
 
 === "Native (UI backup)"
 
-    На свіжій інсталяції старого тегу, після first-run setup, відкрийте **Налаштування → Backup → Локальна резервна копія**, **Завантажте** скачаний zip, потім перезапустіть сервіс. Zip відновлює БД + архіви + аплоади + конфіг одним заходом.
+    На свіжій інсталяції старого тегу, після first-run setup, відкрийте **Налаштування → Backup → Локальна резервна копія → Відновити з копії → Відновити**, виберіть скачаний zip, потім перезапустіть сервіс. Zip відновлює БД + архіви + аплоади + конфіг одним заходом.
 
 === "Native (shell tar)"
 
@@ -392,7 +399,7 @@ sqlite3.OperationalError: no such column: ...
     cd /opt/bamdude
     sudo rm -rf data
     sudo tar xzf ~/bamdude-data-YYYYMMDD.tar.gz
-    sudo -u bamdude git checkout v0.4.0       # або ваш попередній тег
+    sudo -u bamdude git checkout v<попередня-версія>   # версія, що зробила backup
     sudo -u bamdude ./venv/bin/pip install -r requirements.lock   # requirements.txt на тезі без lock-файлу
     sudo systemctl start bamdude
     ```
@@ -409,7 +416,7 @@ sqlite3.OperationalError: no such column: ...
 Версія, на яку ви відкочуєтесь, **має бути тією, що створила backup** -- інакше схема в БД буде новіша за те, що очікує цей код, і старт зафейлиться помилкою column-not-found на першому ж читанні.
 
 !!! info "Forward-only -- це навмисно"
-    Down-міграції потребували б шляхів коду, яких BamDude не несе, -- відновлення з backup структурно простіше і завжди коректне. Docker-тег `:0.4.0` лишається запіненим безстроково, тож ви завжди можете відкотитись на нього.
+    Down-міграції потребували б шляхів коду, яких BamDude не несе, -- відновлення з backup структурно простіше і завжди коректне. Кожен реліз зберігає свій тег образу `:X.Y.Z` і git-тег `vX.Y.Z`, тож ви завжди можете повернутися до версії, що зробила ваш backup.
 
 ---
 
@@ -419,7 +426,7 @@ sqlite3.OperationalError: no such column: ...
 
 Файл БД живе за `data/bamdude.db`. Pragma SQLite: WAL journal, 15 с busy timeout, NORMAL synchronous. WAL означає, що поруч із головним файлом є ще `bamdude.db-wal` та `bamdude.db-shm` -- бекапте всі три разом (або зупиніть сервіс перед цим, щоб WAL було чекпойнтнуто в головний файл).
 
-Якщо `bambuddy.db` (або `bambutrack.db`), записаний **BamDude 3.0.1**, існує в директорії даних, а `bamdude.db` -- ні, BamDude розпізнає його як власний і перейменовує на `bamdude.db` при першому завантаженні, перед тим як запуститься хоч одна міграція -- саме так нативні інсталяції, що міняють бінарник на місці, переносять свої дані далі. Файл апстрім-*Bambuddy* не перейменовується і не читається -- див. [Перехід з Bambuddy](#perekhid-z-bambuddy).
+Якщо `bambuddy.db` (або `bambutrack.db`), записаний **BamDude 3.0.1**, лежить у директорії даних, BamDude розпізнає його як власний і перейменовує на `bamdude.db` на старті, перед тим як запуститься хоч одна міграція, -- **замінюючи `bamdude.db`, що вже там є**, тож не лишайте старий файл 3.0.1 у `data/` -- саме так нативні інсталяції, що міняють бінарник на місці, переносять свої дані далі. Файл апстрім-*Bambuddy* не перейменовується і не читається -- див. [Перехід з Bambuddy](#perekhid-z-bambuddy).
 
 ### PostgreSQL — вбудований або власний
 
@@ -439,36 +446,38 @@ sqlite3.OperationalError: no such column: ...
 
 Це **одноразове автоматичне копіювання**, однакове для вбудованого сервера і для власного.
 
-1. Спершу зробіть резервну копію (див. [Команди backup](#команди-backup)). Це єдиний крок, який ніхто за вас не зробить.
+1. Спершу зробіть резервну копію (див. [Команди backup](#backup-commands)). Це єдиний крок, який ніхто за вас не зробить.
 2. Задайте `DATABASE_URL` — `embedded` або URL вашого сервера. Для зовнішнього сервера **база вже має існувати**; BamDude створює таблиці, а не бази.
 3. Перезапустіть BamDude.
 
 На цьому старті BamDude бачить PostgreSQL без даних (свіжу базу) поруч із наявним `bamdude.db` і переносить усе. У журналі:
 
 ```text
-Found local SQLite database at .../bamdude.db, migrating to PostgreSQL
+Found local SQLite database: /…/bamdude.db - migrating to PostgreSQL...
 ...
-SQLite -> PostgreSQL migration complete (78 tables). Original renamed to bamdude.db.migrated
+SQLite → PostgreSQL migration complete (N tables). Original renamed to bamdude.db.migrated
 ```
 
-Далі проти PostgreSQL відпрацьовує звичайний ланцюжок міграцій, і застосунок піднімається. На даних реальної ферми саме копіювання займає близько хвилини-двох; довше зазвичай іде ланцюжок схеми після нього.
+Файл копіюється як є, на своєму рівні міграцій, тож після нього відпрацьовують лише ті міграції, до яких він ще не дійшов, і застосунок піднімається. На даних реальної ферми саме копіювання займає близько хвилини-двох; довше зазвичай іде ланцюжок схеми після нього.
 
 !!! info "Що саме переноситься"
-    Усі таблиці й рядки, з конвертацією типів (SQLite `0/1` → boolean, рядки дат → timestamps). Послідовності автоінкременту скидаються у правильні значення, повнотекстовий індекс перебудовується як `tsvector` + GIN у PostgreSQL. Віртуальні таблиці FTS5, файли WAL/SHM і облік міграцій не копіюються — вони або специфічні для SQLite, або створюються наново.
+    Усі таблиці й рядки, з конвертацією типів (SQLite `0/1` → boolean, рядки дат → timestamps). Послідовності автоінкременту скидаються у правильні значення, повнотекстовий індекс перебудовується як `tsvector` + GIN у PostgreSQL. Історія міграцій (`_migrations`) переїжджає разом із даними. Після ланцюжка додаються обмеження, яких SQLite ніколи не перевіряв (правила зовнішніх ключів, NOT NULL, UNIQUE, CHECK), і повнотекстовий індекс. Віртуальні таблиці FTS5 і файли WAL/SHM не копіюються — вони специфічні для SQLite.
 
-!!! warning "Рядки-сироти видаляються, і це пишеться в журнал"
-    PostgreSQL ензорсить зовнішні ключі, яких SQLite ніколи не перевіряв, тож рядки, що вказують на вже неіснуючі записи, перенести неможливо. Імпортер їх чистить і прямо каже, що саме видалив, наприклад:
+!!! warning "Рядки-сироти видаляються або відв'язуються, і це пишеться в журнал"
+    PostgreSQL ензорсить зовнішні ключі, яких SQLite ніколи не перевіряв, тож рядки, що вказують на вже неіснуючі записи, перенести неможливо. Імпортер їх видаляє — або, де посилання може бути порожнім, очищає його — і прямо каже, що зробив, наприклад:
 
     ```text
-    Purging 3 orphan label_jobs rows before import
-    Purging 5 orphan spool_usage_history rows
-    Purging 51 orphan smart_plug_energy_snapshots rows
+    Purged 3 orphaned row(s) in label_jobs (dangling print_archives reference)
+    Nulled 5 orphaned row(s) in spool_usage_history (dangling spool reference)
+    Import repaired orphaned rows the source database was carrying: …
     ```
 
     Так задумано — ці рядки й так були недосяжні. Але прочитайте ці рядки: якщо кількість виглядає дивно для вашої інсталяції, зупиніться й відновіться з резервної копії, а не йдіть далі.
 
 !!! danger "Невдалий імпорт зупиняє старт, а не продовжує його"
     Якщо копіювання зламалося на півдорозі, BamDude зупиняється з помилкою, а не продовжує як свіжа інсталяція. PostgreSQL лишається як є, а **`bamdude.db` не перейменовується**, тож ваші дані у SQLite цілі: достатньо прибрати `DATABASE_URL` і перезапуститись, щоб опинитись рівно там, де були. (Старіші збірки могли мовчки продовжити з порожньою базою — саме тому перейменування відбувається лише після повністю успішного копіювання.)
+
+    Коли копію вже зафіксовано, останнім кроком — додаванням обмежень — володіє запис ремонту, що переживає перезапуски. Якщо він падає, BamDude лишається в режимі обслуговування (відповідає лише `/health`, з 503), доки крок не вдасться. Зі зупиненим BamDude `python -m backend.app.cli schema_repair status` показує, що лишилось, а `schema_repair retry` запускає його знову.
 
 ### Повернення на SQLite
 
@@ -510,7 +519,7 @@ Windows-інсталятор пропонує вбудований сервер 
 
 ### Docker
 
-- `DATABASE_URL=embedded` піднімає вбудований сервер усередині контейнера BamDude, а його кластер лежить у наявному томі `bamdude_data` в підкаталозі `postgres/`. У штатному compose-файлі на `docker compose down` дається 60 с, щоб він устиг зробити контрольну точку — не скорочуйте це значення.
+- `DATABASE_URL=embedded` у Docker недоступний — використовуйте контейнер PostgreSQL нижче або власний сервер. У штатному compose-файлі на `docker compose down` дається 60 с, щоб BamDude чисто закрив базу — не скорочуйте це значення.
 - Для PostgreSQL в окремому контейнері є штатний override `docker-compose.postgres.yml`. Зверніть увагу на застереження про host-мережу в [Підтримці PostgreSQL](../features/postgresql.md): зі штатним `network_mode: host` BamDude не дістане інший контейнер за іменем сервісу Compose.
 
 ---
@@ -664,7 +673,7 @@ docker compose up -d
 
 ### Сценарій D -- розбіжність PUID / PGID (дані є, але app не може читати)
 
-Виданий compose запускає контейнер як `${PUID:-1000}:${PGID:-1000}`. Якщо ваш старий контейнер працював як `1000:1000`, а новий запуск використовує інші ID (наприклад, ви виставили `PUID=$(id -u)` у shell, де `id -u != 1000`), файли volume належать UID, який новий процес не може читати чи писати. Симптоми різноманітні:
+Виданий compose запускає BamDude як `${PUID:-1000}:${PGID:-1000}` (entrypoint переходить на цього користувача). Якщо ваш старий контейнер працював як `1000:1000`, а новий запуск використовує інші ID (наприклад, ви виставили `PUID=$(id -u)` у shell, де `id -u != 1000`), файли volume належать UID, який новий процес не може читати чи писати. Симптоми різноманітні:
 
 - Стартові логи показують `PermissionError: [Errno 13] Permission denied: '/app/data/bamdude.db'`
 - Або app тихо відкочується на свіжу БД поряд із недоступною старою
@@ -687,7 +696,7 @@ docker run --rm -v bamdude_bamdude_data:/d alpine chown -R 1000:1000 /d
 docker compose up -d
 ```
 
-Dockerfile вже робить `chmod 777` на `/app/data` під час білда, тож Docker bind-mounted директорії наслідують той ліберальний режим. Named-volume забирає ownership **першого** writer'а, тому одноразового chown достатньо.
+На кожному старті entrypoint віддає `/app/data` і `/app/logs` користувачу `PUID:PGID`, якщо власник верхнього рівня інший, тож змінені PUID/PGID виправляються самі на наступному старті. Chown вище потрібен лише тоді, коли контейнер працює з `user:` / `--user` (entrypoint тоді не може зробити chown) або коли не той власник лише у файлів глибше верхнього рівня.
 
 ---
 
@@ -703,10 +712,10 @@ Sanity-check: `docker volume ls | grep bamdude` має показати і ст�
 
 1. Підняти новий BamDude (він приземлиться у setup-required стан).
 2. Пройти first-run setup з тимчасовими credentials -- наступний крок все одно замінить БД.
-3. Відкрити **Settings → Backup → Local Backup → Upload Backup** і вибрати pre-upgrade zip.
+3. Відкрити **Налаштування → Backup → Локальна резервна копія → Відновити з копії → Відновити** і вибрати pre-upgrade zip.
 4. Перезапустити контейнер, щоб система міграцій підлаштувалася під відновлену БД.
 
-Це відновлює `bamdude.db`, архіви, library-файли, thumbnails, uploads і кожен Settings-рядок. Зашифровані секрети (TOTP, OIDC `client_secret`) відновлюються коректно, бо backup несе метадані того `MFA_ENCRYPTION_KEY`, яким вони були зашифровані -- **той самий ключ** має бути у environment нового контейнера, інакше ці рядки не розшифруються.
+Це відновлює `bamdude.db`, архіви, library-файли, thumbnails, uploads і кожен Settings-рядок. Зашифровані секрети (TOTP, OIDC `client_secret`) відновлюються коректно, бо backup несе файл ключа `.mfa_encryption_key`. Якщо ви задаєте `MFA_ENCRYPTION_KEY` в environment, він перебиває цей файл і має бути **тим самим ключем**, інакше ці рядки не розшифруються.
 
 Якщо у вас **немає бекапа** і жоден з попередніх сценаріїв не підходить, дані не можна відновити.
 
@@ -756,13 +765,13 @@ volumes:
 : Міграція не виконалась. Перевірте лог на стек-трейс; зазвичай це означає, що файлові дозволи на `data/` не дають сервіс-юзеру писати. Полагодьте через `sudo chown -R bamdude:bamdude /opt/bamdude/data`.
 
 **База Bambuddy лежить у `data/`, і з нею нічого не сталось**
-: Тепер це очікувана поведінка. Імпорт прибрано в 0.5.6 -- стартап BamDude називає файл у лозі на кожному старті й лишає його в спокої. Ніщо його не імпортує; видаліть, коли більше не потрібен.
+: Тепер це очікувана поведінка. Імпорт прибрано в 0.6.0 -- стартап BamDude називає файл у лозі на кожному старті й лишає його в спокої. Ніщо його не імпортує; видаліть, коли більше не потрібен.
 
 **Копіювання Docker volume падає з `device or resource busy`**
 : Спочатку зупиніть і source, і destination контейнер. Контейнер alpine з `--rm`, що монтує обидва тома, не може ділити файлову систему з працюючим сервісом, що тримає відкриті файли.
 
 **Native update лишає сервіс зламаним**
-: `update.sh` пише backup до того, як щось чіпає (`/opt/bamdude/backups/pre-update-YYYYMMDD-HHMMSS/`). Зупиніть сервіс, відновіть директорію backup поверх `data/` та вичекаутіть попередній git-тег.
+: `update.sh` сам повертає код на попередній коміт, коли крок після зупинки сервісу падає. Його вбудований backup зараз не вдається (див. [Нативне оновлення](#native-update)), тож якщо дані треба повернути, відновіть ZIP з **Налаштування → Backup**, зроблений перед оновленням.
 
 **Довга пауза на першому завантаженні 0.4.1**
 : Це `m022` обходить кожен 3MF на диску. Хвостіть лог -- ви маєте бачити рядки `m022 library_files: progress N/M` кожним пакетом по 100. Не вбивайте процес; перезапуск просто продовжить з того місця, де відкомітився останній пакет.

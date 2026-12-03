@@ -29,7 +29,7 @@ Docker is the easiest way to run BamDude. One command and you're done.
 
 Open [http://localhost:8000](http://localhost:8000) in your browser.
 
-The image carries the pinned Node.js that renders part thumbnails — a layer of about 124 MB (measured 2026-10-12, Node v24.17.0) — so nothing is downloaded at start-up.
+The image carries the pinned Node.js that renders part thumbnails (v24.23.0; v22.23.5 on 32-bit ARM) — so nothing is downloaded at start-up.
 
 It also carries the CAD component that makes [STEP thumbnails](../features/file-manager.md#step-thumbnails) — about 380 MB. On an architecture it has no build for — 32-bit ARM — everything else keeps working: STEP files are kept in the library, they just get no thumbnail, and the reason reads *the STEP component is not available on this server*. There is nothing to install by hand in a container; see [Troubleshooting → STEP thumbnails](../reference/troubleshooting.md#step-thumbnails).
 
@@ -45,10 +45,6 @@ services:
     image: ghcr.io/kainpl/bamdude:latest
     build: .
     container_name: bamdude
-    # Drop volume permission warnings: match the host user that owns
-    # /var/lib/docker/volumes — usually 1000:1000 on Debian / Ubuntu.
-    # Discover with: id -u && id -g
-    user: "${PUID:-1000}:${PGID:-1000}"
     # Allow binding to privileged ports (322 RTSP, 990 FTPS) as non-root.
     cap_add:
       - NET_BIND_SERVICE
@@ -58,12 +54,18 @@ services:
     volumes:
       - bamdude_data:/app/data
       - bamdude_logs:/app/logs
-      # Share virtual-printer certs with a parallel native install if you have one.
-      - ./virtual_printer:/app/data/virtual_printer
+      # Optional: share virtual-printer certs with a parallel native install.
+      #- ./virtual_printer:/app/data/virtual_printer
     environment:
       - TZ=${TZ:-Europe/Kyiv}
       - PORT=${PORT:-8000}
+      # The entrypoint fixes the volumes' ownership, then runs BamDude as this
+      # user: match the host user that owns your data (id -u && id -g).
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
     restart: unless-stopped
+    # Time for a clean shutdown on `docker compose down`.
+    stop_grace_period: 60s
 
 volumes:
   bamdude_data:
@@ -79,7 +81,6 @@ services:
   bamdude:
     image: ghcr.io/kainpl/bamdude:latest
     container_name: bamdude
-    user: "${PUID:-1000}:${PGID:-1000}"
     cap_add:
       - NET_BIND_SERVICE
     ports:
@@ -91,13 +92,17 @@ services:
       - "6000:6000"                      # Virtual-printer file tunnel
       - "8883:8883"                      # Virtual-printer MQTT
       - "2024-2026:2024-2026"            # Virtual-printer A1 / P1S range
-      - "50000-50100:50000-50100"        # Virtual-printer FTP PASV data
+      # FTP passive data: each VP gets a 10-port slice by its id (VP 1 -> 50000-50009, ...).
+      # Three VPs shown; widen to 50000-500N9 for more, use 50000-50100 for proxy-mode VPs.
+      - "50000-50029:50000-50029"
     volumes:
       - bamdude_data:/app/data
       - bamdude_logs:/app/logs
     environment:
       - TZ=${TZ:-Europe/Kyiv}
       - PORT=${PORT:-8000}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
       # Required for FTP PASV to work behind NAT — set to the Docker host's
       # LAN IP. The slicer needs this to open the data connection.
       - VIRTUAL_PRINTER_PASV_ADDRESS=${VIRTUAL_PRINTER_PASV_ADDRESS:-}
@@ -105,6 +110,7 @@ services:
       # slicer is told where to upload.
       - VIRTUAL_PRINTER_ADVERTISE_ADDRESS=${VIRTUAL_PRINTER_ADVERTISE_ADDRESS:-}
     restart: unless-stopped
+    stop_grace_period: 60s
 
 volumes:
   bamdude_data:
@@ -115,18 +121,19 @@ volumes:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `TZ` | `UTC` | Your timezone (e.g., `America/New_York`) |
+| `TZ` | `Europe/Kyiv` in the shipped compose (`UTC` when unset) | Your timezone (e.g., `America/New_York`) |
+| `HOST` | `0.0.0.0` | Address BamDude listens on; `127.0.0.1` makes it reachable only through a reverse proxy on the same host (host networking). |
 | `PORT` | `8000` | Port BamDude runs on |
-| `DEBUG` | `false` | Enable debug logging |
+| `DEBUG` | `false` | Development only: logs every SQL statement and re-runs the newest migration on each start. Never on a production database; for verbose logs use `LOG_LEVEL=DEBUG`. |
 | `LOG_LEVEL` | `INFO` | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `LOG_TO_FILE` | `true` | Write logs to `/app/logs/bamdude.log` |
-| `DATABASE_URL` | unset (SQLite) | A URL such as `postgresql+asyncpg://user:pass@host:5432/bamdude` uses your own server; for a separate PostgreSQL container use the shipped `docker-compose.postgres.yml` override — mind the host-networking note in [PostgreSQL Support](../features/postgresql.md). `embedded` (the PostgreSQL bundled with BamDude) is **not** available in Docker: the image runs as root and `initdb` refuses to run as root. |
-| `EMBEDDED_PG_PORT` | picked once, remembered | Pin the bundled server's port (e.g. `6432`). |
+| `DATABASE_URL` | unset (SQLite) | A URL such as `postgresql+asyncpg://user:pass@host:5432/bamdude` uses your own server; for a separate PostgreSQL container use the shipped `docker-compose.postgres.yml` override — mind the host-networking note in [PostgreSQL Support](../features/postgresql.md). `embedded` (the PostgreSQL bundled with BamDude) is **not** available in Docker. |
 | `TRUSTED_PROXY_IPS` | empty | Comma-separated reverse-proxy IPs trusted for `X-Forwarded-For` (set this when fronting BamDude with nginx / Caddy / Traefik) |
 | `AUTH_REFRESH_COOKIE_SECURE` | unset (auto) | Force the refresh-cookie `Secure` flag. Auto-detect from request scheme by default. |
 | `MFA_ENCRYPTION_KEY` | unset | URL-safe base64 Fernet key for at-rest encryption of TOTP / OIDC secrets. |
 | `APP_URL` | `http://localhost:5173` | Public-facing base URL — used in password-reset / MFA emails, OIDC callbacks, and the Obico cached-frame URL. The **External URL** setting (`external_url`) in Settings → Network overrides this. |
-| `PUID` / `PGID` | `1000` / `1000` | UID / GID the container runs as. Match the owner of your mounted volumes to avoid permission errors. |
+| `PUID` / `PGID` | `1000` / `1000` | UID / GID BamDude runs as. The entrypoint starts as root, gives `/app/data` and `/app/logs` to this user when their owner differs, then drops to it. |
+| `BAMDUDE_COMPOSE_DIR` | unset | The host directory holding your `docker-compose.yml` (`- BAMDUDE_COMPOSE_DIR=${PWD}`); **Settings → General → Updates** then starts its update commands with `cd` into it. |
 | `VIRTUAL_PRINTER_PASV_ADDRESS` | unset | Override the FTP-PASV IP advertised by the virtual printer. Required in **bridge mode** (set to the Docker host's LAN IP); leave unset in host-mode. |
 | `VIRTUAL_PRINTER_ADVERTISE_ADDRESS` | unset | The address slicers reach BamDude on, sent as the upload destination by a virtual printer bound to a real printer. Needed in **bridge mode** (the Docker host's LAN IP); leave unset in host-mode. |
 | `JWT_SECRET_KEY` | auto-generated, persisted | Don't change on a running install -- it invalidates all issued tokens. |
@@ -165,19 +172,19 @@ volumes:
 ```
 
 !!! warning "Fails loudly when misconfigured"
-    The flag is **off by default**. When you set it but mount **no** `.crt` files, the container exits with an error rather than starting silently — an empty mount would otherwise look like the flag did nothing. It also requires a **root** container: if you've set a non-root `user:` / `PUID`/`PGID`, the entrypoint can't write to the system trust store and exits with an error. Run the trust-store update as root (the default) — the entrypoint still drops privileges afterwards for the app itself.
+    The flag is **off by default**. When you set it but mount **no** `.crt` files, the container exits with an error rather than starting silently — an empty mount would otherwise look like the flag did nothing. It also needs the entrypoint to start as root: with a `user:` directive (or `docker run --user`) it cannot write to the system trust store and exits with an error. `PUID`/`PGID` are fine — the entrypoint updates the trust store as root and only then drops to that user.
 
 ---
 
 ## :material-database: Data Persistence
 
-The shipped compose file mounts two named volumes plus a host-bound subdir:
+The shipped compose file mounts two named volumes; a third, optional bind-mount is commented out in it:
 
 | Mount | Type | Holds |
 |---|---|---|
 | `bamdude_data:/app/data` | named volume | `bamdude.db` (SQLite), `archive/` (3MFs + thumbnails), `library/` (file manager), `certs/` (per-VP TLS material), uploads, backups |
 | `bamdude_logs:/app/logs` | named volume | `bamdude.log` rotated app logs |
-| `./virtual_printer:/app/data/virtual_printer` | bind-mount | Per-VP slicer certificates (shared with a parallel native install if you have one) |
+| `./virtual_printer:/app/data/virtual_printer` | bind-mount, optional | Per-VP slicer certificates, shared with a parallel native install on the same host |
 
 Docker Compose v2 prefixes named volumes with the **project name** (the basename of the directory the compose file lives in), so the actual volume on disk is e.g. `bamdude_bamdude_data`, not `bamdude_data`. List all of them with `docker volume ls`.
 
@@ -213,7 +220,7 @@ The image carries BamDude's licence and its third-party notices in `/app`:
 docker exec bamdude cat /app/THIRD_PARTY_NOTICES.txt
 ```
 
-`/app/THIRD_PARTY_NOTICES.txt` lists the Python packages, the web interface's JavaScript packages, Node.js, Tailscale, the fonts and the Bambu Studio resources with each licence's text, and every Debian package of the image with its version and source package. The licence of each Debian package stays in `/usr/share/doc/<package>/copyright`; its source is the Debian source package of that version (sources.debian.org, snapshot.debian.org), and the file ends its first part with a written offer of the source of the GPL parts. **Settings → General → Updates → Licences** shows the same two files.
+`/app/THIRD_PARTY_NOTICES.txt` lists Python and its packages, the web interface's JavaScript packages, Node.js, Tailscale, the fonts, the Bambu Studio and OrcaSlicer resources, the HMS messages, the toolpath renderer, the STEP preview component and the AI client packages with each licence's text, and every Debian package of the image with its version and source package. The licence of each Debian package stays in `/usr/share/doc/<package>/copyright`; its source is the Debian source package of that version (sources.debian.org, snapshot.debian.org), and the file ends its first part with a written offer of the source of the GPL parts. **Settings → General → Updates → Licences** shows the same two files.
 
 ---
 

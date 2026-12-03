@@ -10,7 +10,7 @@ description: Information page — version, DB stats, storage breakdown, log view
 
     Stopping bug-report recording restores the previous logging mode even when its log tail is unavailable; the report gets a notice instead. Full database backups still contain credentials and must be kept private.
 
-The **Information** page (sidebar → Information, route `/system`) is BamDude's admin diagnostics surface — version metadata, database row counts, storage breakdown, the log viewer, debug-logging toggle, support bundle generator, and the maintenance buttons (optimize DB, rebuild search index, check for updates).
+The **Information** page (sidebar → Information, route `/system`) is BamDude's admin diagnostics surface — version metadata, database row counts, storage breakdown, the log viewer, debug-logging toggle, support bundle generator, and the maintenance buttons (optimize DB, rebuild search index). Update checks live in **Settings → General → Updates** — see [Update checker](#update-checker).
 
 ## :material-information: What it is
 
@@ -43,7 +43,7 @@ Database health is shown independently of these workers. A failed SQL check does
 | `platform` / `architecture` / `hostname` | From Python's `platform` module. |
 | `boot_time` / `uptime` | System boot time from `psutil`, formatted to `Nd Nh Nm`. |
 
-Build date and git SHA are not exposed via this endpoint — release builds bake the version string at `set_version.js` time, that's the canonical identifier. The Node version isn't reported either; the React bundle is shipped pre-built under `static/`.
+Build date and git SHA are not exposed via this endpoint — release builds bake the version string at `set_version.js` time, that's the canonical identifier. The frontend's build-time Node version isn't reported either (the bundle ships pre-built under `static/`); the pinned Node.js of the part-thumbnail renderer is shown in the Part thumbnail worker panel.
 
 ## :material-database: Database stats
 
@@ -59,7 +59,7 @@ Build date and git SHA are not exposed via this endpoint — release builds bake
 | `smart_plugs` | Total registered smart plugs. |
 | `total_print_time_seconds` / `_formatted` | Sum of `print_time_seconds` across all archives. |
 | `total_filament_grams` / `_kg` | Sum of `filament_used_grams`. |
-| `database.size` (under `storage`) | File size of `bambuddy.db`, or PostgreSQL DB size if PG is in use. |
+| `database.size` (under `storage`) | File size of `bamdude.db`, or PostgreSQL DB size if PG is in use. |
 | `archive_size_bytes` / `_formatted` (under `storage`) | Total size of the archive directory. Walked on a worker thread — never on the server's main loop — once for all open pages, and reused for up to 60 s. |
 
 ## :material-harddisk: Storage usage breakdown
@@ -200,22 +200,21 @@ The bundle is the right thing to attach to a [GitHub issue](https://github.com/k
 |---|---|---|
 | **Optimize / vacuum SQLite** — runs `ANALYZE`, `PRAGMA wal_checkpoint(TRUNCATE)`, then `VACUUM` | `POST /api/v1/settings/optimize-db` | `settings:backup` |
 | **Rebuild archive search index** — see [Search](search.md) | `POST /api/v1/archives/search/rebuild-index` | `archives:update_all` |
-| **Check for updates** — see [Updates](#update-checker) below | `GET /api/v1/updates/check` | `system:read` |
 
 There is **no separate "Clear Cache" button** on the **Information** page — the page-level caches (storage breakdown, system info) auto-expire on their own; the only manual flush is the `?refresh=true` query param on `/system/storage-usage`.
 
-There is also **no "Restart application" button** — the upstream Bambuddy concept of an in-app restart only makes sense for bare-metal/systemd installs, and the BamDude target deployment is Docker. Restart the container with `docker compose restart bamdude` (or whatever your orchestrator uses).
+There is also **no "Restart application" button** — the upstream Bambuddy concept of an in-app restart only makes sense for bare-metal/systemd installs, and the BamDude target deployment is Docker. Restart the container with `docker compose restart bamdude` (or whatever your orchestrator uses); on a native install `sudo systemctl restart bamdude`.
 
 ## :material-update: Update checker
 
-`GET /api/v1/updates/check` polls GitHub Releases and compares the latest tag to `APP_VERSION`. Two settings keys steer it:
+**Settings → General → Updates → BamDude Software** (**Check now**, **Install Update**) is the UI of this checker. `GET /api/v1/updates/check` polls GitHub Releases and compares the latest tag to `APP_VERSION`. Two settings keys steer it:
 
 | Setting key | Effect |
 |---|---|
 | `check_updates` (default `true`) | When `false`, the endpoint returns `{update_available: false, message: "Update checks are disabled"}` without hitting GitHub. |
 | `include_beta_updates` (default `false`) | When `true`, prereleases (`X.Y.ZbN`) are eligible matches. When `false`, only stable releases are surfaced. Detection is dual-signal: a release is treated as a prerelease if its tag matches `bN`/`betaN`/`alphaN`/`rcN` **OR** if it's marked prerelease in the GitHub UI. |
 
-The check response carries `is_prerelease`, `is_docker`, and `latest_version` so the UI can render the right install guidance per channel + per install shape.
+The check response carries `is_prerelease`, `latest_version` and `update_method` (`git`, `docker`, `ha_addon` or `windows_installer`; `is_docker` stays for older bundles), plus `installer_download_url` for Windows and `compose_dir_detected` for Docker, so the UI can render the right install guidance per channel + per install shape.
 
 ### In-app apply (native installs)
 
@@ -224,7 +223,8 @@ The check response carries `is_prerelease`, `is_docker`, and `latest_version` so
 - Accepts an optional `tag_name` body field — the frontend passes back what it just got from `/check` so apply hits the exact release the user saw.
 - Resolves to a `vX.Y.Z[bN]` git ref via `_resolve_git_ref()` (handles both `v`-prefixed and bare forms).
 - Runs `git fetch origin --tags --prune --force` followed by `git reset --hard refs/tags/<ref>`. This works for **any tag regardless of branch** — beta tags live on `dev`, not `main`.
-- Installs Python deps (`pip install -r requirements.lock`) and rebuilds the frontend bundle (`npm install && npm run build`) when npm is available.
+- Installs Python deps (`pip install -r requirements.lock`, or `requirements.txt` on a checkout from before the lock), provisions the pinned part-render Node.js runtime, refreshes the STEP preview component when it is enabled (if that fails, the UI says the component was not updated while BamDude itself was), and rebuilds the frontend bundle (`npm install && npm run build`) when npm is available.
+- Takes no backup and restarts nothing: when it reports *Update complete! Please restart the application.*, restart the service yourself (`sudo systemctl restart bamdude`).
 
 The endpoint requires `settings:update`. Trigger from **Settings → General → Updates → Install Update** when an update is shown as available.
 
@@ -232,17 +232,21 @@ The endpoint requires `settings:update`. Trigger from **Settings → General →
 
 **Settings → General → Updates → Licences** opens BamDude's licence and the installation's third-party notices. `GET /api/v1/about/licenses/{kind}` (`kind` = `third-party` or `license`, permission `settings:read`) returns `{name, text}` from where the distribution put the files: `/app` in the Docker image, the install folder on Windows. A copy run from the source code has no notices file and answers 404 with `{"error": "notices_not_shipped"}`.
 
+### Windows and Home Assistant installs
+
+`/apply` refuses these too. A Windows-installer install is updated by running the new installer — the UI links the release's setup file (`installer_download_url`) and your data, settings and printers stay. The Home Assistant add-on is updated through the Supervisor.
+
 ### Docker installs
 
 Docker installs reject `/apply` with `is_docker: True` — running `git fetch` / `pip install` / `npm build` inside a live container would corrupt the image. Instead, the UI surfaces two side-by-side blocks with concrete commands using the resolved `latest_version` + `is_prerelease`:
 
-**Image-based (typical)** — most operators run `image: kainpl/bamdude:<tag>` in their compose file:
+**Image-based (typical)** — the UI pins the exact version it found; `kainpl/bamdude` (Docker Hub) and `ghcr.io/kainpl/bamdude` (the shipped compose) carry the same tags. When the **Compose directory (on the host)** field or `BAMDUDE_COMPOSE_DIR` names your compose folder, the commands start with `cd` into it:
 
 ```yaml
 # docker-compose.yml
-image: kainpl/bamdude:0.4.5b1     # for betas — explicit pin required
+image: kainpl/bamdude:0.7.5b1     # for betas — explicit pin required
 # OR
-image: kainpl/bamdude:latest      # latest stable release tag
+image: kainpl/bamdude:0.7.4       # the stable release found
 ```
 
 ```bash
@@ -255,7 +259,7 @@ The hint explains why `:latest` will not pick up a beta: a stable release tag up
 
 ```bash
 git fetch origin --tags --prune --force
-git checkout v0.4.5b1
+git checkout v<version>
 docker compose build --pull
 docker compose up -d
 ```

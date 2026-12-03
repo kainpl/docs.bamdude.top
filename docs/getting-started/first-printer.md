@@ -134,7 +134,7 @@ checks, cloud filament catalog, slicer-setting profiles. Each BamDude
 **user** stores their own cloud credentials — admins don't share their
 Bambu account with operators or viewers.
 
-1. Open **Settings → Cloud** while logged in as the user you want to link.
+1. Open **Profiles → Cloud Profiles → Bambu Cloud** while logged in as the user you want to link.
 2. Pick the **region** — `global` (default, EU/US/AS) or `china`. The
    region maps to a different Bambu Cloud endpoint; the wrong choice
    results in `Login failed`.

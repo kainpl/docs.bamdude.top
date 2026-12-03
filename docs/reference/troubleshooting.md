@@ -393,7 +393,11 @@ The MQTT broker accepted the connection, but no status reports arrived from the 
 
 ### Database is locked
 
-The SQLite database is hitting "database is locked" errors under load — common when running several printers at once. Switch BamDude to an external PostgreSQL database (see the PostgreSQL guide).
+The SQLite database is hitting "database is locked" errors under load — common when running several printers at once. Switch BamDude to PostgreSQL: the bundled server (`DATABASE_URL=embedded`, native and Windows installs) or your own; in Docker, the `docker-compose.postgres.yml` container or your own server (see the [PostgreSQL guide](../features/postgresql.md)).
+
+### Bambu Cloud CAPTCHA { #bambu-cloud-captcha }
+
+Bambu Cloud is challenging this network with a CAPTCHA, so no sign-in to it can complete. Nothing in BamDude is broken and no other password or code will help. Wait a few hours and try again, or sign in from another network.
 
 ---
 
