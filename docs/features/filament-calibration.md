@@ -99,7 +99,7 @@ Before **Auto PA** starts, BamDude runs the checks Bambu Studio runs and refuses
 **Auto PA** runs in one of two ways, the one Bambu Studio uses on that printer:
 
 - On the X1 series and the A1 family it is the printer's own run — pick the filament and start.
-- Printers that report Bambu Studio's newer method (the X2D among them) get it as a short calibration print the printer measures while printing. Pick the slicer, plate and presets as for a manual mode, and one filament per run. When the print ends, the result appears on the review page. The print is sent under the name Bambu Studio uses for it, so it shows on the printer as `auto_pa_line_calib_mode`.
+- Printers that report Bambu Studio's newer method (the X2D among them) get it as a short calibration print the printer measures while printing. Pick the slicer, plate and presets as for a manual mode, and one filament per run. When the print ends, the result appears on the review page: **Save to printer** writes every successful measurement to the printer's K table, as Bambu Studio does, and **Apply to slot** also selects it on its slot (untick it to keep the slot's current K). A measurement the printer marks as failed is not saved. The print is sent under the name Bambu Studio uses for it, so it shows on the printer as `auto_pa_line_calib_mode`.
 
 Printers with a nozzle rack (H2C, H3C, P3C) are not offered the newer method yet.
 
