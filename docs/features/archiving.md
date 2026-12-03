@@ -405,6 +405,12 @@ The viewer URL carries the archive reference, so refreshing the page keeps you i
 
 ---
 
+### Commanded values and detailed toolpaths
+
+Choose **Analyze G-code** in the G-code viewer to open the solid renderer. **Classic preview** returns to the original viewer with its existing controls. In analysis, **Colour by** offers commanded speed (mm/s), calculated volumetric flow (mm³/s), nozzle and bed target temperatures (°C), and cooling (%). Part cooling uses the file's P0/P1 channel; auxiliary P2 and exhaust P3 are separate modes. Detailed line types separate outer/inner walls, top/bottom surfaces and support interface; legend entries can be hidden independently.
+
+The colour scale follows the selected layer range. Changing colour mode retains the camera and layer selection. Grey means the file supplies no reliable value, not zero. Flow needs known filament diameter or volumetric extrusion mode and uses extrusion and commanded feedrate, including the supported speed/flow factors. Retraction recovery is not counted as deposited material. These are file commands and calculations, not measured nozzle temperatures, actual acceleration-limited speed or a simulation of every firmware conditional.
+
 ## :material-printer-3d: Re-print with AMS Mapping
 
 **Reprint** opens the ordinary Print dialog with the archive's source file and plate. It compares the used channels with the destination printer's current sources — AMS or supported external feeds.

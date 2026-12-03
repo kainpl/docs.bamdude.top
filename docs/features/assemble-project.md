@@ -60,6 +60,14 @@ No slicer sidecar is needed for assembling. The presets are read by BamDude itse
 | **A separate file for each plate** | off | Off: one multi-plate project. On: a file per plate. |
 | **Name of the result** | from the first file | The printer's model is added to the name. A name that is already taken in the folder gets a number, never overwrites. |
 
+## Common settings for a batch
+
+Use **Configure for the whole batch** below the printer rows. Check only the fields you want to replace for every selected process: layer height, walls, top/bottom layer counts and minimum thickness, infill pattern/density, brim type/width and automatic supports. More settings includes surface patterns and seam placement. Unchecked fields keep each process's own value; machine and material profiles remain individual and saved presets are unchanged.
+
+The counter shows how many common fields are set. **Use profiles for everything** removes them all. Layer height must fit the chosen nozzle's machine profile; an unusable target reports its reason separately. Layer counts and minimum shell thickness apply together: reducing layer height does not force a thinner shell when a minimum thickness is set.
+
+Projects embed these overrides and list them as design settings, so the Slice dialog can carry them onto the selected process. Explicit edits in that dialog win. Re-layout retains the common choices. An explicitly changed brim reserves extra clearance between model outlines and nozzle boundaries; support geometry is generated during slicing, so inspect the resulting preview before printing a dense plate.
+
 ## :material-progress-clock: While it runs
 
 Assembling is a background job in its own worker; you can close the dialog and keep working — the job tracker in the corner follows it and tells you when it is done.
