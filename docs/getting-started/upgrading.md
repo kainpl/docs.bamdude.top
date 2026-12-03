@@ -1,6 +1,6 @@
 ---
 title: Upgrading & Migration
-description: Backup-first upgrades, 0.7.0 compatibility notes, historical migrations and rollback.
+description: Backup-first upgrades, notes for each 0.7 release, historical migrations and rollback.
 ---
 
 # Upgrading & Migration
@@ -11,11 +11,30 @@ This guide is the operator's safe-upgrade protocol. The DB schema advances **for
 
 ---
 
-## Before upgrading to 0.7.0
+## Before upgrading
+
+The [changelog](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) lists what each release changed. The notes below add up: read every one for a release newer than the version you run now. Updating only an image does not apply changed Compose files or configure query statistics on an external PostgreSQL server; see [PostgreSQL](../features/postgresql.md).
+
+### To 0.7.4
+
+- **Everyone signs in again, and API keys are replaced.** Sessions, API keys and long-lived camera/monitor tokens now belong to accounts that cannot be recreated. Old API keys (Bambuddy's `bb_…` keys included) and long-lived tokens are retired at the first start; reissue a key for each integration with only the printers and rights it needs. See [API keys](../features/api-keys.md) and [Authentication](../features/authentication.md).
+- **Scheduled Git backups wait for an administrator.** They stay paused until an administrator saves each configuration again — see [Git backup](../features/backup.md).
+- **Rebuild the slicer containers** if you run them: `cd slicer-api && docker compose --profile all build --no-cache && docker compose --profile all up -d`. The Slice dialog says when they are older than BamDude needs — see [Updating the sidecars](../features/slicer-api.md#updating-the-sidecars).
+- **The first start runs 62 database migrations** (m216–m278). On a large farm database this can take a few minutes; let it finish.
+
+### Coming from a version before 0.7.2
+
+- **The first start pauses new work until an operator resumes it.** Inspect the farm, then resume new starts; after an unconfirmed shutdown they stay paused until acknowledged. Running prints, completion and table-swap macros carry on. See [Farm startup](../features/farm-startup.md).
+- **A failed dispatch halts its printer's queue.** Check the printer, **Retry** the failed job if appropriate, then **Resume queue**. An attempt that may already have sent its start command is never repeated automatically — see [Print queue](../features/print-queue.md).
+
+### Coming from a version before 0.7.1
+
+- **Swap farms: older archives have an unknown swap declaration.** Review the declaration before reprinting them with BamDude's swap macros; queued jobs whose source is unknown may fail before dispatch and need review and **Retry**. Inspect the plate before resuming a held queue. See [Swap mode](../features/swap-mode.md).
+- **STEP previews** ship with Docker and the Windows installer; a native install opts in with `install/step-preview.sh enable` — see [STEP previews](installation.md#step-previews).
+
+### Coming from a version before 0.7.0
 
 Review custom permission groups: Orders, Products, Customers and Stock have independent rights, and filing prints under orders is separate. Integrations creating products from files must read the `{product, notes}` response described in the [API guide](../reference/api.md). PostgreSQL 18 containers mount their data volume at `/var/lib/postgresql`, not the old `/var/lib/postgresql/data` path; keep your existing major version and volume layout when applying an override update.
-
-The [changelog](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) lists what each release changed. Updating only an image does not apply changed Compose files or configure query statistics on an external PostgreSQL server; see [PostgreSQL](../features/postgresql.md).
 
 ## :material-clipboard-check: 1. Pre-upgrade checklist
 
@@ -179,36 +198,52 @@ Docker installs reject the in-app `Install Update` button — running `git fetch
 
 ## :material-database-cog: 5. Migration overview — what each version changes
 
-BamDude tracks applied migrations in the `_migrations` table. Each release runs every pending version in order on first boot. New installs run `create_all()` first (creating tables from the current model definitions), then `m000` + `m001` are pre-stamped as applied via the bootstrap step, and only later migrations actually execute.
+BamDude records applied migrations in the `_migrations` table. The first start after an update runs every pending migration in order and logs each one as `Applying migration N: name ...`; let it finish before you stop the service. The schema moves forward only. A fresh install creates its tables from the current models, marks `m000` and `m001` as applied and runs the rest.
 
-Migrations marked **seed** include a DML step (data backfill / normalisation) and may take noticeable time on large installs; pure-DDL migrations (column adds, FK swaps) finish in milliseconds.
+What each migration changes, and why, is written in its own docstring in [`backend/app/migrations/`](https://github.com/kainpl/bamdude/tree/main/backend/app/migrations). The table says which release brought which migrations, so you can tell how many will run when you skip releases.
 
-| Version | Title | What changes | Seed | First needed in |
-|---|---|---|---|---|
-| **m000** | `bambuddy_to_bamdude_301` | **Inert since 0.5.6 — does nothing at all.** It used to import a legacy `bambuddy.db` / `bambutrack.db`. The version-0 record is kept because the bootstrap step stamps it on every existing install. Reporting a Bambuddy file is a startup check, not this migration: a migration runs once, and the notice has to repeat for as long as the file is there. | no | — |
-| **m001** | `bamdude_baseline` | Creates the FTS index for archive search (FTS5 on SQLite, tsvector + GIN on PostgreSQL) and seeds the initial reference data (printer model catalog, default groups, etc.). | yes | Fresh BamDude installs |
-| **m002** | `bamdude_311` | BamDude 3.0.1 → 3.1.1 schema bump. Adds `printer_queues`, `macros`, swap-mode columns, stagger config, maintenance history tables, queue rework (`queue_id`), `printer_models` on maintenance types. Drops the dead `filaments` table. | yes | Upgrading from BamDude 3.0.x |
-| **m003** | `enforce_admin_user` | Codifies the always-on auth model: stamps `auth_enabled=true` + `setup_completed=true` if at least one admin exists; otherwise clears both flags so the next boot routes the user through `/setup`. Schema unchanged. | yes | All installs |
-| **m004** | `m002_reconcile` | Re-runs `m002.upgrade()` verbatim. Catches installs that got stuck on an early version of m002 (pre-frozen-migrations rule) where the version was marked applied but later m002 amendments never ran. | yes | Stuck post-3.1.1 installs |
-| **m005** | `swap_profiles` | Second dimension on swap mode: `printers.swap_profile` + `macros.swap_profile`. Rebinds the existing A1 Mini built-in macros to `swap_profile='a1mini_kit'`; seeds empty built-ins for `a1mini_stl` + `jobox-a1`. | yes | All installs |
-| **m006** | `mesh_mode_fast_check` | Adds `print_queue.mesh_mode_fast_check BOOLEAN DEFAULT 1` so the operator can opt out of the bed-mesh fast-check probe per queue item. | no | All installs |
-| **m007** | `drop_vibration_cali` | Drops `print_queue.vibration_cali` (Bambu Studio hardcodes this `false` for every model now; lives only in the calibration wizard). MQTT payload still emits the key for firmware compatibility. | no | All installs |
-| **m008** | `swap_macro_queue_fields` | Adds `print_queue.execute_swap_macros BOOLEAN DEFAULT 1` + `swap_macro_events TEXT (JSON array)` so each queue item can override which swap events fire for it. | no | All installs |
-| **m009** | `archive_source_hash` | Adds `print_archives.source_content_hash` (SHA256 of unpatched source) + `applied_patches` (JSON). Dedup queries switch to `COALESCE(source_content_hash, content_hash)` so BamDude-patched archives dedup against their library originals. | no | All installs |
-| **m010** | `queue_reliability` | Adds `print_archives.subtask_id VARCHAR(64)` (advisory archive matching across restarts) + `printers.awaiting_plate_clear BOOLEAN DEFAULT 0` (persisted plate-clear gate, survives Auto Off power-cycle). | no | All installs |
-| **m011** | `cloud_region` | Adds `users.cloud_region VARCHAR(10)` so per-user Bambu Cloud credentials carry their region. Closes the cross-tenant region leak the singleton service had. | no | All installs |
-| **m012** | `mfa` | The MFA / 2FA / OIDC cluster — six new tables: `user_totp`, `user_otp_codes`, `auth_ephemeral_tokens`, `auth_rate_limit_events`, `oidc_providers`, `user_oidc_links`, plus `users.password_changed_at`. Backs the always-on auth model from 0.4.0. | no | 0.4.0 |
-| **m013** | `library_file_print_count` | Adds `library_files.print_count INTEGER DEFAULT 0`. Per-file completed-print counter, incremented in `on_print_complete`. | no | 0.4.0 |
-| **m014** | `archive_library_link` | Adds `print_archives.library_file_id` FK (`ON DELETE SET NULL`) + backfills it on every existing archive by hash-matching against `library_files.file_hash`. **Recomputes `library_files.print_count` and `last_printed_at` from completed-archive history** (overwrites prior values — archive history is authoritative). | yes | 0.4.0 |
-| **m015** | `refresh_token_support` | Adds `auth_ephemeral_tokens.used_at` + `family_id` to back the sliding-session refresh flow (§18.14). Reuse-detection revokes the whole family if a refresh token is replayed. | no | 0.4.0 |
-| **m016** | `project_print_plan` | Creates `project_print_plan_items` (per-project ordered list of `.3mf` files with copies stepper). Backfills one row per existing `library_files.project_id` link at copies=1. | yes | 0.4.0 |
-| **m017** | `macro_action_type` | Adds `macros.action_type` + `mqtt_action` + `delay_seconds`. Lets a macro invoke an MQTT command (`chamber_light_off`, `chamber_light_on`) instead of gcode, on `print_started` / `print_finished` events with optional delay. | no | 0.4.0 |
-| **m018** | `queue_library_fk_set_null` | Changes `print_queue.library_file_id` FK from `ON DELETE CASCADE` to `ON DELETE SET NULL`. Combined with the in-app cascade in `delete_file`, this gives SQLite the same behaviour PostgreSQL gets natively. | no | 0.4.0 |
-| **m019** | `archive_queue_batch_error` | The queue↔archive refactor. Adds `print_archives.queue_id` (FK, indexed) + `batch_id` (VARCHAR(36), indexed) + `error_message` (TEXT). Drops the four cached counters from `printer_queues` (`completed_count` / `failed_count` / `cancelled_count` / `total_count`). Backfills `queue_id`/`batch_id`/`error_message` from existing `print_queue.archive_id` links. **Deletes completed queue items that have an archive link** — backfill equivalent of the new `on_print_complete` auto-cleanup. | yes | 0.4.0 |
-| **m020** | `spool_purchase_date` | Adds three columns to `spool`: `purchase_date DATETIME`, `filament_diameter VARCHAR(8) NOT NULL DEFAULT '1.75'`, `lot INTEGER`. Backfills `filament_diameter` to `'1.75'` (Bambu default). | yes | 0.4.0 (post-b2) |
-| **m021** | `drop_auto_light_off` | Drops the legacy `printers.auto_light_off` column. Replaced by the macro framework (configure a `chamber_light_off` mqtt-action macro on the `print_started` event for the same effect, plus optional symmetric `chamber_light_on` on `print_finished`). | no | 0.4.0 |
-| **m022** | `label_object_metadata_backfill` | Opens every existing 3MF still on disk, extracts `gcode_label_objects` + `exclude_object` from `Metadata/project_settings.config`, merges them into `library_files.file_metadata` and `print_archives.extra_data`. **Long startup on first boot if you have many archives** — see [§5 Notable upgrade paths](#5-notable-upgrade-paths). | yes | 0.4.1 |
-| **m023** | `per_plate_metadata_backfill` | Opens every 3MF on disk again and serialises the full per-plate breakdown (`plates[]` payload + `is_multi_plate` flag) into the same `library_files.file_metadata` and `print_archives.extra_data` JSON columns. Backs the per-plate gallery in the file manager + the multi-plate UI in PrintModal without re-opening the 3MF on every list query. **Same long-startup cost profile as m022** — runs once. | yes | 0.4.1 |
+| Release | Migrations | Count |
+|---|---|---|
+| 0.3.2 | m000–m009 | 10 |
+| 0.4.0 | m010–m021 | 12 |
+| 0.4.1 | m022–m023 | 2 |
+| 0.4.2 | m024–m041 | 18 |
+| 0.4.3 | m042–m045 | 4 |
+| 0.4.4 | m046–m059 | 14 |
+| 0.4.5 | m060–m082 | 23 |
+| 0.4.6 | m083–m085 | 3 |
+| 0.5.0 | m086–m112 | 27 |
+| 0.5.1 | m113–m114 | 2 |
+| 0.5.1.2 | m115–m119 | 5 |
+| 0.5.2 | m120–m133 | 14 |
+| 0.5.3 | m134–m136 | 3 |
+| 0.5.4 | m137–m141 | 5 |
+| 0.5.5 | m142–m156 | 15 |
+| 0.6.0 | m157–m179 | 23 |
+| 0.6.1 | m180–m181 | 2 |
+| 0.7.0 | m182–m194 | 13 |
+| 0.7.1 | m195–m204 | 9 |
+| 0.7.2 | m205–m208 | 4 |
+| 0.7.3 | m209–m215 | 7 |
+| 0.7.4 | m216–m278 | 62 |
+
+The numbers m196 and m236 were never used; the counts leave them out.
+
+### Migrations that work on your files
+
+Most migrations change the database only and finish in moments. These open every file they concern, so on a large archive or library the first start after crossing them takes noticeably longer. Each runs once.
+
+| Migration | Release | What it does |
+|---|---|---|
+| m022 | 0.4.1 | Reads each 3MF's object-label flags, for skipping objects. |
+| m023 | 0.4.1 | Reads each 3MF's per-plate breakdown, for the plate gallery. |
+| m038 | 0.4.2 | Finds which plate of a multi-plate archive was printed. |
+| m057 | 0.4.4 | Reads each archive's build-plate type. |
+| m114 | 0.5.1 | Reads skip-objects support and the object counts of library files and archives. |
+| m121 | 0.5.2 | Reads each archive's bed temperature. |
+| m132 | 0.5.2 | Reads the layer count of each plate of a library file. |
+| m137 | 0.5.4 | Checks whether each 3MF in the library is sliced (the file list inside the ZIP only). |
+| m177 | 0.6.0 | Moves `archive/library`, `archive/projects` and `archive/products` to their own folders in the data directory. A name present on both sides, or a move across devices, stops the start with the path in the message; nothing is copied or deleted, so resolve it and start again. |
 
 ---
 
@@ -735,24 +770,3 @@ The fix is always the same shape: get the new container reading from the volume 
 **`database is locked` mid-migration**
 : You started the service before the previous instance fully stopped. Stop, wait for the old process to exit (check with `pgrep -f bamdude` / `docker compose ps`), then start again. The migration system is idempotent — failed-mid-run migrations re-run cleanly on next boot.
 
----
-
-## :material-new-box: What's new in 0.4.x
-
-| Feature | Description |
-|---------|-------------|
-| **Per-Printer Queues** | Independent queue per printer with card-based UI; quantity > 1 routes every copy through the queue (no special "primary"). |
-| **Queue↔archive refactor** | Live queue auto-cleans; queue history lives on `print_archives` (m019). |
-| **Parallel dispatch** | Multiple printers can receive jobs simultaneously. The brief DB-write phase is wrapped in a startup-lock (still serialised) to keep SQLite from racing on `INSERT INTO print_archives`; everything else — FTP upload, the actual MQTT start command — runs in parallel. The earlier "one job at a time across the farm" gate that landed mid-0.4.1 was scrapped once the startup-lock was in. |
-| **Sliding-session auth** | Access JWT TTL 1 h; rotating refresh cookie keeps users signed in transparently. Remember-me opts into 30-day persistence. |
-| **MFA + OIDC** | TOTP, email OTP, 10 backup codes, OIDC SSO with PKCE + JWKS + SSRF guards. Encrypted at rest with `MFA_ENCRYPTION_KEY`. |
-| **MQTT-action macros** | Macros can invoke an MQTT command (`chamber_light_off` / `chamber_light_on`) on `print_started` / `print_finished` with optional delay. Supersedes the legacy `auto_light_off` flag. |
-| **Per-project print plan** | Each project carries an ordered list of its `.3mf` library files with copies stepper, per-row totals, and a grand-totals strip. |
-| **3MF download recovery** | Fallback archives auto-fill via FTP when the printer was unreachable at print start. |
-| **Label-object metadata** | Skip-objects support flags extracted from `Metadata/project_settings.config` and persisted on every library file + archive (m022). |
-| **Server-side slicing** *(0.4.2b3)* | OrcaSlicer + BambuStudio sidecar containers in the same Compose project (`--profile orca` / `--profile bambu` / `--profile all`), per-job slicer picker in the Slice modal with live reachability badges, bed-type override (Cool / Engineering / High-Temp / Textured PEI / SuperTack), inline multi-plate selection, owner-filter on preset dropdowns. |
-| **Composite file tags** *(0.4.2b3)* | `library_files.file_tags` JSON column drives badges + chip-row filter on the File Manager: format (`gcode` / `3mf` / `stl` / `obj` / `step`), readiness (`sliced` / `project` / `geometry`), modifiers (`swap` / `multiplate`), provenance (`makerworld`). m036 + m037 backfill historical rows. |
-| **Per-plate archive awareness** *(0.4.2b3)* | Multi-plate archives now record which plate of the source 3MF was actually printed; thumbnail, print info, G-code preview, and 3D model all reflect that plate. m038 backfills `plate_index` on existing rows and re-parses 3MFs where `plate_index > 1` to update slicer-derived columns + thumbnail. |
-| **Library viewer capabilities + correct bed** *(0.4.2b3)* | New `/library/files/{id}/capabilities` endpoint (mirrors archive route) drives 3D / G-code tab visibility from `file_tags` instead of file-extension probing; the 3D viewer now draws a translucent build-volume wireframe matching the printer's bed (was hardcoded 256³). |
-
-See [CHANGELOG.md](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) for the per-version detail.
