@@ -74,7 +74,7 @@ Two top-level entries sit above the folder tree, keeping your own uploads and li
 | Entry | What it shows |
 |---|---|
 | **Internal** | Files in BamDude's managed storage — nothing from linked/mounted folders. |
-| **External** | The combined view across every linked [external folder](#external-folder-mounting). It only appears once at least one external folder is linked — a single-folder library doesn't need it, since clicking the folder itself is just as fast. |
+| **External** | The combined view across every linked [external folder](#external-folders). It only appears once at least one external folder is linked — a single-folder library doesn't need it, since clicking the folder itself is just as fast. |
 
 The split stops a linked NAS that auto-imported hundreds of files from drowning your own uploads. Clicking an individual folder in the tree always scopes to just that folder.
 
