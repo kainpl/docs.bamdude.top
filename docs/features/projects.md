@@ -417,6 +417,13 @@ Deleting a part removes its ledger; **merging** two parts moves the movements on
 
 An issue from an order or directly from stock creates a numbered **dispatch note**. Its recipient, units and waybill are recorded when the issue is made; the waybill can be edited later. Orders can receive finished printed units into stock and issue them in batches, so issuing some units does not close the rest of the order. Stock movements and corrections have separate permissions; see below.
 
+The issue dialog starts from the order's contact, else the customer's main contact. **Pick from contacts** searches the customer's contacts by name, phone (from three digits, however the number is written), delivery details or method, and fills the recipient from the one you pick; it is there for whoever may read the customers (`customers:read`). Whoever may edit them (`customers:update`) also gets a box under the recipient:
+
+- **Save as the customer’s contact** — nobody among the contacts has this name and phone. It adds a new contact at the end of the list; for a customer with no contacts yet it is ticked and the contact becomes the main one. An organisation with many people who receive its goods keeps them all this way.
+- **Update the delivery of contact …** — the same name and phone are already a contact, with another delivery method or details. It is ticked: the contact takes the delivery of this issue; its other fields stay.
+
+The contact is written together with the dispatch note, or not at all. A customer's form that was open meanwhile does not remove a contact added this way when it is saved.
+
 ### Writing off and issuing in bulk
 
 Two buttons in the Stock section's header work on many rows at once. Both open a picker of what is on the shelves: products in pages, each with its finished-goods positions and its loose counted parts, searchable by product, SKU, part or `SK-` code. Tick a row, tick a product to take all its rows, or tick **Select all on this page**; what you picked stays picked across pages and searches, and the list under the picker sums the rows and units.
