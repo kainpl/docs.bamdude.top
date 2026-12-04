@@ -353,6 +353,8 @@ Stock is a **ledger of movements**, never a counter. A part's balance is the sum
 | **Individual parts reserved** | − | A line took loose parts, including incomplete kits or additional parts. |
 | **Reservation released** | + | That line gave them back. |
 | **Hand correction** | ± | You counted the shelf yourself. |
+| **Written off** | − | Loose parts written off under a write-off act. |
+| **Issued** | − | Loose parts handed to a customer with an issue from the Stock section. |
 
 Only a **counted printed part** — printed, with a per-unit quantity above zero — has stock. Purchased parts are procurement, and stay out of all of this.
 
@@ -411,6 +413,19 @@ Deleting a part removes its ledger; **merging** two parts moves the movements on
 
 An issue from an order or directly from stock creates a numbered **dispatch note**. Its recipient, units and waybill are recorded when the issue is made; the waybill can be edited later. Orders can receive finished printed units into stock and issue them in batches, so issuing some units does not close the rest of the order. Stock movements and corrections have separate permissions; see below.
 
+### Writing off and issuing in bulk
+
+Two buttons in the Stock section's header work on many rows at once. Both open a picker of what is on the shelves: products in pages, each with its finished-goods positions and its loose counted parts, searchable by product, SKU, part or `SK-` code. Tick a row, or tick a product to take all its rows; what you picked stays picked across pages and searches, and the list under the picker sums the rows and units.
+
+- **Write off…** (`stock:adjust`) writes the picked rows off for good under one **reason**, which is required. Each row starts at all its free units — to zero — and can be lowered. Only free units are written off: what an order holds is never touched, and units you reserved by hand are released first (**Release reservation**) if they too should go.
+- **Issue…** (`stock:move`) hands several positions and loose parts to one customer in one go, with the recipient, waybill and note as for any issue, and makes one **dispatch note** for all of them. Type a quantity on each row to issue; a row left empty is not issued. A position held by hand appears a second time as *from the manual reservation*, so those units can be issued too. A position's own **Issue** opens this window with that position picked.
+
+If the shelf changed while the window was open — someone issued, reserved or wrote off meanwhile — nothing is written: the window keeps your choice, shows each changed row with its new figure and waits for you to confirm again.
+
+### Write-off acts
+
+Every write-off is recorded as a numbered **write-off act** `WO-…` — the ones from **Write off…** and the ones made in an order's issue dialog alike. The **Write-off acts** tab lists them, searchable by code, reason, order, product, SKU or part. An act opens as a printable sheet: the organisation, the basis (*Write-off from stock* or the order), the reason, the lines with their total, **Compiled by** with the name of whoever wrote it off and **Approved by** to sign. An order shows its acts under its dispatch notes on the **Issues** tab, and anyone who may read orders can open an order's act. The journal links each written-off row to its act, and the order's activity names the act of each write-off.
+
 ---
 
 ## Print parameters by sliced model
@@ -450,7 +465,7 @@ The workshop has four sections — orders, products, customers and stock — and
 | `customers:create` | Creating a customer — also from the order form. |
 | `customers:update` | Editing a customer and its contacts; the list of delivery methods. |
 | `customers:delete` | Deleting a customer. |
-| `stock:read` | Finished positions, the parts shelf, the journal, dispatch notes, the stock tiles. |
+| `stock:read` | Finished positions, the parts shelf, the journal, dispatch notes, write-off acts, the stock tiles. |
 | `stock:move` | Moving goods: receipts, reservations, assembly, issues and dispatch notes, taking from stock into an order line, banking an order's surplus. |
 | `stock:adjust` | Correcting the books: stocktakes, manual corrections, write-offs, counting an old print onto the shelf, a position's location and minimum. |
 
