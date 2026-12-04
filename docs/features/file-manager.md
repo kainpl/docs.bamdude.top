@@ -628,7 +628,7 @@ A job already in a queue keeps printing the bytes it was queued with — it hold
 
 The mark opens the wizard **Move pending jobs of … to its new version**. It shows, before anything is changed:
 
-- **Plates of the new version**, and for each order line what it still needs and what moving would add or remove;
+- **Plates of the new version**, and for each order line what it still needs and what moving would add or remove (shown with `orders:read`);
 - the jobs that **move as they are**, plate to plate; each job shows how its parts change against what it was queued with (**Lid: 4 → 6**) and what the new plate prints, and **Output not checked** when its own copy cannot be compared;
 - the jobs that **need a decision** — a different printer model or nozzle, slot overrides or a rack choice that no longer fit, a plate without a pair or not sliced, an unknown swap fact. Each stays on the previous version unless you choose **Move**, **Move to the AutoQueue** or **Cancel the job**;
 - the jobs **no longer needed** (their order line is covered without them) and the jobs **left alone** — printing, printing from an archive, someone else's that you may not change, or with no copy of their own. Jobs on printers outside your reach are only counted, and stay as they are;
