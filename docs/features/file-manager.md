@@ -599,7 +599,7 @@ A re-sliced file is the same file with new bytes. BamDude keeps it as **one libr
 
 ### Uploading a new version {#upload-new-version}
 
-- **On upload.** When a file you upload has the name of a file already in that folder (letter case aside) that you may edit, the upload asks **Is this a new version of …?** before anything is written — answer **New version** or **Separate file**. Several matches are offered in a list. With **Separate file** the upload goes on as before.
+- **On upload.** When a file you upload has the name of a sliced file already in that folder (letter case aside) that you may edit and that can take a version (not in a read-only external folder), the upload asks **Is this a new version of …?** before anything is written — answer **New version** or **Separate file**. Several matches are offered in a list. With **Separate file** the upload goes on as before.
 - **From the file.** **Upload a new version** in a sliced file's menu, or in its [details](#file-details), picks the new file directly.
 
 Either way the new version is compared with the current one before it is saved: **Compare with the current version** shows each plate's pair — what it prints, its slots, grams, time, printer model and whether it is sliced — and each part as **new**, **gone** or **same** (or with a changed count). A plate whose pair is not obvious waits for you to choose it, or to say it is **Gone in the new version**. **The same part under a new name?** offers each likely rename; a checked pair keeps the existing part and makes the new name its alias, an unchecked one makes the new name a new part. **Save version** writes it.
@@ -607,6 +607,7 @@ Either way the new version is compared with the current one before it is saved: 
 - The same bytes again are said so (**This is the same version — nothing changed**) and nothing is written.
 - Bytes that are already another file of the library are refused, with a link to that file — to move the queue there, use **Move jobs to another file** on the file it replaces.
 - If the file changed while you were comparing — someone else saved a version — you are asked to review it again.
+- A file of an [external folder](#external-folders) changed outside BamDude since the last scan is refused until a scan reads it: scan its folder, then upload the version again.
 - Uploading a version needs `library:upload` and the right to edit the file. Keeping a renamed part changes its product, so it needs `products:update`; if orders already took that part, also `orders:update`.
 
 ### What a new version does to products {#version-products}
@@ -628,14 +629,14 @@ A job already in a queue keeps printing the bytes it was queued with — it hold
 The mark opens the wizard **Move pending jobs of … to its new version**. It shows, before anything is changed:
 
 - **Plates of the new version**, and for each order line what it still needs and what moving would add or remove;
-- the jobs that **move as they are**, plate to plate;
+- the jobs that **move as they are**, plate to plate; each job shows how its parts change against what it was queued with (**Lid: 4 → 6**) and what the new plate prints, and **Output not checked** when its own copy cannot be compared;
 - the jobs that **need a decision** — a different printer model or nozzle, slot overrides or a rack choice that no longer fit, a plate without a pair or not sliced, an unknown swap fact. Each stays on the previous version unless you choose **Move**, **Move to the AutoQueue** or **Cancel the job**;
-- the jobs **no longer needed** (their order line is covered without them) and the jobs **left alone** — printing, printing from an archive, outside your printers, or with no copy of their own;
+- the jobs **no longer needed** (their order line is covered without them) and the jobs **left alone** — printing, printing from an archive, someone else's that you may not change, or with no copy of their own. Jobs on printers outside your reach are only counted, and stay as they are;
 - the printers that wait while the move is applied.
 
 **Apply** moves everything in one step. If the queue or the file changed since the preview, nothing is moved and the new preview is shown. A job counts toward its order line by the file it will really print, so an order is never planned short or over by a new version.
 
-**Move jobs to another file** (in the file's details) does the same towards another library file, chosen by its ID — for a re-slice uploaded as a separate file. A file that a product holds through its linked folder is refused; unlink the folder first. One move handles up to 500 queue jobs; more are moved line by line.
+**Move jobs to another file** (in the file's details) does the same towards another library file, chosen by its ID — for a re-slice uploaded as a separate file. A file that a product holds through its linked folder is refused; unlink the folder first. One move handles up to 500 queue jobs; a file with more is refused, and those jobs keep printing the version they were queued with.
 
 Moving needs the right to change those queue jobs (`queue:update_all` / `queue:update_own`, within your printers). Changing order lines also needs `orders:update`, adding prints `queue:create`, removing or cancelling jobs `queue:delete_all` / `queue:delete_own`, and moving to another file `products:update`.
 
