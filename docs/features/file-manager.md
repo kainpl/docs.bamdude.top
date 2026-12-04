@@ -166,7 +166,7 @@ A **double click** on a file's card or row opens it, and so does ++enter++ while
 
 | File | Menu entry | Viewer |
 |---|---|---|
-| `.3mf`, `.gcode`, `.stl`, `.obj` | **3D View** | The [3D / G-code viewer](#model-viewer) |
+| `.3mf`, `.gcode`, `.stl`, `.obj`, `.step`, `.stp` | **3D View** | The [3D / G-code viewer](#model-viewer) — a STEP file through its [view mesh](#step-3d-view) |
 | `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp` | **View image** | The image viewer |
 | `.pdf` | **View PDF** | The PDF viewer |
 
@@ -475,7 +475,24 @@ The upload dialog, the toast and the file's menu all use the same sentences:
 
 A backup taken while pictures are being made neither fails because of them nor holds up the preview queue: a picture the backup catches is made again once the backup is done, and slicing never waits for it. A STEP job that runs out of time meanwhile says *a backup kept the thumbnails paused for too long*. A restore waits for pictures still being written and says so when it cannot — and keeps saying so until BamDude restarts when the picture service could not be confirmed stopped.
 
-STEP files still have no 3D view.
+### The 3D view {#step-3d-view}
+
+A STEP or STP file opens in the [3D viewer](#model-viewer) like an STL — from **3D View** in its menu, the list row's 3D button, a double click or ++enter++. What it shows is a *view mesh*: the triangle mesh the thumbnail job makes of the model anyway, kept beside the picture. The viewer labels it **View mesh — for looking at, not the print geometry**: curved surfaces show their facets. Opening it in a slicer, slicing and **Download** always use the original file.
+
+A file gets its view mesh together with its thumbnail. A file whose thumbnail was made before has none yet: **Generate Thumbnails** on the toolbar also queues the STEP files whose 3D view is missing or was made for an earlier version of the file, and the viewer offers **Prepare 3D** — both need `library:update_all`. While the job runs the viewer says **Preparing the 3D view…**, and it opens the model once the mesh is ready.
+
+Without a view mesh the viewer says why; it never shows the original file or part of the model instead:
+
+| The sentence | When | **Prepare 3D** |
+|---|---|---|
+| **This model has no 3D view yet.** | The mesh was never made, or its file is gone from disk. | offered |
+| **The 3D view was made for an earlier version of this file.** | The file's contents changed since. | offered |
+| **This model is too large for a 3D view.** | The file is over 9 MiB, the most a STEP preview takes. | — |
+| **This file's contents are not verified yet — scan its folder again.** | The file has no verified content hash yet. | — |
+| **Could not find out whether this model has a 3D view. Close it and open it again.** | The server did not answer the viewer. | — |
+| **Could not load the 3D view.** | The mesh could not be read, or it is larger than the viewer takes (180 000 triangles). | — |
+
+When **Prepare 3D** ends without a mesh the viewer says how — **Preparing the 3D view failed:** with one of the reasons in the table above (for example *the model could not be converted completely*), **Preparing the 3D view was canceled.**, **The 3D view was not queued:** with the reason, **The server queued nothing for this file.**, **The preparation is no longer followed here (the server restarted or your access changed). The file was read again.** or **The preparation took too long to follow. The file was read again.** — and reads the file's state again.
 
 ---
 
@@ -592,6 +609,7 @@ It opens from **3D View** in a file's menu, or by a double click or ++enter++ on
 Library files share the same `<ModelViewerModal>` as archives, with two library-specific touches:
 
 - **Tab visibility from `file_tags` rather than file extension.** A sliced `.gcode.3mf` (which has both extensions) shows only the G-code tab — its embedded mesh is already rasterised into the gcode lines and re-rendering it under "3D Model" duplicates information. An unsliced `project` 3MF or raw `geometry` mesh shows only the 3D tab. Tabs are queried via `GET /library/files/{id}/capabilities` (mirrors the long-standing archive route).
+- **STEP files through their view mesh.** A STEP or STP file's 3D tab shows the mesh its thumbnail job made, never the original — see [The 3D view](#step-3d-view).
 - **Per-plate G-code picker for multi-plate library files.** Library files are browseable, so the G-code tab gets a plate picker that re-keys the gcode-preview URL when you switch plates. Archives keep the single-plate behaviour because they record one specific print.
 - **Build-volume wireframe** — the 3D viewer draws a translucent box matching the printer the file was sliced for (read from `printer_settings`). G-code preview paints a similar box, so both tabs carry the same visual cue.
 - **Shared modal features** — OBJ format support, wireframe / X-ray toggle, theme-synced canvas, dual-handle layer slider (Start + End), travel-moves toggle, layer-play with 1× / 2× / 4× / 8× speeds, streaming download progress, and Export-as-PNG. See [Archives → 3D + G-code Preview](archiving.md#3d-g-code-preview) for the full feature breakdown; library uses the same `<ModelViewerModal>` verbatim.
