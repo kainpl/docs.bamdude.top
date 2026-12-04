@@ -301,6 +301,8 @@ Both sides have select-all and clear. The printer list is in the order and group
 
 **Ready queued items copy from their saved file, not from the original.** The copy reuses the verified immutable object already held in `data/queue-sources/`, so it still works after the archive, library record, laptop folder or SMB share has gone away. It asks for fresh target-printer, AMS-mapping, schedule and print-option choices. Legacy rows retain their original-file behavior; a missing or broken saved source stays visible but cannot be copied.
 
+**A new version of the library file does not change a waiting job.** The job keeps printing the bytes it was queued with and is marked **On the previous version**; the file's mark opens a wizard that moves such jobs to the new version in one step — see [File Manager → Jobs on the previous version](file-manager.md#jobs-on-previous-version).
+
 Then the ordinary Schedule dialog opens **once per group** of items that would be answered the same way, with every chosen printer ticked and locked. Filament is mapped per printer inside that one dialog, which is why items onto four printers is never four times the dialogs.
 
 **A copied item keeps what the queue already decided.** Its plate rides with it, so a copy of one plate of a five-plate file is one item and not five, and two copies of the same plate stay two. The order it was filed under rides along as well — including the answer *no order* — so the Schedule dialog does not ask about it again; the copy dialog names the order next to each item's plate, where the item can still be unticked. Any items you had grouped into a block in the source queue come out as a block on the target.

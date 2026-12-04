@@ -591,7 +591,53 @@ Photos belong to the library entry, not to the file's content: another library f
 
 ### Marks on the card
 
-A file with a link or photos carries small marks on its card and its list row: a globe that opens the link in a new tab, and a camera with the number of photos that opens **File details**. A file with neither shows no mark.
+A file with a link or photos carries small marks on its card and its list row: a globe that opens the link in a new tab, and a camera with the number of photos that opens **File details**. A file with queue jobs still on its previous version carries an amber clock with their number, which opens the wizard that moves them — see [Jobs on the previous version](#jobs-on-previous-version). A file with none of these shows no mark.
+
+## :material-history: New versions {#file-versions}
+
+A re-sliced file is the same file with new bytes. BamDude keeps it as **one library file**: a new version keeps the file's place, name, owner, links to products and print history, and the bytes change underneath. The version before it is kept, so it can be brought back.
+
+### Uploading a new version {#upload-new-version}
+
+- **On upload.** When a file you upload has the name of a file already in that folder (letter case aside) that you may edit, the upload asks **Is this a new version of …?** before anything is written — answer **New version** or **Separate file**. Several matches are offered in a list. With **Separate file** the upload goes on as before.
+- **From the file.** **Upload a new version** in a sliced file's menu, or in its [details](#file-details), picks the new file directly.
+
+Either way the new version is compared with the current one before it is saved: **Compare with the current version** shows each plate's pair — what it prints, its slots, grams, time, printer model and whether it is sliced — and each part as **new**, **gone** or **same** (or with a changed count). A plate whose pair is not obvious waits for you to choose it, or to say it is **Gone in the new version**. **The same part under a new name?** offers each likely rename; a checked pair keeps the existing part and makes the new name its alias, an unchecked one makes the new name a new part. **Save version** writes it.
+
+- The same bytes again are said so (**This is the same version — nothing changed**) and nothing is written.
+- Bytes that are already another file of the library are refused, with a link to that file — to move the queue there, use **Move jobs to another file** on the file it replaces.
+- If the file changed while you were comparing — someone else saved a version — you are asked to review it again.
+- Uploading a version needs `library:upload` and the right to edit the file. Keeping a renamed part changes its product, so it needs `products:update`; if orders already took that part, also `orders:update`.
+
+### What a new version does to products {#version-products}
+
+Products follow the file: each product plate follows its plate's pair, and an agreed rename becomes the part's alias. A product whose parts changed without your word, or whose plates could not all be paired, is not re-composed silently — its **Plates and files** tab, and the order lines of that product, show **A new version of a file changed this product's parts** or **A new version of a file needs its plates paired** until someone who may change the product presses **Got it**.
+
+### The previous version {#previous-version}
+
+**Return the previous version** in the file's details brings back the bytes kept before the last version, through the same comparison. It is offered while those bytes are kept: a file of an [external folder](#external-folders) changed outside BamDude, or refreshed during a scan, keeps only the description of its previous version, not its bytes. A [MakerWorld](makerworld.md) refresh of an imported file records its previous version too.
+
+### Jobs on the previous version {#jobs-on-previous-version}
+
+A job already in a queue keeps printing the bytes it was queued with — it holds its own copy. After a new version, such jobs are shown:
+
+- the file's row and card carry an amber mark with their number; its details say **N jobs on the previous version**, and **N jobs print the current file** for jobs without a copy of their own;
+- the product's **Plates and files** tab shows the mark per file, and the order line shows it for its product;
+- in the [print queue](print-queue.md) and the [AutoQueue](auto-queue.md) such a job is marked **On the previous version**.
+
+The mark opens the wizard **Move pending jobs of … to its new version**. It shows, before anything is changed:
+
+- **Plates of the new version**, and for each order line what it still needs and what moving would add or remove;
+- the jobs that **move as they are**, plate to plate;
+- the jobs that **need a decision** — a different printer model or nozzle, slot overrides or a rack choice that no longer fit, a plate without a pair or not sliced, an unknown swap fact. Each stays on the previous version unless you choose **Move**, **Move to the AutoQueue** or **Cancel the job**;
+- the jobs **no longer needed** (their order line is covered without them) and the jobs **left alone** — printing, printing from an archive, outside your printers, or with no copy of their own;
+- the printers that wait while the move is applied.
+
+**Apply** moves everything in one step. If the queue or the file changed since the preview, nothing is moved and the new preview is shown. A job counts toward its order line by the file it will really print, so an order is never planned short or over by a new version.
+
+**Move jobs to another file** (in the file's details) does the same towards another library file, chosen by its ID — for a re-slice uploaded as a separate file. A file that a product holds through its linked folder is refused; unlink the folder first. One move handles up to 500 queue jobs; more are moved line by line.
+
+Moving needs the right to change those queue jobs (`queue:update_all` / `queue:update_own`, within your printers). Changing order lines also needs `orders:update`, adding prints `queue:create`, removing or cancelling jobs `queue:delete_all` / `queue:delete_own`, and moving to another file `products:update`.
 
 ## :material-note-text-outline: Notes {#file-notes}
 
@@ -781,7 +827,7 @@ Removing any of the last three affects more than your own work, which is why the
 
 ---
 
-## :material-folder-network: External Folder Mounting
+## :material-folder-network: External Folder Mounting {#external-folders}
 
 Mount host directories (NAS shares, USB drives, network storage) into the File Manager without copying files. BamDude indexes the folder into its database and reads files directly from the original path; no disk space is used for file copies.
 

@@ -175,6 +175,8 @@ Linking a library **file or folder** to a product does everything else by itself
 
 **A plate's yield is never cached.** Re-slice a file and the next read of the product yields something different, exactly as it should. Unlinking a file drops its plates and leaves the parts alone — quantities belong to the product, not to the file.
 
+A re-slice uploaded as a **new version** of the file keeps the product's plates and parts: each plate follows its pair, and parts that changed without the operator's word are not re-composed — the product shows a notice on its **Plates and files** tab, and on its order lines, until someone with `products:update` presses **Got it**. Jobs already queued keep counting by the file they will really print, so the plan neither queues short nor over; the file's mark moves them to the new version. See [File Manager → New versions](file-manager.md#file-versions).
+
 A plate linked to several products is normal. Each product sets the objects it does not use to `0` per unit, and attribution then hands each object to the product that counts it.
 
 The product page lists plates grouped by file, with materials, colours, print time and filament for each, *Whole file* where the index is `0`, and a *not sliced* label where the file is a mesh rather than a sliced plate. An unsliced plate is a real recipe row and is shown rather than hidden — it is simply never planned.
