@@ -25,6 +25,8 @@ Welcome to BamDude! This guide will help you get your print farm management syst
 
 === ":material-language-python: Python"
 
+    Needs Python 3.12 or newer (`python3 --version`). On Linux and macOS the [install script](installation.md#install-script) does all of this and sets BamDude up as a service.
+
     ```bash
     git clone https://github.com/kainpl/bamdude.git
     cd bamdude

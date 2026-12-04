@@ -13,7 +13,7 @@ This guide covers installing BamDude manually. For Docker (recommended), see the
 
 | Requirement | Details |
 |------------|---------|
-| **Python** | 3.12+ (native install only — Docker and the Windows installer bring their own) |
+| **Python** | 3.12 or newer, tested up to 3.14 (native install only — Docker and the Windows installer bring their own). Ubuntu 24.04 and Debian 13 ship it; Debian 12 and Ubuntu 22.04 do not |
 | **macOS** | 12 or newer for a native install |
 | **Network** | Same LAN as your Bambu Lab printer |
 | **Printer** | Developer Mode enabled ([see guide](index.md#enabling-developer-mode)) |
@@ -23,6 +23,20 @@ This guide covers installing BamDude manually. For Docker (recommended), see the
     If you prefer containers, check out the [Docker installation guide](docker.md) -- it's even simpler!
 
 ---
+
+## :material-script-text-play: Install script (Linux / macOS) {#install-script}
+
+`install/install.sh` does the whole native install: it installs Python, ffmpeg and Node.js where they are missing, clones BamDude, creates the venv from `requirements.lock`, downloads the pinned Node.js for part thumbnails, offers the STEP component, builds the web interface and sets BamDude up as a service (systemd on Linux, under its own `bamdude` user; a launchd agent on macOS).
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kainpl/bamdude/main/install/install.sh -o install.sh
+chmod +x install.sh
+./install.sh
+```
+
+It asks for the install path (`/opt/bamdude`; `~/bamdude` on macOS, where it must run without `sudo`), port, database and the rest. For an unattended install pass `--yes` and the options you need — `./install.sh --help` lists them, among them `--path`, `--port`, `--db sqlite|embedded|external` and `--with-step-preview`. Piped straight into a shell it runs only unattended: `curl -fsSL <url> | bash -s -- --yes`.
+
+Supported: Debian/Ubuntu, Fedora/RHEL, Arch Linux, openSUSE and macOS. Later updates: `sudo /opt/bamdude/install/update.sh` — see [Upgrading](upgrading.md#native-update).
 
 ## :material-download: Manual Install
 
@@ -34,7 +48,7 @@ This guide covers installing BamDude manually. For Docker (recommended), see the
     ```bash
     # Install prerequisites
     sudo apt update
-    sudo apt install python3 python3-venv python3-pip git
+    sudo apt install python3 python3-venv python3-pip git ffmpeg
 
     # Clone and setup
     git clone https://github.com/kainpl/bamdude.git
@@ -54,7 +68,7 @@ This guide covers installing BamDude manually. For Docker (recommended), see the
 
     ```bash
     # Install prerequisites (if needed)
-    brew install python@3.12
+    brew install python@3.12 ffmpeg
 
     # Clone and setup
     git clone https://github.com/kainpl/bamdude.git
@@ -73,7 +87,7 @@ This guide covers installing BamDude manually. For Docker (recommended), see the
 !!! warning "macOS: the printer is unreachable while everything else works"
     macOS grants Local Network access to a code signature, and Homebrew's Python on Intel Macs has none — every connection to the printer is then dropped with no error and no prompt. `install/install.sh` signs the interpreter on a macOS install (only if it is unsigned), and re-running it after `brew upgrade python` signs the new one. By hand: `codesign --force --sign - "$(python3 -c 'import os,sys;print(os.path.realpath(sys._base_executable))')"`. The connection diagnostic's **macOS Local Network permission** check tells you which case you are in.
 
-Part thumbnails render with a pinned Node.js. `install/install.sh`, `update.sh` and the in-app update in Settings download it once into `runtime/` of the installation — 26–30 MiB depending on the platform, about 118 MiB unpacked on Linux — and a manual install runs the `provision` line above. A native install that starts without it — a `git clone` or `git pull` by hand, a development checkout, or the first update from 0.7.0, whose updater predates this step — installs it by itself in the background, once per start; meanwhile the **Information** page shows `runtime_provisioning`. What an interrupted provisioning left behind is removed by the next one. Several machines installing Node.js into one installation directory at the same time — an installation directory on a network share that more than one machine runs from — is not supported; this concerns the installation directory only, not a shared data directory. If it still ends without Node.js, the **Information** page shows **Part thumbnail worker** as `runtime_missing`; see [Part thumbnail worker](../reference/troubleshooting.md#part-thumbnail-worker). The Windows installer and the Docker image carry Node.js already.
+Part thumbnails render with a pinned Node.js. `install/install.sh`, `update.sh` and the in-app update in Settings download it once into `runtime/` of the installation — 25–31 MiB to download, depending on the platform — and a manual install runs the `provision` line above. A native install that starts without it — a `git clone` or `git pull` by hand, a development checkout, or the first update from 0.7.0, whose updater predates this step — installs it by itself in the background, once per start; meanwhile the **Information** page shows `runtime_provisioning`. What an interrupted provisioning left behind is removed by the next one. Several machines installing Node.js into one installation directory at the same time — an installation directory on a network share that more than one machine runs from — is not supported; this concerns the installation directory only, not a shared data directory. If it still ends without Node.js, the **Information** page shows **Part thumbnail worker** as `runtime_missing`; see [Part thumbnail worker](../reference/troubleshooting.md#part-thumbnail-worker). The Windows installer and the Docker image carry Node.js already.
 
 Which Node.js a machine gets: Linux and macOS on x64 or arm64, and Windows x64, run Node.js 24. A Raspberry Pi with the 32-bit Raspberry Pi OS (armhf — Pi 2, 3, 4, 5, Zero 2 W) runs Node.js 22, the last line Node.js publishes for 32-bit ARM, until its support ends on 30 April 2027; after that, a BamDude update returns it to the fallback picture. 2 GB of RAM or more is recommended there — a Pi with 1 GB is not promised to render a heavy plate beside the service. armv6 (Pi 1, Zero, Zero W), an armel or musl 32-bit system and RISC-V have no official Node.js build: parts get only the fallback picture the file allows.
 
@@ -137,7 +151,7 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ## :material-microsoft-windows: Windows (native installer)
 
-Windows 10/11 has a self-contained **`.exe` installer** — no Docker, no WSL, and **no separate Python or Node install**. The setup bundles an embedded Python runtime, a static `ffmpeg` and the pinned Node.js that renders part thumbnails (about 21 MiB of the installer; measured 2026-10-12, Node v24.17.0), lays everything down, and registers BamDude as a **Windows Service** that starts on boot.
+Windows 10/11 has a self-contained **`.exe` installer** — no Docker, no WSL, and **no separate Python or Node install**. The setup bundles an embedded Python runtime, a static `ffmpeg` and the pinned Node.js that renders part thumbnails, lays everything down, and registers BamDude as a **Windows Service** that starts on boot.
 
 The installer also carries the component that makes [STEP thumbnails](../features/file-manager.md#step-thumbnails) (about 167 MB installed) and checks it — a real STEP turned into a picture — before it starts the service: an install whose component fails that check leaves the service stopped and says so, instead of starting with a broken one. Its copyleft parts have their source published with every release; see [STEP previews](#step-previews) above.
 
@@ -155,8 +169,11 @@ That's it — the service is already running.
 | What | Where |
 |------|-------|
 | **Program files** (embedded Python 3.12, backend + pre-built frontend, NSSM, ffmpeg) | `C:\Program Files\BamDude` |
+| **Licences** — BamDude's `LICENSE.txt` and `THIRD_PARTY_NOTICES.txt` | `C:\Program Files\BamDude` |
 | **Your data** (database, archives, plate calibration) | `C:\ProgramData\BamDude\data` |
 | **Logs** | `C:\ProgramData\BamDude\logs` |
+
+`THIRD_PARTY_NOTICES.txt` lists everything else the installer carries — Python and its packages, the web interface's JavaScript packages, Node.js, ffmpeg, NSSM, the fonts, the Bambu Studio resources — with each licence's text, where to get the source of the GPL parts (ffmpeg) and a written offer of it. **Settings → General → Updates → Licences** shows the same two files.
 
 The installer also adds Start-Menu shortcuts (**Open BamDude Dashboard**, **BamDude Logs**, **Uninstall**), an optional desktop shortcut, and — if you leave the box ticked — a **Windows Firewall** rule opening port `8000`.
 
@@ -311,7 +328,7 @@ The CLI refuses to run while at least one admin still exists — delete the dead
 
 === ":material-linux: systemd (Linux)"
 
-    Create the service file:
+    The [install script](#install-script) writes this unit for you. By hand, create the service file:
 
     ```bash
     sudo nano /etc/systemd/system/bamdude.service
@@ -327,16 +344,19 @@ The CLI refuses to run while at least one admin still exists — delete the dead
     User=YOUR_USERNAME
     Group=YOUR_USERNAME
     WorkingDirectory=/home/YOUR_USERNAME/bamdude
-    Environment="PATH=/home/YOUR_USERNAME/bamdude/venv/bin"
-    ExecStartPre=-/usr/bin/pkill -9 ffmpeg
-    ExecStopPost=-/usr/bin/pkill -9 ffmpeg
+    EnvironmentFile=-/home/YOUR_USERNAME/bamdude/.env
     ExecStart=/home/YOUR_USERNAME/bamdude/venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --loop asyncio --timeout-graceful-shutdown 15
-    Restart=always
-    RestartSec=10
+    Restart=on-failure
+    RestartSec=5
+    # BamDude stops its own worker processes on shutdown; give it the time, then clean up what is left.
+    TimeoutStopSec=90
+    KillMode=mixed
 
     [Install]
     WantedBy=multi-user.target
     ```
+
+    `--loop asyncio` is required: without it the Virtual Printer can truncate uploads.
 
     Enable and start:
 
@@ -380,14 +400,16 @@ Linux deployments using `network_mode: host` in compose pick all of these up aut
 
 ## :material-folder-cog: Build Frontend from Source
 
-The repository includes pre-built frontend files. To build from source:
+The repository includes the built web interface (`static/`), so a release checkout needs no build. To build it from source you need Node.js 22.22.0 or newer:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run build
 cd ..
 ```
+
+`npm ci` installs the exact versions of `package-lock.json`; `npm install` may move them.
 
 ---
 

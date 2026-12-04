@@ -1,22 +1,15 @@
+# Security updates need no entry here: GitHub raises them from the dependency
+# graph for every ecosystem in the repository and always opens them against the
+# default branch. This file adds the one scheduled update we want — GitHub
+# Actions, grouped into a single PR a month. Package version updates (npm, pip,
+# cargo) are deliberately not scheduled.
 version: 2
 updates:
-  - package-ecosystem: pip
-    directory: "/"
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
-    groups:
-      docs-python:
-        patterns:
-          - "*"
-
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: dev
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
     groups:
       github-actions:
         patterns:

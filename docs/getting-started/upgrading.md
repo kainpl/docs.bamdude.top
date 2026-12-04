@@ -1,6 +1,6 @@
 ---
 title: Upgrading & Migration
-description: Backup-first upgrades, 0.7.0 compatibility notes, historical migrations and rollback.
+description: Backup-first upgrades, notes for each 0.7 release, historical migrations and rollback.
 ---
 
 # Upgrading & Migration
@@ -11,23 +11,41 @@ This guide is the operator's safe-upgrade protocol. The DB schema advances **for
 
 ---
 
-## Before upgrading to 0.7.0
+## Before upgrading
+
+The [changelog](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) lists what each release changed. The notes below add up: read every one for a release newer than the version you run now. Updating only an image does not apply changed Compose files or configure query statistics on an external PostgreSQL server; see [PostgreSQL](../features/postgresql.md).
+
+### To 0.7.4 {#to-074}
+
+- **Everyone signs in again, and API keys are replaced.** Sessions, API keys and long-lived camera/monitor tokens now belong to accounts that cannot be recreated. Old API keys (Bambuddy's `bb_…` keys included) and long-lived tokens are retired at the first start; reissue a key for each integration with only the printers and rights it needs. See [API keys](../features/api-keys.md) and [Authentication](../features/authentication.md).
+- **Scheduled Git backups wait for an administrator.** They stay paused until an administrator saves each configuration again — see [Git backup](../features/backup.md).
+- **Rebuild the slicer containers** if you run them: `cd slicer-api && docker compose --profile all build --no-cache && docker compose --profile all up -d`. The Slice dialog says when they are older than BamDude needs — see [Updating the sidecars](../features/slicer-api.md#updating-the-sidecars).
+- **The first start runs 62 database migrations** (m216–m278). On a large farm database this can take a few minutes; let it finish.
+
+### Coming from a version before 0.7.2
+
+- **The first start pauses new work until an operator resumes it.** Inspect the farm, then resume new starts; after an unconfirmed shutdown they stay paused until acknowledged. Running prints, completion and table-swap macros carry on. See [Farm startup](../features/farm-startup.md).
+- **A failed dispatch halts its printer's queue.** Check the printer, **Retry** the failed job if appropriate, then **Resume queue**. An attempt that may already have sent its start command is never repeated automatically — see [Print queue](../features/print-queue.md).
+
+### Coming from a version before 0.7.1
+
+- **Swap farms: older archives have an unknown swap declaration.** Review the declaration before reprinting them with BamDude's swap macros; queued jobs whose source is unknown may fail before dispatch and need review and **Retry**. Inspect the plate before resuming a held queue. See [Swap mode](../features/swap-mode.md).
+- **STEP previews** ship with Docker and the Windows installer; a native install opts in with `install/step-preview.sh enable` — see [STEP previews](installation.md#step-previews).
+
+### Coming from a version before 0.7.0
 
 Review custom permission groups: Orders, Products, Customers and Stock have independent rights, and filing prints under orders is separate. Integrations creating products from files must read the `{product, notes}` response described in the [API guide](../reference/api.md). PostgreSQL 18 containers mount their data volume at `/var/lib/postgresql`, not the old `/var/lib/postgresql/data` path; keep your existing major version and volume layout when applying an override update.
-
-The [changelog](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) lists what each release changed. Updating only an image does not apply changed Compose files or configure query statistics on an external PostgreSQL server; see [PostgreSQL](../features/postgresql.md).
 
 ## :material-clipboard-check: 1. Pre-upgrade checklist
 
 Before touching anything:
 
-1. **Stop the BamDude service** (`sudo systemctl stop bamdude` or `docker compose down`).
-2. **Back up the data directory** — see the backup commands below.
-3. **Note your current version** — open **Information** (`/system`) in the web UI, or read the installed version in `backend/app/core/config.py` for native installs. Useful if you need to roll back.
-4. **If running behind a reverse proxy** (nginx / Caddy / Traefik), copy the config aside so you can verify it after upgrade.
-5. **Check log size** — if `data/logs/` is huge, this is a good moment to rotate.
+1. **Note your current version** — open **Information** (`/system`) in the web UI, or read the installed version in `backend/app/core/config.py` for native installs. Useful if you need to roll back.
+2. **Back up** — see the backup commands below. The UI backup needs BamDude running; a copy of the files needs it stopped (`sudo systemctl stop bamdude` or `docker compose down`).
+3. **If running behind a reverse proxy** (nginx / Caddy / Traefik), copy the config aside so you can verify it after upgrade.
+4. **Check log size** — if the log directory (`logs/` of a native install, the `bamdude_logs` volume in Docker) is huge, this is a good moment to rotate.
 
-### Backup commands
+### Backup commands {#backup-commands}
 
 === "Docker volumes"
 
@@ -76,69 +94,75 @@ docker compose up -d
 docker compose logs -f       # watch migrations apply
 ```
 
-Pinning a specific tag in `compose.yaml` is fine and recommended for stable installs — `:0.7.0` selects that release; `:latest` follows the latest stable release tag, while `:dev` follows beta releases.
+Pinning a specific tag in `docker-compose.yml` is fine and recommended for stable installs — `:0.7.4` selects that release; `:latest` follows the latest stable release tag, while `:dev` follows beta releases.
 
 ```yaml
 # Pinned, recommended
-image: ghcr.io/kainpl/bamdude:0.7.0
+image: ghcr.io/kainpl/bamdude:0.7.4
 
 # Latest stable release
 image: ghcr.io/kainpl/bamdude:latest
 ```
 
-Watch the startup log for migration progress. Long-running migrations log batched progress (e.g. `m020 library_files: progress` on m020/m022). **Wait for "Migrations complete" before testing.**
+Watch the startup log for migration progress. Migrations that walk your files log batched progress (e.g. `m022 library_files: progress`). **Wait for `Application startup complete.` before testing.**
 
 ```text
-INFO  [backend.app.migrations] Applying m019_archive_queue_batch_error
-INFO  [backend.app.migrations] Applied m019 (version 19)
-INFO  [backend.app.migrations] Applying m022_label_object_metadata_backfill
-INFO  [backend.app.migrations] m022 library_files: progress 100/847
-INFO  [backend.app.migrations] m022 library_files: progress 200/847
+Found 3 pending migration(s)
+Applying migration 22: label_object_metadata_backfill ...
+m022 library_files: progress 100/847 (updated=100, missing=0, unreadable=0)
+m022 library_files: progress 200/847 (updated=200, missing=0, unreadable=0)
 ...
-INFO  [backend.app.migrations] Applied m022 (version 22)
-INFO  [backend.app.main] Startup complete
+Migration 22 applied successfully
+...
+Application startup complete.
 ```
 
-Sanity-check `/system/health` returns 200.
+Sanity-check that `http://<host>:8000/health` returns 200.
 
 ---
 
-## :material-server: 3. Upgrade procedure — Manual (Python venv)
+## :material-server: 3. Upgrade procedure — Manual (Python venv) {#native-update}
 
-```bash
-cd /opt/bamdude
-sudo systemctl stop bamdude
-
-# Pull source
-sudo -u bamdude git fetch
-sudo -u bamdude git checkout v0.7.0     # or whatever tag
-
-# Python deps
-sudo -u bamdude ./venv/bin/pip install -r requirements.lock
-
-# Frontend bundle (regenerates the tracked static/ directory).
-# Skip this step if you only ever pull pre-built tags — the bundle ships
-# in-tree at the release commit. Only needed if you build from a custom branch.
-sudo -u bamdude bash -c 'cd frontend && npm ci && npm run build'
-
-# Restart and tail logs
-sudo systemctl start bamdude
-sudo journalctl -u bamdude -f
-```
-
-The shipped `install/update.sh` automates the whole sequence (stop → backup → git pull → pip install → npm build → start) and supports env overrides:
+On an install made by `install.sh`, run the shipped updater, as root:
 
 ```bash
 sudo /opt/bamdude/install/update.sh
 ```
 
+It brings the install to the newest commit of the branch it is on (`main` = the latest stable release), and asks before it changes anything. In order: it checks the install's owner and Python, fetches, asks *Install now?* (and, if the tree has local edits, whether to overwrite them), stops the service, backs up the data directory, resets the code, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, builds the web interface with `npm ci`, and starts the service again. If a step after the stop fails, the code goes back to the commit it ran before.
+
+!!! info "The backup it takes"
+    With the service stopped, the script packs the whole data directory (the database — SQLite or the bundled PostgreSQL — the archive, the library and the key files) and `.env` into `/opt/bamdude/backups/bamdude-data-<timestamp>.tar.gz`, leaving out only the regenerable worker cache, and keeps the newest three. Before it stops anything it checks that the copy fits on that disk. A database on a PostgreSQL server of its own is not in the data directory: back it up there (`pg_dump`). The log ends the step with the two commands that restore the copy.
+
 | Variable | Default | Purpose |
 |---|---|---|
 | `INSTALL_DIR` | `/opt/bamdude` | Where BamDude lives |
-| `SERVICE_NAME` | `bamdude` | systemd unit to restart |
-| `BRANCH` | current checked-out branch | Switch to another branch during update |
-| `BACKUP_MODE` | `auto` | `auto` skips when nothing to back up, `require` aborts if backup fails, `skip` disables |
-| `FORCE` | `0` | Set to `1` to bypass dirty-worktree / backup checks |
+| `SERVICE_NAME` | `bamdude` | systemd unit to stop and start |
+| `BRANCH` | current checked-out branch | Update to the head of another branch |
+| `BACKUP_DIR` | `/opt/bamdude/backups` | Where the backups go — point it at a bigger disk if the data does not fit |
+| `BACKUP_KEEP_COUNT` | `3` | How many backups to keep |
+| `BACKUP_MODE` | `auto` | `auto` goes on without a backup when it cannot take one, `require` stops (nothing changed), `skip` leaves it out |
+| `FORCE` | `0` | `1` skips only the question about overwriting local edits |
+
+By hand, the same steps for a release tag — as the install's owner, with the service stopped:
+
+```bash
+cd /opt/bamdude
+sudo systemctl stop bamdude
+
+sudo -u bamdude git fetch --tags
+sudo -u bamdude git checkout v0.7.4          # the release you want
+
+sudo -u bamdude ./venv/bin/pip install -r requirements.lock
+
+# The release commit carries the built web interface; build only a custom branch.
+sudo -u bamdude bash -c 'cd frontend && npm ci && npm run build'
+
+sudo systemctl start bamdude
+sudo journalctl -u bamdude -f
+```
+
+The pinned Node.js for part thumbnails is installed by BamDude itself at the next start; an enabled STEP component is refreshed with `install/step-preview.sh enable`.
 
 While the service is stopped, the script also checks that the unit starts uvicorn with `--loop asyncio`. Installs created before the installer pinned it (July 2026) never gained the flag, and without it the server runs on uvloop, which can silently truncate Virtual Printer uploads. A plain one-line uvicorn unit gets the flag added (the file is backed up beside itself first); a unit with drop-ins, a wrapper script or a continued command line is left as it is, and the script says what to add by hand. BamDude also logs a warning at startup whenever it finds itself on uvloop.
 
@@ -162,14 +186,14 @@ Updates keep an enabled [STEP preview component](installation.md#step-previews) 
 
 ---
 
-## :material-cursor-default-click-outline: 4. Upgrade procedure — In-app updater (Information page)
+## :material-cursor-default-click-outline: 4. Upgrade procedure — In-app updater (Settings → General)
 
-For native installs the easiest path is the in-app updater. The sidebar **Information** entry (route `/system`) → **Check for updates** shows the latest release; **Install Update** (the button below it) does the full sequence (`git fetch --tags`, `git reset --hard refs/tags/<release>`, `pip install`, `npm run build`) without leaving the UI.
+For native installs the easiest path is the in-app updater. **Settings → General → Updates**, under **BamDude Software**: **Check now** shows the latest release, and **Install Update** does the full sequence without leaving the UI: it fetches the release tag and resets the code to it, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, and, when `npm` is available, rebuilds the web interface and the AI client packages with `npm ci`, as `update.sh` does. It makes no backup — make one first — and it does not restart BamDude: restart the service when it says *Update complete* (`sudo systemctl restart bamdude`).
 
 Toggles in the same panel:
 
-- **Check for updates automatically** — turn off to stop GitHub polling entirely.
-- **Include beta updates** — surface `vX.Y.ZbN` releases too. Off by default. The updater respects either the version-name convention OR GitHub's prerelease flag, so a release explicitly marked prerelease in the GitHub UI is also gated behind this toggle.
+- **Check for updates** — turn off to stop GitHub polling entirely.
+- **Include beta versions** — surface `vX.Y.ZbN` releases too. Off by default. The updater respects either the version-name convention OR GitHub's prerelease flag, so a release explicitly marked prerelease in the GitHub UI is also gated behind this toggle.
 
 Docker installs reject the in-app `Install Update` button — running `git fetch` / `pip install` / `npm build` inside a live container would corrupt the image. Instead, the panel surfaces two side-by-side blocks with the resolved tag pre-filled: **image-based** (`pull && up -d` with the right `image:` line, including a beta-specific hint that `:latest` doesn't track betas), and **source-build** (`git fetch --tags && git checkout v<tag> && compose build --pull && up -d`). Copy-paste either block depending on your install shape — full reference in [System Info → Update checker](../features/system-info.md#update-checker).
 
@@ -179,36 +203,52 @@ Docker installs reject the in-app `Install Update` button — running `git fetch
 
 ## :material-database-cog: 5. Migration overview — what each version changes
 
-BamDude tracks applied migrations in the `_migrations` table. Each release runs every pending version in order on first boot. New installs run `create_all()` first (creating tables from the current model definitions), then `m000` + `m001` are pre-stamped as applied via the bootstrap step, and only later migrations actually execute.
+BamDude records applied migrations in the `_migrations` table. The first start after an update runs every pending migration in order and logs each one as `Applying migration N: name ...`; let it finish before you stop the service. The schema moves forward only. A fresh install creates its tables from the current models, marks `m000` and `m001` as applied and runs the rest.
 
-Migrations marked **seed** include a DML step (data backfill / normalisation) and may take noticeable time on large installs; pure-DDL migrations (column adds, FK swaps) finish in milliseconds.
+What each migration changes, and why, is written in its own docstring in [`backend/app/migrations/`](https://github.com/kainpl/bamdude/tree/main/backend/app/migrations). The table says which release brought which migrations, so you can tell how many will run when you skip releases.
 
-| Version | Title | What changes | Seed | First needed in |
-|---|---|---|---|---|
-| **m000** | `bambuddy_to_bamdude_301` | **Inert since 0.5.6 — does nothing at all.** It used to import a legacy `bambuddy.db` / `bambutrack.db`. The version-0 record is kept because the bootstrap step stamps it on every existing install. Reporting a Bambuddy file is a startup check, not this migration: a migration runs once, and the notice has to repeat for as long as the file is there. | no | — |
-| **m001** | `bamdude_baseline` | Creates the FTS index for archive search (FTS5 on SQLite, tsvector + GIN on PostgreSQL) and seeds the initial reference data (printer model catalog, default groups, etc.). | yes | Fresh BamDude installs |
-| **m002** | `bamdude_311` | BamDude 3.0.1 → 3.1.1 schema bump. Adds `printer_queues`, `macros`, swap-mode columns, stagger config, maintenance history tables, queue rework (`queue_id`), `printer_models` on maintenance types. Drops the dead `filaments` table. | yes | Upgrading from BamDude 3.0.x |
-| **m003** | `enforce_admin_user` | Codifies the always-on auth model: stamps `auth_enabled=true` + `setup_completed=true` if at least one admin exists; otherwise clears both flags so the next boot routes the user through `/setup`. Schema unchanged. | yes | All installs |
-| **m004** | `m002_reconcile` | Re-runs `m002.upgrade()` verbatim. Catches installs that got stuck on an early version of m002 (pre-frozen-migrations rule) where the version was marked applied but later m002 amendments never ran. | yes | Stuck post-3.1.1 installs |
-| **m005** | `swap_profiles` | Second dimension on swap mode: `printers.swap_profile` + `macros.swap_profile`. Rebinds the existing A1 Mini built-in macros to `swap_profile='a1mini_kit'`; seeds empty built-ins for `a1mini_stl` + `jobox-a1`. | yes | All installs |
-| **m006** | `mesh_mode_fast_check` | Adds `print_queue.mesh_mode_fast_check BOOLEAN DEFAULT 1` so the operator can opt out of the bed-mesh fast-check probe per queue item. | no | All installs |
-| **m007** | `drop_vibration_cali` | Drops `print_queue.vibration_cali` (Bambu Studio hardcodes this `false` for every model now; lives only in the calibration wizard). MQTT payload still emits the key for firmware compatibility. | no | All installs |
-| **m008** | `swap_macro_queue_fields` | Adds `print_queue.execute_swap_macros BOOLEAN DEFAULT 1` + `swap_macro_events TEXT (JSON array)` so each queue item can override which swap events fire for it. | no | All installs |
-| **m009** | `archive_source_hash` | Adds `print_archives.source_content_hash` (SHA256 of unpatched source) + `applied_patches` (JSON). Dedup queries switch to `COALESCE(source_content_hash, content_hash)` so BamDude-patched archives dedup against their library originals. | no | All installs |
-| **m010** | `queue_reliability` | Adds `print_archives.subtask_id VARCHAR(64)` (advisory archive matching across restarts) + `printers.awaiting_plate_clear BOOLEAN DEFAULT 0` (persisted plate-clear gate, survives Auto Off power-cycle). | no | All installs |
-| **m011** | `cloud_region` | Adds `users.cloud_region VARCHAR(10)` so per-user Bambu Cloud credentials carry their region. Closes the cross-tenant region leak the singleton service had. | no | All installs |
-| **m012** | `mfa` | The MFA / 2FA / OIDC cluster — six new tables: `user_totp`, `user_otp_codes`, `auth_ephemeral_tokens`, `auth_rate_limit_events`, `oidc_providers`, `user_oidc_links`, plus `users.password_changed_at`. Backs the always-on auth model from 0.4.0. | no | 0.4.0 |
-| **m013** | `library_file_print_count` | Adds `library_files.print_count INTEGER DEFAULT 0`. Per-file completed-print counter, incremented in `on_print_complete`. | no | 0.4.0 |
-| **m014** | `archive_library_link` | Adds `print_archives.library_file_id` FK (`ON DELETE SET NULL`) + backfills it on every existing archive by hash-matching against `library_files.file_hash`. **Recomputes `library_files.print_count` and `last_printed_at` from completed-archive history** (overwrites prior values — archive history is authoritative). | yes | 0.4.0 |
-| **m015** | `refresh_token_support` | Adds `auth_ephemeral_tokens.used_at` + `family_id` to back the sliding-session refresh flow (§18.14). Reuse-detection revokes the whole family if a refresh token is replayed. | no | 0.4.0 |
-| **m016** | `project_print_plan` | Creates `project_print_plan_items` (per-project ordered list of `.3mf` files with copies stepper). Backfills one row per existing `library_files.project_id` link at copies=1. | yes | 0.4.0 |
-| **m017** | `macro_action_type` | Adds `macros.action_type` + `mqtt_action` + `delay_seconds`. Lets a macro invoke an MQTT command (`chamber_light_off`, `chamber_light_on`) instead of gcode, on `print_started` / `print_finished` events with optional delay. | no | 0.4.0 |
-| **m018** | `queue_library_fk_set_null` | Changes `print_queue.library_file_id` FK from `ON DELETE CASCADE` to `ON DELETE SET NULL`. Combined with the in-app cascade in `delete_file`, this gives SQLite the same behaviour PostgreSQL gets natively. | no | 0.4.0 |
-| **m019** | `archive_queue_batch_error` | The queue↔archive refactor. Adds `print_archives.queue_id` (FK, indexed) + `batch_id` (VARCHAR(36), indexed) + `error_message` (TEXT). Drops the four cached counters from `printer_queues` (`completed_count` / `failed_count` / `cancelled_count` / `total_count`). Backfills `queue_id`/`batch_id`/`error_message` from existing `print_queue.archive_id` links. **Deletes completed queue items that have an archive link** — backfill equivalent of the new `on_print_complete` auto-cleanup. | yes | 0.4.0 |
-| **m020** | `spool_purchase_date` | Adds three columns to `spool`: `purchase_date DATETIME`, `filament_diameter VARCHAR(8) NOT NULL DEFAULT '1.75'`, `lot INTEGER`. Backfills `filament_diameter` to `'1.75'` (Bambu default). | yes | 0.4.0 (post-b2) |
-| **m021** | `drop_auto_light_off` | Drops the legacy `printers.auto_light_off` column. Replaced by the macro framework (configure a `chamber_light_off` mqtt-action macro on the `print_started` event for the same effect, plus optional symmetric `chamber_light_on` on `print_finished`). | no | 0.4.0 |
-| **m022** | `label_object_metadata_backfill` | Opens every existing 3MF still on disk, extracts `gcode_label_objects` + `exclude_object` from `Metadata/project_settings.config`, merges them into `library_files.file_metadata` and `print_archives.extra_data`. **Long startup on first boot if you have many archives** — see [§5 Notable upgrade paths](#5-notable-upgrade-paths). | yes | 0.4.1 |
-| **m023** | `per_plate_metadata_backfill` | Opens every 3MF on disk again and serialises the full per-plate breakdown (`plates[]` payload + `is_multi_plate` flag) into the same `library_files.file_metadata` and `print_archives.extra_data` JSON columns. Backs the per-plate gallery in the file manager + the multi-plate UI in PrintModal without re-opening the 3MF on every list query. **Same long-startup cost profile as m022** — runs once. | yes | 0.4.1 |
+| Release | Migrations | Count |
+|---|---|---|
+| 0.3.2 | m000–m009 | 10 |
+| 0.4.0 | m010–m021 | 12 |
+| 0.4.1 | m022–m023 | 2 |
+| 0.4.2 | m024–m041 | 18 |
+| 0.4.3 | m042–m045 | 4 |
+| 0.4.4 | m046–m059 | 14 |
+| 0.4.5 | m060–m082 | 23 |
+| 0.4.6 | m083–m085 | 3 |
+| 0.5.0 | m086–m112 | 27 |
+| 0.5.1 | m113–m114 | 2 |
+| 0.5.1.2 | m115–m119 | 5 |
+| 0.5.2 | m120–m133 | 14 |
+| 0.5.3 | m134–m136 | 3 |
+| 0.5.4 | m137–m141 | 5 |
+| 0.5.5 | m142–m156 | 15 |
+| 0.6.0 | m157–m179 | 23 |
+| 0.6.1 | m180–m181 | 2 |
+| 0.7.0 | m182–m194 | 13 |
+| 0.7.1 | m195–m204 | 9 |
+| 0.7.2 | m205–m208 | 4 |
+| 0.7.3 | m209–m215 | 7 |
+| 0.7.4 | m216–m278 | 62 |
+
+The numbers m196 and m236 were never used; the counts leave them out.
+
+### Migrations that work on your files
+
+Most migrations change the database only and finish in moments. These open every file they concern, so on a large archive or library the first start after crossing them takes noticeably longer. Each runs once.
+
+| Migration | Release | What it does |
+|---|---|---|
+| m022 | 0.4.1 | Reads each 3MF's object-label flags, for skipping objects. |
+| m023 | 0.4.1 | Reads each 3MF's per-plate breakdown, for the plate gallery. |
+| m038 | 0.4.2 | Finds which plate of a multi-plate archive was printed. |
+| m057 | 0.4.4 | Reads each archive's build-plate type. |
+| m114 | 0.5.1 | Reads skip-objects support and the object counts of library files and archives. |
+| m121 | 0.5.2 | Reads each archive's bed temperature. |
+| m132 | 0.5.2 | Reads the layer count of each plate of a library file. |
+| m137 | 0.5.4 | Checks whether each 3MF in the library is sliced (the file list inside the ZIP only). |
+| m177 | 0.6.0 | Moves `archive/library`, `archive/projects` and `archive/products` to their own folders in the data directory. A name present on both sides, or a move across devices, stops the start with the path in the message; nothing is copied or deleted, so resolve it and start again. |
 
 ---
 
@@ -216,7 +256,9 @@ Migrations marked **seed** include a DML step (data backfill / normalisation) an
 
 ### From Bambuddy HE 3.0.x → BamDude 0.4.x
 
-Your `bambuddy.db` is BamDude's own — the startup rename turns it into `bamdude.db`, `m002` adapts the schema, `m005`+ are BamDude-native. (This is unaffected by the removal of the Bambuddy 2.2.2 import in 0.5.6; that only ever concerned upstream's files.)
+Your `bambuddy.db` is BamDude's own — the startup rename turns it into `bamdude.db`, `m002` adapts the schema, `m005`+ are BamDude-native. (This is unaffected by the removal of the Bambuddy v0.2.2.2 import in 0.6.0; that only ever concerned upstream's files.)
+
+**Docker:** the old install's volumes are named `bambuddy_he_*`, which the BamDude compose does not mount. Before the first start, run `bash install/migrate-volumes.sh` once from the folder that holds BamDude's `docker-compose.yml`: it copies them into the volumes Compose mounts there (`<folder>_bamdude_data`, `<folder>_bamdude_logs`) and keeps the old ones. For a plain `docker run` install, set `NEW_DATA=bamdude_data NEW_LOGS=bamdude_logs`; if the old volumes have other names (`docker volume ls`), set `OLD_DATA` / `OLD_LOGS`.
 
 !!! warning "Always upgrade to **0.4.0.1** or later"
     Going from a legacy 3.0.1 install straight to **0.4.0** crashed at `m005_swap_profiles.seed()` with `no such column: printers.awaiting_plate_clear` — the seed used ORM `select(Printer)` which loaded every column from the *current* model, including columns that don't exist yet at m005's point in the chain. Fixed in 0.4.0.1 by rewriting the seed to use raw SQL with explicit column lists.
@@ -225,7 +267,7 @@ Your `bambuddy.db` is BamDude's own — the startup rename turns it into `bamdud
 
 ## :material-swap-horizontal: Coming from Bambuddy
 
-**Not supported since 0.5.6.** BamDude forked from Bambuddy at 2.2.2 and the two schemas have diverged far past the point where a one-time import could be trusted, so the importer was removed.
+**Not supported since 0.6.0.** BamDude forked from Bambuddy at v0.2.2.2 and the two schemas have diverged far past the point where a one-time import could be trusted, so the importer was removed.
 
 Start BamDude with an empty data directory and re-add your printers and spools.
 
@@ -261,19 +303,22 @@ docker run -d --name bamdude --network host \
 sudo systemctl disable bamdude
 ```
 
+If the native install runs on `DATABASE_URL=embedded`, don't copy `data/`: Docker cannot run the bundled server, so the container would start as a fresh SQLite install. Take a **Settings → Backup** ZIP instead and restore it into the Docker instance, or point Docker at a PostgreSQL server.
+
 ### Docker → Native
 
 ```bash
 docker compose down
 
-# Copy the volume out to disk
+# Copy the volume out to disk (use your volume's real name: docker volume ls)
 docker run --rm \
   -v bamdude_data:/from \
-  -v "$(pwd)/extracted":/to \
+  -v /var/lib/bamdude:/to \
   alpine cp -a /from/. /to/
 
-# Install native pointing at the extracted data
-sudo ./install/install.sh --data-dir "$(pwd)/extracted" --yes
+# Install native pointing at the copied data
+curl -fsSL https://raw.githubusercontent.com/kainpl/bamdude/main/install/install.sh -o install.sh
+sudo bash install.sh --data-dir /var/lib/bamdude --yes
 ```
 
 ### Docker Hub → GHCR (or vice versa)
@@ -296,25 +341,26 @@ Both registries publish the same tags. GHCR is the preferred source (built in CI
 
 After the service is back up:
 
-1. **`/system/health` returns 200.**
+1. **`curl http://<host>:8000/health` returns `{"status":"healthy"}`.**
 2. **Information page → version** reflects the new release.
 3. **Connect to a printer that was working pre-upgrade** — should reconnect within 30 seconds; check the printer card on the Printers page.
 4. **Open the latest few archives** — thumbnails should still render, the 3D preview should work, the printer-icon click should jump to the owning printer.
 5. **Trigger a queue dispatch on two printers at once** — the bottom-right toast should show both jobs progressing in parallel. The DB-insert phase is briefly serialised (startup-lock), but FTP upload + start happen concurrently. See [Per-Printer Queues → Dispatch behaviour](../features/print-queue.md#dispatch-behaviour).
-6. **Log in again** (if upgrading 0.3.x → 0.4.x) so a refresh-token cookie is issued and the sliding-session flow takes over.
+6. **Log in again** — needed after 0.3.x → 0.4.x and after any upgrade to 0.7.4 from an earlier version. On 0.7.4, also reissue retired API keys and long-lived tokens (see [To 0.7.4](#to-074)).
 
 Migration log fragments to grep for:
 
 ```text
-INFO  [backend.app.migrations] Applied m019 (version 19)
-INFO  [backend.app.migrations] Applied m022 (version 22)
-INFO  [backend.app.main] Startup complete
+INFO  [backend.app.migrations] Found 3 pending migration(s)
+INFO  [backend.app.migrations] Applying migration 278: <name> ...
+INFO  [backend.app.migrations] Migration 278 applied successfully
+INFO:     Application startup complete.
 ```
 
 Failure indicators:
 
 ```text
-ERROR  [backend.app.migrations] Migration mXXX failed: ...
+ERROR  [backend.app.migrations] Migration 278 failed during DDL (OperationalError)
 sqlite3.OperationalError: no such column: ...
 ```
 
@@ -342,13 +388,13 @@ Because the schema advances forward only, the rollback plan is always **restore 
       alpine sh -c 'cd /to && tar xzf /from/bamdude-data-YYYYMMDD.tar.gz'
 
     # Pin compose to the previous Docker tag before starting:
-    # image: ghcr.io/kainpl/bamdude:0.4.0
+    # image: ghcr.io/kainpl/bamdude:<previous-version>   # e.g. 0.7.3
     docker compose up -d
     ```
 
 === "Native (UI backup)"
 
-    On a fresh install of the older tag, after first-run setup, open **Settings → Backup → Local Backup**, **Upload** the downloaded zip, then restart the service. The zip restores DB + archives + uploads + config in one go.
+    On a fresh install of the older tag, after first-run setup, open **Settings → Backup → Local Backup → Restore Backup → Restore**, pick the downloaded zip, then restart the service. The zip restores DB + archives + uploads + config in one go.
 
 === "Native (shell tar)"
 
@@ -357,7 +403,7 @@ Because the schema advances forward only, the rollback plan is always **restore 
     cd /opt/bamdude
     sudo rm -rf data
     sudo tar xzf ~/bamdude-data-YYYYMMDD.tar.gz
-    sudo -u bamdude git checkout v0.4.0       # or your prior tag
+    sudo -u bamdude git checkout v<previous-version>   # the version that made the backup
     sudo -u bamdude ./venv/bin/pip install -r requirements.lock   # requirements.txt on a tag without the lock
     sudo systemctl start bamdude
     ```
@@ -374,7 +420,7 @@ Because the schema advances forward only, the rollback plan is always **restore 
 The version you roll back to **must be the one that created the backup** — otherwise the schema in the DB will be newer than what that code expects, and startup fails with a column-not-found error on the first read.
 
 !!! info "Forward-only is intentional"
-    Down-migrations would need code paths that BamDude doesn't carry — restoring from a backup is structurally simpler and always correct. The `:0.4.0` Docker tag stays pinned indefinitely so you can always roll back to it.
+    Down-migrations would need code paths that BamDude doesn't carry — restoring from a backup is structurally simpler and always correct. Every release keeps its `:X.Y.Z` image tag and `vX.Y.Z` git tag, so you can always return to the version that made your backup.
 
 ---
 
@@ -384,7 +430,7 @@ The version you roll back to **must be the one that created the backup** — oth
 
 The DB file lives at `data/bamdude.db`. SQLite pragmas: WAL journal, 15 s busy timeout, NORMAL synchronous. WAL means there's also `bamdude.db-wal` and `bamdude.db-shm` next to the main file — back up all three together (or stop the service first so the WAL is checkpointed into the main file).
 
-If a `bambuddy.db` (or `bambutrack.db`) written by **BamDude 3.0.1** exists in the data directory but `bamdude.db` does not, BamDude recognises it as its own and renames it to `bamdude.db` on first boot, before any migration runs — that is how native installs swapping the binary in-place carry their data forward. An upstream *Bambuddy* file is neither renamed nor read; see [Coming from Bambuddy](#coming-from-bambuddy).
+If a `bambuddy.db` (or `bambutrack.db`) written by **BamDude 3.0.1** is in the data directory, BamDude recognises it as its own and renames it to `bamdude.db` on start, before any migration runs — that is how native installs swapping the binary in-place carry their data forward. It takes the place only of an empty `bamdude.db`: when the `bamdude.db` already there holds data, that database stays in use, the 3.0.1 file is left untouched, and every start names it in the log as not in use — remove it once you no longer need it. An upstream *Bambuddy* file is neither renamed nor read; see [Coming from Bambuddy](#coming-from-bambuddy).
 
 ### PostgreSQL — bundled or your own
 
@@ -411,29 +457,31 @@ This is a **one-shot automatic copy**, the same for the bundled server and your 
 On that start BamDude sees a PostgreSQL with **no printers table content** (i.e. a fresh database) next to an existing `bamdude.db`, and copies everything across. In the log:
 
 ```text
-Found local SQLite database at .../bamdude.db, migrating to PostgreSQL
+Found local SQLite database: /…/bamdude.db - migrating to PostgreSQL...
 ...
-SQLite -> PostgreSQL migration complete (78 tables). Original renamed to bamdude.db.migrated
+SQLite → PostgreSQL migration complete (N tables). Original renamed to bamdude.db.migrated
 ```
 
-Then the normal migration chain runs against PostgreSQL and the app comes up. On a real farm's data the copy takes on the order of a minute or two; the schema chain afterwards is what you usually wait for.
+The file is copied as it is, at its own migration level, so only the migrations it had not reached yet run afterwards, and the app comes up. On a real farm's data the copy takes on the order of a minute or two; the schema chain afterwards is what you usually wait for.
 
 !!! info "What the copy does"
-    Every table and row moves, with type conversion (SQLite `0/1` → boolean, datetime strings → timestamps). Auto-increment sequences are reset to the right values, and the full-text index is rebuilt as PostgreSQL `tsvector` + GIN. FTS5 virtual tables, WAL/SHM files and the migrations bookkeeping are not copied — they are SQLite-specific or recreated.
+    Every table and row moves, with type conversion (SQLite `0/1` → boolean, datetime strings → timestamps). Auto-increment sequences are reset to the right values, and the full-text index is rebuilt as PostgreSQL `tsvector` + GIN. The migration history (`_migrations`) comes along. After the chain, the constraints SQLite never enforced (foreign-key rules, NOT NULL, UNIQUE, CHECK) and the full-text index are added. FTS5 virtual tables and WAL/SHM files are not copied — they are SQLite-specific.
 
-!!! warning "Orphan rows are dropped, and it is logged"
-    PostgreSQL enforces foreign keys that SQLite never did, so rows pointing at records that no longer exist cannot come across. The importer purges them and says exactly what it dropped, for example:
+!!! warning "Orphan rows are removed or unlinked, and it is logged"
+    PostgreSQL enforces foreign keys that SQLite never did, so rows pointing at records that no longer exist cannot come across. The importer deletes them — or, where the reference may be empty, clears it — and says exactly what it did, for example:
 
     ```text
-    Purging 3 orphan label_jobs rows before import
-    Purging 5 orphan spool_usage_history rows
-    Purging 51 orphan smart_plug_energy_snapshots rows
+    Purged 3 orphaned row(s) in label_jobs (dangling print_archives reference)
+    Nulled 5 orphaned row(s) in spool_usage_history (dangling spool reference)
+    Import repaired orphaned rows the source database was carrying: …
     ```
 
     This is by design — those rows were already unreachable. Read the lines; if a count looks wrong for your install, stop and restore the backup rather than carrying on.
 
 !!! danger "A failed import aborts the start — it does not fall through"
     If the copy fails part-way, BamDude stops with an error instead of continuing as a fresh install. PostgreSQL is left as it is and **`bamdude.db` is not renamed**, so your SQLite data is untouched and you can simply unset `DATABASE_URL` and restart to get back exactly where you were. (Older builds could silently continue with an empty database — hence the rename happening only after a fully successful copy.)
+
+    Once the copy has committed, the last step — adding the constraints — is owned by a repair record that survives restarts. If it fails, BamDude stays in maintenance (only `/health` answers, with 503) until it succeeds. With BamDude stopped, `python -m backend.app.cli schema_repair status` shows what is pending and `schema_repair retry` runs it again.
 
 ### Going back to SQLite
 
@@ -475,7 +523,7 @@ The Windows installer offers the bundled server either as **its own `BamDudePost
 
 ### Docker
 
-- `DATABASE_URL=embedded` runs the bundled server inside the BamDude container, with its cluster in the existing `bamdude_data` volume under `postgres/`. The shipped compose file allows 60 s on `docker compose down` so it checkpoints cleanly — don't shorten that.
+- `DATABASE_URL=embedded` is not available in Docker — use the PostgreSQL container below or your own server. The shipped compose file allows 60 s on `docker compose down` so BamDude closes its database cleanly — don't shorten that.
 - For PostgreSQL in its own container, use the shipped `docker-compose.postgres.yml` override. Mind the host-networking note in [PostgreSQL Support](../features/postgresql.md): with the default `network_mode: host`, BamDude cannot reach another container by its Compose name.
 
 ---
@@ -629,7 +677,7 @@ docker compose up -d
 
 ### Scenario D — PUID / PGID mismatch (data is there but the app can't read it)
 
-The shipped compose runs the container as `${PUID:-1000}:${PGID:-1000}`. If your old container ran as `1000:1000` and the new run uses different IDs (e.g. you set `PUID=$(id -u)` in a shell where `id -u != 1000`), the volume's files belong to a UID the new process cannot read or write. Symptoms vary:
+The shipped compose runs BamDude as `${PUID:-1000}:${PGID:-1000}` (the entrypoint drops to it). If your old container ran as `1000:1000` and the new run uses different IDs (e.g. you set `PUID=$(id -u)` in a shell where `id -u != 1000`), the volume's files belong to a UID the new process cannot read or write. Symptoms vary:
 
 - Startup logs show `PermissionError: [Errno 13] Permission denied: '/app/data/bamdude.db'`
 - Or the app silently falls back to a fresh DB next to the unreadable old one
@@ -652,7 +700,7 @@ docker run --rm -v bamdude_bamdude_data:/d alpine chown -R 1000:1000 /d
 docker compose up -d
 ```
 
-The Dockerfile already `chmod 777`s `/app/data` at build time, so Docker bind-mounted directories inherit that loose mode. Named volumes pick up the ownership of the **first** writer to them, which is why a one-time chown is enough.
+On every start the entrypoint gives `/app/data` and `/app/logs` to `PUID:PGID` when their top-level owner differs, so a changed PUID/PGID fixes itself on the next start. You need the chown above only when the container runs with `user:` / `--user` (the entrypoint then cannot chown) or when only files below the top level are mis-owned.
 
 ---
 
@@ -668,10 +716,10 @@ The only reliable recovery in this case is the BamDude UI backup zip, which you 
 
 1. Bring the new BamDude up (it lands in the setup-required state).
 2. Complete first-run setup with throwaway credentials — the next step replaces the DB anyway.
-3. Open **Settings → Backup → Local Backup → Upload Backup** and pick the pre-upgrade zip.
+3. Open **Settings → Backup → Local Backup → Restore Backup → Restore** and pick the pre-upgrade zip.
 4. Restart the container so the migration system reconciles against the restored DB.
 
-This restores `bamdude.db`, archives, library files, thumbnails, uploads, and every Settings row. Encrypted secrets (TOTP, OIDC `client_secret`) restore correctly because the backup carries the metadata `MFA_ENCRYPTION_KEY` was used to encrypt them — the **same key** must be set in the new container's environment, otherwise those rows will fail to decrypt.
+This restores `bamdude.db`, archives, library files, thumbnails, uploads, and every Settings row. Encrypted secrets (TOTP, OIDC `client_secret`) restore correctly because the backup carries the key file `.mfa_encryption_key`. If you pin `MFA_ENCRYPTION_KEY` in the environment, it overrides that file and must be the **same key**, otherwise those rows will fail to decrypt.
 
 If you have **no backup** and none of the prior scenarios apply, the data is unrecoverable.
 
@@ -706,7 +754,7 @@ volumes:
 
 ### Why our legacy-DB rename doesn't always fire
 
-BamDude's startup (`migrations/__init__.py`) renames `bambuddy.db` / `bambutrack.db` to `bamdude.db` — but **only when the file is BamDude's own 3.0.1-era database**, which it recognises by the `telegram_chats` table inside it. A genuine upstream *Bambuddy* file is left untouched and merely named in the log; see [Coming from Bambuddy](#coming-from-bambuddy). For a 3.0.1 file the rename then **only fires when the legacy file is inside the new container's `/app/data`** — i.e. when the volume mount is correct. If the new container is reading from a fresh empty volume (Scenarios A, C, D, E), there is no legacy file to rename in the first place; the rename logic is irrelevant.
+BamDude's startup (`migrations/__init__.py`) renames `bambuddy.db` / `bambutrack.db` to `bamdude.db` — but **only when the file is BamDude's own 3.0.1-era database**, which it recognises by the `telegram_chats` table inside it. A genuine upstream *Bambuddy* file is left untouched and merely named in the log; see [Coming from Bambuddy](#coming-from-bambuddy). For a 3.0.1 file the rename then **only fires when the legacy file is inside the new container's `/app/data`** — i.e. when the volume mount is correct — and no `bamdude.db` holding data is already there. If the new container is reading from a fresh empty volume (Scenarios A, C, D, E), there is no legacy file to rename in the first place; the rename logic is irrelevant.
 
 The fix is always the same shape: get the new container reading from the volume that holds your data, by either pointing at the existing volume (`external: true`) or copying the data into the new one.
 
@@ -721,13 +769,13 @@ The fix is always the same shape: get the new container reading from the volume 
 : A migration didn't run. Check the log for the stack trace; usually it means the file permissions on `data/` don't allow the service user to write. Fix with `sudo chown -R bamdude:bamdude /opt/bamdude/data`.
 
 **A Bambuddy database sits in `data/` and nothing happened to it**
-: That is now the expected behaviour. The import was removed in 0.5.6 — BamDude's startup names the file in the log on every start and leaves it alone. Nothing will import it; delete it when you no longer need it.
+: That is now the expected behaviour. The import was removed in 0.6.0 — BamDude's startup names the file in the log on every start and leaves it alone. Nothing will import it; delete it when you no longer need it.
 
 **Docker volume copy fails with `device or resource busy`**
 : Stop both the source and the destination container first. The `--rm` alpine container mounting both volumes cannot share the filesystem with a running service holding open files.
 
 **Native update leaves the service broken**
-: `update.sh` writes a backup before it touches anything (`/opt/bamdude/backups/pre-update-YYYYMMDD-HHMMSS/`). Stop the service, restore the backup directory over `data/`, and check out the prior git tag.
+: `update.sh` puts the code back on the previous commit by itself when a step after the service stop fails. If the data needs to go back too, stop the service, empty the data directory and unpack the newest `bamdude-data-*.tar.gz` from `/opt/bamdude/backups/` with the two commands the update logged (see [Native update](#native-update)).
 
 **Long pause on 0.4.1 first boot**
 : That's `m022` walking every 3MF on disk. Tail the log — you should see `m022 library_files: progress N/M` lines every batch of 100. Don't kill the process; restarting just resumes from where the batch commit left off.
@@ -735,24 +783,3 @@ The fix is always the same shape: get the new container reading from the volume 
 **`database is locked` mid-migration**
 : You started the service before the previous instance fully stopped. Stop, wait for the old process to exit (check with `pgrep -f bamdude` / `docker compose ps`), then start again. The migration system is idempotent — failed-mid-run migrations re-run cleanly on next boot.
 
----
-
-## :material-new-box: What's new in 0.4.x
-
-| Feature | Description |
-|---------|-------------|
-| **Per-Printer Queues** | Independent queue per printer with card-based UI; quantity > 1 routes every copy through the queue (no special "primary"). |
-| **Queue↔archive refactor** | Live queue auto-cleans; queue history lives on `print_archives` (m019). |
-| **Parallel dispatch** | Multiple printers can receive jobs simultaneously. The brief DB-write phase is wrapped in a startup-lock (still serialised) to keep SQLite from racing on `INSERT INTO print_archives`; everything else — FTP upload, the actual MQTT start command — runs in parallel. The earlier "one job at a time across the farm" gate that landed mid-0.4.1 was scrapped once the startup-lock was in. |
-| **Sliding-session auth** | Access JWT TTL 1 h; rotating refresh cookie keeps users signed in transparently. Remember-me opts into 30-day persistence. |
-| **MFA + OIDC** | TOTP, email OTP, 10 backup codes, OIDC SSO with PKCE + JWKS + SSRF guards. Encrypted at rest with `MFA_ENCRYPTION_KEY`. |
-| **MQTT-action macros** | Macros can invoke an MQTT command (`chamber_light_off` / `chamber_light_on`) on `print_started` / `print_finished` with optional delay. Supersedes the legacy `auto_light_off` flag. |
-| **Per-project print plan** | Each project carries an ordered list of its `.3mf` library files with copies stepper, per-row totals, and a grand-totals strip. |
-| **3MF download recovery** | Fallback archives auto-fill via FTP when the printer was unreachable at print start. |
-| **Label-object metadata** | Skip-objects support flags extracted from `Metadata/project_settings.config` and persisted on every library file + archive (m022). |
-| **Server-side slicing** *(0.4.2b3)* | OrcaSlicer + BambuStudio sidecar containers in the same Compose project (`--profile orca` / `--profile bambu` / `--profile all`), per-job slicer picker in the Slice modal with live reachability badges, bed-type override (Cool / Engineering / High-Temp / Textured PEI / SuperTack), inline multi-plate selection, owner-filter on preset dropdowns. |
-| **Composite file tags** *(0.4.2b3)* | `library_files.file_tags` JSON column drives badges + chip-row filter on the File Manager: format (`gcode` / `3mf` / `stl` / `obj` / `step`), readiness (`sliced` / `project` / `geometry`), modifiers (`swap` / `multiplate`), provenance (`makerworld`). m036 + m037 backfill historical rows. |
-| **Per-plate archive awareness** *(0.4.2b3)* | Multi-plate archives now record which plate of the source 3MF was actually printed; thumbnail, print info, G-code preview, and 3D model all reflect that plate. m038 backfills `plate_index` on existing rows and re-parses 3MFs where `plate_index > 1` to update slicer-derived columns + thumbnail. |
-| **Library viewer capabilities + correct bed** *(0.4.2b3)* | New `/library/files/{id}/capabilities` endpoint (mirrors archive route) drives 3D / G-code tab visibility from `file_tags` instead of file-extension probing; the 3D viewer now draws a translucent build-volume wireframe matching the printer's bed (was hardcoded 256³). |
-
-See [CHANGELOG.md](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) for the per-version detail.

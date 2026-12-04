@@ -545,6 +545,8 @@ A refusal before anything was sent — the printer busy or disconnected at the l
 
 If BamDude stopped while it was starting a job, a job whose start command was provably never sent returns to the queue on its own once its printer reports idle and new work is allowed — also when the printer becomes idle only later, on the same connection — keeping its file, plate, filament mapping and the attempt it used. A **Print now** job is the exception: it is marked failed instead and never starts later by itself; use Retry when you want it. A start that may already have reached the printer is never repeated automatically; **Information → Print state diagnostics** shows it and closes it after you check the printer ([System Info](system-info.md)).
 
+**A print that ends while it is still being prepared** — it paused before printing its first layer (an AMS or filament problem, a calibration fault) and was then cancelled, or the printer failed it during preparation — closes its queue row and archive like any other end: *failed* when the printer reports it failed, *cancelled* when it was cancelled after that pause, *completed* when the printer reports it finished. A failed or cancelled one charges no filament, and the queue then stops or pauses as for any failed or cancelled print. A print that goes from preparation straight back to idle with no error closes nothing on its own.
+
 ---
 
 ## :material-cancel: Cancel during dispatch — what happens to the queue

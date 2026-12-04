@@ -166,7 +166,7 @@ See [Cameras reconnect by themselves](../features/camera.md#cameras-reconnect).
 1. **SD card inserted?** Required for file downloads
 2. **Developer Mode enabled?** Required for FTP access
 3. **Every print is archived** — there is no per-printer switch to turn archiving off. A print whose file could not be fetched still has its archive row, without a 3MF — see [3MF Download Recovery](../features/archiving.md#3mf-download-recovery)
-4. **The printer's own built-in calibration** is not a print and is not archived. Test prints of the Filament Calibration wizard are archived, as calibration prints
+4. **A calibration is not archived** — neither the printer's own built-in calibration nor a test print of the Filament Calibration wizard, just as a calibration started from Bambu Studio is not. A wizard test print still charges its filament; see [What a calibration print leaves behind](../features/filament-calibration.md#what-a-calibration-print-leaves-behind)
 
 ---
 
@@ -393,7 +393,11 @@ The MQTT broker accepted the connection, but no status reports arrived from the 
 
 ### Database is locked
 
-The SQLite database is hitting "database is locked" errors under load — common when running several printers at once. Switch BamDude to an external PostgreSQL database (see the PostgreSQL guide).
+The SQLite database is hitting "database is locked" errors under load — common when running several printers at once. Switch BamDude to PostgreSQL: the bundled server (`DATABASE_URL=embedded`, native and Windows installs) or your own; in Docker, the `docker-compose.postgres.yml` container or your own server (see the [PostgreSQL guide](../features/postgresql.md)).
+
+### Bambu Cloud CAPTCHA { #bambu-cloud-captcha }
+
+Bambu Cloud is challenging this network with a CAPTCHA, so no sign-in to it can complete. Nothing in BamDude is broken and no other password or code will help. Wait a few hours and try again, or sign in from another network.
 
 ---
 
@@ -454,7 +458,9 @@ automatically recovers a current-format broker runtime **only when its inherited
 OS lifetime lock proves that no old broker retains ownership**. A closed port
 or a missing PID is not sufficient. Persistent broker data is preserved; only
 BamDude's disposable preview buckets are reset. This requires a local filesystem,
-not a network-shared runtime directory.
+not a network-shared runtime directory. ZFS and btrfs qualify: they give the
+same files a new device number when they are mounted again after a reboot, and
+recovery still proceeds.
 
 A live broker, a legacy/damaged marker, a copied runtime directory or an
 unverifiable lock still requires the manual checks below. WARNING logs include

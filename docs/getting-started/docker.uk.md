@@ -29,7 +29,7 @@ Docker -- найпростіший спосіб запустити BamDude. Од
 
 Відкрийте [http://localhost:8000](http://localhost:8000) у браузері.
 
-Образ несе закріплений Node.js, що рендерить мініатюри деталей, — шар близько 124 МБ (заміряно 2026-10-12, Node v24.17.0), — тож під час старту нічого не завантажується.
+Образ несе закріплений Node.js, що рендерить мініатюри деталей, (v24.23.0; v22.23.5 на 32-бітному ARM), — тож під час старту нічого не завантажується.
 
 Він несе й CAD-компонент, що створює [мініатюри STEP](../features/file-manager.uk.md#step-thumbnails), — близько 380 МБ. На архітектурі, для якої збірки немає, — 32-бітному ARM — усе інше працює далі: файли STEP лишаються в бібліотеці, просто без мініатюри, а причина каже *компонент STEP недоступний на цьому сервері*. У контейнері нічого ставити руками не треба; див. [Вирішення проблем → Мініатюри STEP](../reference/troubleshooting.uk.md#step-thumbnails).
 
@@ -45,10 +45,6 @@ services:
     image: ghcr.io/kainpl/bamdude:latest
     build: .
     container_name: bamdude
-    # Прибирає warnings про permissions volumes: ставимо в UID/GID хоста,
-    # який володіє /var/lib/docker/volumes (зазвичай 1000:1000 на Debian / Ubuntu).
-    # Дізнатись: id -u && id -g
-    user: "${PUID:-1000}:${PGID:-1000}"
     # Дозволяє bind на привілейовані порти (322 RTSP, 990 FTPS) як non-root.
     cap_add:
       - NET_BIND_SERVICE
@@ -58,12 +54,18 @@ services:
     volumes:
       - bamdude_data:/app/data
       - bamdude_logs:/app/logs
-      # Поділ virtual-printer сертів з паралельною натив-інсталяцією, якщо є.
-      - ./virtual_printer:/app/data/virtual_printer
+      # Опційно: поділ virtual-printer сертів з паралельною натив-інсталяцією.
+      #- ./virtual_printer:/app/data/virtual_printer
     environment:
       - TZ=${TZ:-Europe/Kyiv}
       - PORT=${PORT:-8000}
+      # Entrypoint виправляє власника томів і запускає BamDude від цього
+      # користувача: став UID/GID власника даних на хості (id -u && id -g).
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
     restart: unless-stopped
+    # Time for a clean shutdown on `docker compose down`.
+    stop_grace_period: 60s
 
 volumes:
   bamdude_data:
@@ -79,7 +81,6 @@ services:
   bamdude:
     image: ghcr.io/kainpl/bamdude:latest
     container_name: bamdude
-    user: "${PUID:-1000}:${PGID:-1000}"
     cap_add:
       - NET_BIND_SERVICE
     ports:
@@ -91,13 +92,17 @@ services:
       - "6000:6000"                      # Virtual-printer file tunnel
       - "8883:8883"                      # Virtual-printer MQTT
       - "2024-2026:2024-2026"            # Virtual-printer A1 / P1S range
-      - "50000-50100:50000-50100"        # Virtual-printer FTP PASV data
+      # FTP passive data: кожен VP отримує 10 портів за своїм id (VP 1 -> 50000-50009, ...).
+      # Тут три VP; для більшої кількості — 50000-500N9, для VP у режимі proxy — 50000-50100.
+      - "50000-50029:50000-50029"
     volumes:
       - bamdude_data:/app/data
       - bamdude_logs:/app/logs
     environment:
       - TZ=${TZ:-Europe/Kyiv}
       - PORT=${PORT:-8000}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
       # Обов'язково для FTP PASV за NAT — постав LAN-IP Docker-хоста.
       # Слайсеру це треба, щоб відкрити data-з'єднання.
       - VIRTUAL_PRINTER_PASV_ADDRESS=${VIRTUAL_PRINTER_PASV_ADDRESS:-}
@@ -105,6 +110,7 @@ services:
       # щоб слайсер знав, куди вантажити.
       - VIRTUAL_PRINTER_ADVERTISE_ADDRESS=${VIRTUAL_PRINTER_ADVERTISE_ADDRESS:-}
     restart: unless-stopped
+    stop_grace_period: 60s
 
 volumes:
   bamdude_data:
@@ -115,19 +121,20 @@ volumes:
 
 | Змінна | За замовчуванням | Опис |
 |--------|------------------|------|
-| `TZ` | `UTC` | Ваш часовий пояс (наприклад, `America/New_York`) |
+| `TZ` | `Europe/Kyiv` у штатному compose (`UTC`, якщо не задано) | Ваш часовий пояс (наприклад, `America/New_York`) |
+| `HOST` | `0.0.0.0` | Адреса, яку слухає BamDude; `127.0.0.1` робить його доступним лише через реверс-проксі на тому ж хості (host-мережа; `docker-install.sh --bind` записує її в `.env`). З `ports:` (bridge, Docker Desktop) лишайте `0.0.0.0`, а адресу ставте в мапінг: `"127.0.0.1:${PORT:-8000}:8000"`. |
 | `PORT` | `8000` | Порт, на якому працює BamDude |
-| `DEBUG` | `false` | Увімкнення логування налагодження |
+| `DEBUG` | `false` | Лише для розробки: логує кожен SQL-запит і на кожному старті повторно проганяє найновішу міграцію. Ніколи на робочій базі; для докладних логів — `LOG_LEVEL=DEBUG`. |
 | `LOG_LEVEL` | `INFO` | Рівень логування: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `LOG_TO_FILE` | `true` | Запис логів у `/app/logs/bamdude.log` |
-| `DATABASE_URL` | не задано (SQLite) | URL на кшталт `postgresql+asyncpg://user:pass@host:5432/bamdude` — власний сервер; для окремого контейнера PostgreSQL є штатний override `docker-compose.postgres.yml` — зверніть увагу на застереження про host-мережу в [Підтримці PostgreSQL](../features/postgresql.md). `embedded` (PostgreSQL у комплекті з BamDude) у Docker **недоступний**: образ працює від root, а `initdb` від root запускатися відмовляється. |
-| `EMBEDDED_PG_PORT` | обирається один раз і запам'ятовується | Запінити порт вбудованого сервера (наприклад `6432`). |
+| `DATABASE_URL` | не задано (SQLite) | URL на кшталт `postgresql+asyncpg://user:pass@host:5432/bamdude` — власний сервер; для окремого контейнера PostgreSQL є штатний override `docker-compose.postgres.yml` — зверніть увагу на застереження про host-мережу в [Підтримці PostgreSQL](../features/postgresql.md). `embedded` (PostgreSQL у комплекті з BamDude) у Docker **недоступний**. |
 | `TRUSTED_PROXY_IPS` | порожньо | Розділені комою IP реверс-проксі, що довіряються для `X-Forwarded-For` (встановлюйте, коли BamDude стоїть за nginx / Caddy / Traefik) |
 | `AUTH_REFRESH_COOKIE_SECURE` | не задано (auto) | Примусово встановити прапорець `Secure` для refresh-cookie. За замовчуванням -- автовизначення зі схеми запиту. |
 | `MFA_ENCRYPTION_KEY` | не задано | URL-safe base64 Fernet-ключ для at-rest шифрування TOTP / OIDC секретів. |
 | `APP_URL` | `http://localhost:5173` | Публічний базовий URL — використовується в password-reset / MFA листах, OIDC callback-ах і Obico cached-frame URL. Налаштування **Зовнішній URL** (`external_url`) у «Налаштування → Мережа» перебиває цю змінну. |
 | `JWT_SECRET_KEY` | автогенерація, зберігається | Не змінюйте на запущеній інсталяції -- це анулює всі видані токени. |
-| `PUID` / `PGID` | `1000` / `1000` | UID / GID, від якого працює контейнер. Виставляй у відповідність власника mounted volumes, щоб уникнути permission-помилок. |
+| `PUID` / `PGID` | `1000` / `1000` | UID / GID, від якого працює BamDude. Entrypoint стартує від root, віддає `/app/data` і `/app/logs` цьому користувачу, якщо власник інший, і переходить на нього. |
+| `BAMDUDE_COMPOSE_DIR` | не задано | Каталог на хості з вашим `docker-compose.yml` (`- BAMDUDE_COMPOSE_DIR=${PWD}`); тоді **Налаштування → Загальне → Оновлення** починає команди оновлення з `cd` у нього. |
 | `VIRTUAL_PRINTER_PASV_ADDRESS` | не задано | Перевизначити FTP-PASV IP, який анонсує віртуальний принтер. Обов'язково в **bridge mode** (LAN-IP Docker-хоста); у host-mode лиши порожнім. |
 | `VIRTUAL_PRINTER_ADVERTISE_ADDRESS` | не задано | Адреса, за якою слайсери досягають BamDude; віртуальний принтер, привʼязаний до справжнього, передає її як адресу завантаження. Потрібна в **bridge mode** (LAN-IP Docker-хоста); у host-режимі не задавай. |
 | `USE_SYSTEM_TRUST_STORE` | не задано (off) | Opt-in. Постав будь-яке непорожнє значення (напр. `true`), щоб контейнер довіряв самопідписаним сертифікатам, змонтованим у `/usr/local/share/ca-certificates`. Див. [Довіра до самопідписаного сертифіката](#trusting-a-self-signed-certificate) нижче. |
@@ -165,19 +172,19 @@ volumes:
 ```
 
 !!! warning "Падає голосно при невірній конфігурації"
-    Прапорець **вимкнений за замовчуванням**. Якщо ти його виставив, але **не** змонтував жодного `.crt`-файлу, контейнер виходить з помилкою замість тихого старту — інакше порожній mount виглядав би так, ніби прапорець нічого не зробив. Також потрібен **root**-контейнер: якщо ти задав non-root `user:` / `PUID`/`PGID`, entrypoint не зможе писати в системний trust store і вийде з помилкою. Запускай оновлення trust store від root (це default) — entrypoint усе одно скине привілеї після цього для самого застосунку.
+    Прапорець **вимкнений за замовчуванням**. Якщо ти його виставив, але **не** змонтував жодного `.crt`-файлу, контейнер виходить з помилкою замість тихого старту — інакше порожній mount виглядав би так, ніби прапорець нічого не зробив. Також entrypoint має стартувати від root: з директивою `user:` (або `docker run --user`) він не зможе писати в системний trust store і вийде з помилкою. `PUID`/`PGID` не заважають — entrypoint оновлює trust store від root і лише потім переходить на цього користувача.
 
 ---
 
 ## :material-database: Збереження даних
 
-Стандартний compose-файл монтує два named-volumes плюс один host-bound subdir:
+Стандартний compose-файл монтує два named-volumes; третій, опційний bind-mount у ньому закоментований:
 
 | Mount | Тип | Що зберігає |
 |---|---|---|
 | `bamdude_data:/app/data` | named volume | `bamdude.db` (SQLite), `archive/` (3MF + мініатюри), `library/` (file manager), `certs/` (TLS-матеріал per-VP), uploads, бекапи |
 | `bamdude_logs:/app/logs` | named volume | `bamdude.log` -- ротовані логи застосунку |
-| `./virtual_printer:/app/data/virtual_printer` | bind-mount | Сертифікати слайсера per-VP (поділ з паралельною native-інсталяцією, якщо є) |
+| `./virtual_printer:/app/data/virtual_printer` | bind-mount, опційний | Сертифікати слайсера per-VP, спільні з паралельною native-інсталяцією на тому ж хості |
 
 Docker Compose v2 додає до named-volumes префікс **імені проєкту** (basename директорії, де лежить compose-файл), тому реальний том на диску -- наприклад `bamdude_bamdude_data`, а не `bamdude_data`. Перерахуй усі через `docker volume ls`.
 
@@ -202,6 +209,18 @@ Docker Compose v2 додає до named-volumes префікс **імені пр
     ```bash
     cd bamdude && git pull && docker compose build --pull && docker compose up -d
     ```
+
+---
+
+## :material-license: Ліцензії
+
+Образ несе ліцензію BamDude і сторонні ліцензії в `/app`:
+
+```bash
+docker exec bamdude cat /app/THIRD_PARTY_NOTICES.txt
+```
+
+`/app/THIRD_PARTY_NOTICES.txt` перелічує Python і його пакети, JavaScript-пакети вебінтерфейсу, Node.js, Tailscale, шрифти, ресурси Bambu Studio та OrcaSlicer, повідомлення HMS, рендерер траєкторій, компонент прев'ю STEP і пакети AI-клієнта з текстом кожної ліцензії, а також кожен пакет Debian в образі з версією і вихідним пакетом. Ліцензія кожного пакета Debian лежить у `/usr/share/doc/<пакет>/copyright`; його джерело — вихідний пакет Debian тієї самої версії (sources.debian.org, snapshot.debian.org), а на початку файла є письмова пропозиція надати джерела GPL-частин. **Налаштування → Загальне → Оновлення → Ліцензії** показує ці самі два файли.
 
 ---
 

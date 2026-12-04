@@ -482,7 +482,9 @@ Every part of the list is computed by the **server** — the page, the sort orde
 - **Sorting** — any column: date, spool, print, printer, grams, percent, cost, outcome.
 - **Totals** — the grams (and money) beside the filters are for the **whole filter**, not the page on screen. "What did August cost me" is one date range away.
 
-Spools you have since archived or deleted keep their rows, marked rather than hidden — the grams they carry were still printed, and dropping them would make these totals disagree with the [archives](archiving.md). Spool names follow your [display-name template](#display-name-follows-your-template) and a retired printer reads as *Printer 5 (Archived)*, exactly as everywhere else. Clicking a spool opens it.
+Spools you have since archived or deleted keep their rows, marked rather than hidden — the grams they carry were still printed, and dropping them would make these totals disagree with the [archives](archiving.md).
+
+A test print of the [Filament Calibration](filament-calibration.md#what-a-calibration-print-leaves-behind) wizard reads **Calibration** in place of the print's name — here and in a spool's own **History** tab. Its filament was used, so it counts in these totals; the print itself is not an archive entry, so the archive's statistics leave it out. Spool names follow your [display-name template](#display-name-follows-your-template) and a retired printer reads as *Printer 5 (Archived)*, exactly as everywhere else. Clicking a spool opens it.
 
 In **Spoolman mode** the view shows BamDude's own record of the prints it charged to Spoolman spools — see [Spoolman → Usage history and Forecast](spoolman.md#spoolman-usage-history).
 

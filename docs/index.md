@@ -175,7 +175,7 @@ Always on. Permission groups per user, TOTP and email 2FA, OIDC single sign-on, 
 ### Backend
 :material-language-python: Python
 :material-api: FastAPI
-:material-database: SQLAlchemy + SQLite
+:material-database: SQLAlchemy + SQLite / PostgreSQL
 </div>
 
 <div class="feature-card" markdown>

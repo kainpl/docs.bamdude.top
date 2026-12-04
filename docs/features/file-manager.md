@@ -596,6 +596,12 @@ Library files share the same `<ModelViewerModal>` as archives, with two library-
 - **Build-volume wireframe** — the 3D viewer draws a translucent box matching the printer the file was sliced for (read from `printer_settings`). G-code preview paints a similar box, so both tabs carry the same visual cue.
 - **Shared modal features** — OBJ format support, wireframe / X-ray toggle, theme-synced canvas, dual-handle layer slider (Start + End), travel-moves toggle, layer-play with 1× / 2× / 4× / 8× speeds, streaming download progress, and Export-as-PNG. See [Archives → 3D + G-code Preview](archiving.md#3d-g-code-preview) for the full feature breakdown; library uses the same `<ModelViewerModal>` verbatim.
 
+### Commanded values and detailed toolpaths
+
+Choose **Analyze G-code** in the G-code viewer to open the solid renderer. **Classic preview** returns to the original viewer with its existing controls. In analysis, **Colour by** offers commanded speed (mm/s), calculated volumetric flow (mm³/s), nozzle and bed target temperatures (°C), and cooling (%). Part cooling uses the file's P0/P1 channel; auxiliary P2 and exhaust P3 are separate modes. Detailed line types separate outer/inner walls, top/bottom surfaces and support interface; legend entries can be hidden independently.
+
+The colour scale follows the selected layer range. Changing colour mode retains the camera and layer selection. Grey means the file supplies no reliable value, not zero. Flow needs known filament diameter or volumetric extrusion mode and uses extrusion and commanded feedrate, including the supported speed/flow factors. Retraction recovery is not counted as deposited material. These are file commands and calculations, not measured nozzle temperatures, actual acceleration-limited speed or a simulation of every firmware conditional.
+
 ## :material-view-gallery: Per-plate browsing (multi-plate 3MFs)
 
 ### On the card

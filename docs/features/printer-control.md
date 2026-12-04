@@ -247,21 +247,14 @@ A wizard that mirrors **Bambu Studio → Calibrate → Pressure Advance / Flow R
 | **PA Line** | Manual: flat one-layer block of stepped-K rows (slow / fast / slow extrusion in each) + numbered side tab — pick the cleanest row, K = label next to it. Visually like PA Pattern but with straight lines instead of V-shaped walls | `pa_k_value` per (filament, nozzle, extruder) |
 | **PA Tower** | Manual: stepped vertical tower — measure the height (mm) where corners look cleanest, K = Start + (Step × height) | `pa_k_value` per (filament, nozzle, extruder) |
 | **PA Pattern** | Manual: comb of V-shaped walls at stepped K values + numbered digits in a glyph tab — pick the cleanest pattern column, read the K from its label | `pa_k_value` per (filament, nozzle, extruder) |
-| **Auto PA** | X1 / X1E / H2D Pro: lidar scans + reports K/N | same (pre-filled save dialog) |
-| **Flow Rate** | Manual: 9-block coarse (−20…+20 %) → 7-block fine refinement | `flow_ratio` per combo |
-| **Auto Flow Rate** | X1 lidar variant | same |
+| **Auto PA** | Printer-measured, where Bambu Studio offers it: the printer's own run, or a short calibration print it measures — see [Automatic](filament-calibration.md#automatic) | same (review page) |
+| **Flow Rate** | Manual: 9-block coarse (−20…+20 %) → 10-block fine refinement (−9…0 %) | `flow_ratio` per combo |
+| **Auto Flow Rate** | Printer-measured, where Bambu Studio offers it | same (review page) |
 | **Temp / VolSpeed / VFA / Retraction Tower** | Manual print only; read result with your eyes, enter in slicer | no DB row written |
 
 ### Per-model capability gating
 
-Per-model rules — auto paths need lidar + firmware support flag; manual paths universally available.
-
-| Path | X1 family | P1 / P2 / X2D | A1 / A1 Mini | H2D / H2D Pro |
-|---|---|---|---|---|
-| Manual PA / Flow Rate / Towers | yes | yes | yes | yes |
-| Auto PA (lidar) | yes | — | — | yes (Pro) |
-| Auto Flow Rate (lidar) | yes | — | — | yes (Pro) |
-| Dual-extruder (per-extruder cali) | — | — | — | yes |
+The manual modes are offered on every printer. The automatic modes appear only on a printer that can run them — the model's own configuration and the flags the printer reports decide that, as in Bambu Studio; see [Filament Calibration › Automatic](filament-calibration.md#automatic). A two-nozzle printer is calibrated per extruder.
 
 ### Slicer-sidecar gating
 
@@ -271,13 +264,15 @@ So every Filament Calibration mode needs a connected sidecar. To keep that visib
 
 - The **Filament Calibration** and **Calibration History** kebab entries on the printer card are **hidden when "Server-side slicing" is off** in Settings (General → General).
 - If a direct API call slips through, `POST /printers/{id}/calibration/sessions` returns `409 {detail: "slicer_sidecar_required"}` for any manual mode.
-- Auto modes (Auto PA / Auto Flow Rate on lidar-equipped X1 / X1E / H2D Pro) are printer-side only — they go through MQTT `extrusion_cali_start` / `flow_rate_cali_start` without any local slicing. But since the rest of the wizard depends on the sidecar, the entry points are gated together.
+- The printer's own automatic runs go through MQTT `extrusion_cali_start` / `flow_rate_cali_start` without any local slicing; Bambu Studio's newer Auto PA method is a calibration print, sliced like a manual mode. Since the rest of the wizard depends on the sidecar, the entry points are gated together.
 
-PA Tower (Phase 1), PA Pattern (Phase 2), and PA Line (Phase 9) are wired end-to-end — pick any of them in the wizard, the slicer sidecar bakes the pattern, BamDude FTPs the gcode to the printer, runs it, and surfaces the manual-save dialog when finished. The remaining manual modes (Temp / Retraction / VFA / Volumetric Speed Towers, Flow Rate) cycle through `verification` (downloads a sliced 3MF for desktop comparison) before flipping to `production` — that staged rollout is **Wave 2** of the calibration roadmap.
+Every mode prints end to end: the slicer sidecar bakes the test, BamDude sends it to the printer, and when it ends the wizard opens the save / finish step.
 
 ### Print options + swap macros
 
-The wizard's preset page includes the same `PrintOptionsPanel` + `SwapMacrosPanel` you get on the regular print dialog. It reads your saved per-printer-model preferences (`PrintModal` and the calibration wizard share the storage key), so settings tuned once for a model — e.g. always-on swap macros on A1 plate-change, or layer inspection on X1E — apply automatically to calibration prints too. Saved preferences upsert on each successful start. Calibration-tuned defaults: `bed_levelling=true`, `flow_cali=false` (otherwise the printer's pre-print flow-cali would overwrite the gcode's M900 K sweep and mask the test), swap macros opt-in. MQTT-action macros (P1S chamber light on/off) fire automatically through the standard `print_started` / `print_finished` event hooks — no per-job toggle.
+The wizard's preset page shows the same print options as the regular print dialog, following the printer model, with one exception: there is no timelapse choice — a calibration print never records a timelapse, as in Bambu Studio. The swap-macro panel appears only on a printer with swap mode on. The page reads your saved per-printer-model preferences (`PrintModal` and the calibration wizard share the storage key), so settings tuned once for a model — e.g. layer inspection on X1E — apply automatically to calibration prints too. Saved preferences upsert on each successful start. Calibration-tuned defaults: `bed_levelling=true`, `flow_cali=false` (otherwise the printer's pre-print flow-cali would overwrite the gcode's M900 K sweep and mask the test), swap macros opt-in. MQTT-action macros (P1S chamber light on/off) fire automatically through the standard `print_started` / `print_finished` event hooks — no per-job toggle.
+
+A calibration print is not an archive entry and sends no notifications; its filament is charged — see [What a calibration print leaves behind](filament-calibration.md#what-a-calibration-print-leaves-behind).
 
 ### State + persistence
 
@@ -287,7 +282,7 @@ The wizard's preset page includes the same `PrintOptionsPanel` + `SwapMacrosPane
 - Every cache row carries the printer-side `nozzle_id` (`HS00-0.4`, `HH00-0.6`, …) so you can see which physical nozzle each calibration was captured on. On P1S / A1 / A1 mini — where the per-profile id isn't shipped — BamDude derives it from the device-level nozzle hardware state.
 - `is_active=True` per combo is enforced by a partial unique index. Promoting a row flips its siblings to inactive.
 - Spool ↔ K-profile links (m064) are thin: a `spool_k_profile` row carries only `(spool, printer, extruder, filament_calibration_id)`. One hundred PETG spools sharing the same calibration collapse to one cache row + many links instead of duplicated K data.
-- Calibration assets are mirrored from BS `resources/calib/` (AGPL-3.0) under `backend/app/data/calib_assets/` — 12 files total (3MF / STL / STEP scaffolds; see *Slicer-sidecar gating* above for why all modes still need a sidecar). PA Line range: 0.0–0.1 step 0.002 (50 lines). Flow Rate coarse: `[-20, -15, -10, -5, 0, 5, 10, 15, 20]` %; fine: `[-5, -2, 0, 2, 5, 10, 15]` %.
+- Calibration assets are mirrored from BS `resources/calib/` (AGPL-3.0) under `backend/app/data/calib_assets/` — 12 files total (3MF / STL / STEP scaffolds; see *Slicer-sidecar gating* above for why all modes still need a sidecar). PA Line range: 0.0–0.1 step 0.002 (50 lines). Flow Rate coarse: `[-20, -15, -10, -5, 0, 5, 10, 15, 20]` %; fine: `[-9 … 0]` % in 1 % steps (10 blocks).
 
 ### Apply path on a real print
 
@@ -343,7 +338,7 @@ POST /api/v1/printers/{id}/bed-jog?distance=N
 
 There is no `force` parameter; a stray `?force=true` from an old client is ignored. A move is never wrapped in `M211 S0` … `M211 S1` — a command form that does not exist in Bambu's firmware dialect (there, bare `M211 S` means *push* the endstop state and `M211 R` means *pop* it) — so no manual move runs without the soft endstops being explicitly enabled.
 
-Step selector in the popover: `1 / 10 / 50 mm`. Only enabled when the printer is **not** running a print.
+Step selector in the popover: `1 / 10 mm`, Bambu Studio's two steps — on printers that take Studio's newer jog command the move carries only a direction and a coarse/fine flag (cut at 10 mm), not a distance, so a larger step would still move 10 mm. Only enabled when the printer is **not** running a print. The arrows wait until the previous move has been answered.
 
 The same axis is also in the **Motion Control** window below, together with X, Y and the extruder. Both go through one implementation, so the direction handling and the endstop sequence cannot drift apart. On a bed-slinger both label the control **Z** and speak of the toolhead rather than the plate — that is the part that moves on Z there, and it is how Bambu Studio labels it.
 

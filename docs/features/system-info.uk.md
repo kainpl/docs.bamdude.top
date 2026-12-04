@@ -10,7 +10,7 @@ description: Сторінка Інформація — версія, DB stats, s
 
     Зупинка запису bug-report відновлює попередній режим логування навіть за недоступного хвоста; замість нього звіт отримує повідомлення. Повні резервні копії БД і далі містять credentials та мають лишатися приватними.
 
-Сторінка **Інформація** (бокова панель → Інформація, route `/system`) — це адмін-діагностична поверхня BamDude — version metadata, DB row counts, storage breakdown, log viewer, debug-logging toggle, support bundle generator і кнопки maintenance (optimize DB, rebuild search index, check for updates).
+Сторінка **Інформація** (бокова панель → Інформація, route `/system`) — це адмін-діагностична поверхня BamDude — version metadata, DB row counts, storage breakdown, log viewer, debug-logging toggle, support bundle generator і кнопки maintenance (optimize DB, rebuild search index). Перевірка оновлень живе в **Налаштування → Загальне → Оновлення** — див. [Update checker](#update-checker).
 
 ## :material-information: Що це
 
@@ -43,7 +43,7 @@ Read-only дашборд, що тягне з `GET /api/v1/system/info` (біль
 | `platform` / `architecture` / `hostname` | З Python-модуля `platform`. |
 | `boot_time` / `uptime` | System boot time з `psutil`, форматоване в `Nd Nh Nm`. |
 
-Build date і git SHA через цей endpoint не експонуються — release-білди печуть version string при `set_version.js` time, це канонічний ідентифікатор. Node version теж не репортиться; React-bundle шипиться pre-built під `static/`.
+Build date і git SHA через цей endpoint не експонуються — release-білди печуть version string при `set_version.js` time, це канонічний ідентифікатор. Node version, яким збирали фронтенд, теж не репортиться (бандл шипиться pre-built під `static/`); закріплений Node.js рендерера мініатюр деталей видно в панелі воркера мініатюр деталей.
 
 ## :material-database: Database stats
 
@@ -59,7 +59,7 @@ Build date і git SHA через цей endpoint не експонуються �
 | `smart_plugs` | Усі зареєстровані smart-plug-и. |
 | `total_print_time_seconds` / `_formatted` | Сума `print_time_seconds` крізь усі архіви. |
 | `total_filament_grams` / `_kg` | Сума `filament_used_grams`. |
-| `database.size` (під `storage`) | Розмір файлу `bambuddy.db` або PostgreSQL DB size, якщо PG. |
+| `database.size` (під `storage`) | Розмір файлу `bamdude.db` або PostgreSQL DB size, якщо PG. |
 | `archive_size_bytes` / `_formatted` (під `storage`) | Загальний розмір теки архіву. Обходиться в робочому потоці — ніколи не в головному циклі сервера — один раз для всіх відкритих сторінок і використовується повторно до 60 с. |
 
 ## :material-harddisk: Storage usage breakdown
@@ -200,11 +200,10 @@ Bundle — правильна штука, щоб приклеїти до [GitHub
 |---|---|---|
 | **Optimize / vacuum SQLite** — виконує `ANALYZE`, `PRAGMA wal_checkpoint(TRUNCATE)`, потім `VACUUM` | `POST /api/v1/settings/optimize-db` | `settings:backup` |
 | **Rebuild archive search index** — див. [Search](search.uk.md) | `POST /api/v1/archives/search/rebuild-index` | `archives:update_all` |
-| **Check for updates** — див. [Updates](#update-checker) нижче | `GET /api/v1/updates/check` | `system:read` |
 
 **Окремої "Clear Cache" кнопки** на сторінці «Інформація» немає — page-level кеші (storage breakdown, system info) автоекспайряться самі; єдиний manual flush — `?refresh=true` query-param на `/system/storage-usage`.
 
-**"Restart application" кнопки** теж немає — upstream Bambuddy-концепт in-app restart має сенс тільки для bare-metal/systemd-інсталів, а target-deployment BamDude — Docker. Рестартуй контейнер через `docker compose restart bamdude` (або що там в твоєму orchestrator-і).
+**"Restart application" кнопки** теж немає — upstream Bambuddy-концепт in-app restart має сенс тільки для bare-metal/systemd-інсталів, а target-deployment BamDude — Docker. Рестартуй контейнер через `docker compose restart bamdude` (або що там в твоєму orchestrator-і); на нативній інсталяції — `sudo systemctl restart bamdude`.
 
 ## :material-update: Update checker
 
@@ -215,7 +214,7 @@ Bundle — правильна штука, щоб приклеїти до [GitHub
 | `check_updates` (default `true`) | Коли `false`, endpoint повертає `{update_available: false, message: "Update checks are disabled"}` без походу на GitHub. |
 | `include_beta_updates` (default `false`) | Коли `true`, prerelease-и (`X.Y.ZbN`) — eligible matches. Коли `false`, тільки stable-релізи. Detection — dual-signal: реліз вважається prerelease якщо тег матчить `bN`/`betaN`/`alphaN`/`rcN` **АБО** якщо marked-prerelease у GitHub UI. |
 
-Check-response несе `is_prerelease`, `is_docker`, `latest_version` — UI рендерить правильні install-команди per-channel + per-install-shape.
+Check-response несе `is_prerelease`, `latest_version` і `update_method` (`git`, `docker`, `ha_addon` або `windows_installer`; `is_docker` лишається для старіших бандлів), а також `installer_download_url` для Windows і `compose_dir_detected` для Docker — UI рендерить правильні install-команди per-channel + per-install-shape.
 
 ### In-app apply (native-інстали)
 
@@ -224,21 +223,30 @@ Check-response несе `is_prerelease`, `is_docker`, `latest_version` — UI р
 - Приймає опційний `tag_name` body field — frontend передає те, що тільки що отримав з `/check`, щоб apply ударив exact-реліз який юзер бачив.
 - Резолвить у `vX.Y.Z[bN]` git-ref через `_resolve_git_ref()` (працює і з `v`-prefixed і з bare формами).
 - Виконує `git fetch origin --tags --prune --force` потім `git reset --hard refs/tags/<ref>`. Працює для **будь-якого tag незалежно від гілки** — бета-теги живуть на `dev`, не `main`.
-- Встановлює Python-deps (`pip install -r requirements.lock`) і ребілдить frontend-бандл (`npm install && npm run build`) коли npm доступний.
+- Встановлює Python-deps (`pip install -r requirements.lock` або `requirements.txt` на чекауті, старшому за lock), ставить закріплений Node.js рендерера деталей, оновлює компонент прев'ю STEP, якщо він увімкнений (якщо це не вдалося, UI каже, що компонент не оновлено, а сам BamDude — так), і, коли npm доступний, ребілдить frontend-бандл (`npm ci && npm run build`) та пакети AI-клієнтів, як `update.sh`; невдала збірка пакетів AI-клієнтів лише позначає їх недоступними.
+- Не робить backup і нічого не перезапускає: коли вона пише *Update complete! Please restart the application.*, перезапусти сервіс сам (`sudo systemctl restart bamdude`).
 
 Endpoint потребує `settings:update`. Запуск з **Налаштування → Загальне → Оновлення → Встановити оновлення**, коли оновлення показано як доступне.
+
+### Ліцензії
+
+**Налаштування → Загальне → Оновлення → Ліцензії** відкриває ліцензію BamDude і сторонні ліцензії установки. `GET /api/v1/about/licenses/{kind}` (`kind` = `third-party` або `license`, дозвіл `settings:read`) повертає `{name, text}` з місця, куди їх поклала поставка: `/app` у Docker-образі, тека встановлення у Windows. Копія, запущена з вихідного коду, файла сторонніх ліцензій не має і відповідає 404 з `{"error": "notices_not_shipped"}`.
+
+### Windows і Home Assistant
+
+Їм `/apply` теж відмовляє. Інсталяцію з Windows-інсталятора оновлюють запуском нового інсталятора — UI дає посилання на setup-файл релізу (`installer_download_url`), а дані, налаштування й принтери лишаються. Add-on Home Assistant оновлюється через Supervisor.
 
 ### Docker-інстали
 
 Docker-інсталам `/apply` відмовляє з `is_docker: True` — запуск `git fetch` / `pip install` / `npm build` всередині запущеного контейнера зіпсує image. Замість того UI surface-ить дві бокові секції з конкретними командами що використовують resolved `latest_version` + `is_prerelease`:
 
-**Image-based (типове)** — більшість операторів запускає `image: kainpl/bamdude:<tag>` у compose-файлі:
+**Image-based (типове)** — UI пінить ту версію, яку знайшов, в імені образу штатного compose (`ghcr.io/kainpl/bamdude`); `kainpl/bamdude` на Docker Hub несе ті самі теги. Коли поле **Тека з compose-файлом (на хості)** або `BAMDUDE_COMPOSE_DIR` називає теку з compose, команди починаються з `cd` у неї:
 
 ```yaml
 # docker-compose.yml
-image: kainpl/bamdude:0.4.5b1     # для бет — явний пін обов'язковий
+image: ghcr.io/kainpl/bamdude:0.7.5b1     # для бет — явний пін обов'язковий
 # АБО
-image: kainpl/bamdude:latest      # останній стабільний релізний тег
+image: ghcr.io/kainpl/bamdude:0.7.4       # знайдений стабільний реліз
 ```
 
 ```bash
@@ -251,7 +259,7 @@ docker compose pull && docker compose up -d
 
 ```bash
 git fetch origin --tags --prune --force
-git checkout v0.4.5b1
+git checkout v<version>
 docker compose build --pull
 docker compose up -d
 ```

@@ -29,6 +29,9 @@ graph LR
 
 If the FTP fetch fails, the row simply keeps `file_path = ""` — see [3MF download recovery](#3mf-download-recovery) below. The dispatcher creates exactly one archive per physical print and wires `PrintQueueItem.archive_id` to it inside the same transaction (so the scheduler and the dispatcher never race to create duplicate rows). Prints BamDude dispatched itself already have their row before the file is uploaded, so the flow above describes prints started elsewhere — the printer's screen, a slicer's **Send to Printer**, Bambu Cloud.
 
+!!! note "Calibration prints are not archive entries"
+    A calibration the printer runs by itself, or one started from Bambu Studio, is not archived. A test print of the [Filament Calibration](filament-calibration.md) wizard is treated the same way: BamDude keeps it for the print itself and charges its filament, but it does not appear in Archives and sends no notifications — see [What a calibration print leaves behind](filament-calibration.md#what-a-calibration-print-leaves-behind).
+
 !!! warning "The 3MF has to be somewhere BamDude can reach"
     BamDude fetches it from the printer's SD card over FTP, so on most printers the card must be inserted. Without one, only the metadata reported over MQTT can be recorded; thumbnails and 3D preview are unavailable.
 
@@ -150,7 +153,7 @@ A completed print carries a **Not checked** mark on its archive card and on its 
 
 The **Unchecked** filter in the Archives header lists only the prints that still wait.
 
-This is not a pass/fail verdict. Whether the parts are good is the defect count, and marking a print changes neither that count nor any statistic — it only says somebody looked. Only a completed print can be unchecked: a failed, cancelled or running print never is, and neither is a calibration print. Prints that had already finished when BamDude began keeping the mark count as checked.
+This is not a pass/fail verdict. Whether the parts are good is the defect count, and marking a print changes neither that count nor any statistic — it only says somebody looked. Only a completed print can be unchecked: a failed, cancelled or running print never is. Prints that had already finished when BamDude began keeping the mark count as checked.
 
 Marking a print needs the right to edit it (`archives:update_own` for your own prints, `archives:update_all` for any). An optional reminder about prints that stay unchecked is described under [Notifications → Result not checked](notifications.md#result-not-checked), and the Telegram bot [answers it with buttons and reactions](telegram-bot.md#actionable-notifications).
 
@@ -404,6 +407,12 @@ For source-only archives (project 3MFs exported from BambuStudio without slicing
 The viewer URL carries the archive reference, so refreshing the page keeps you in the shell with the viewer re-rendering correctly. The preview reads from the local archive copy — if the 3MF isn't on disk (fallback or cleaned), the preview is unavailable until the file is recovered.
 
 ---
+
+### Commanded values and detailed toolpaths
+
+Choose **Analyze G-code** in the G-code viewer to open the solid renderer. **Classic preview** returns to the original viewer with its existing controls. In analysis, **Colour by** offers commanded speed (mm/s), calculated volumetric flow (mm³/s), nozzle and bed target temperatures (°C), and cooling (%). Part cooling uses the file's P0/P1 channel; auxiliary P2 and exhaust P3 are separate modes. Detailed line types separate outer/inner walls, top/bottom surfaces and support interface; legend entries can be hidden independently.
+
+The colour scale follows the selected layer range. Changing colour mode retains the camera and layer selection. Grey means the file supplies no reliable value, not zero. Flow needs known filament diameter or volumetric extrusion mode and uses extrusion and commanded feedrate, including the supported speed/flow factors. Retraction recovery is not counted as deposited material. These are file commands and calculations, not measured nozzle temperatures, actual acceleration-limited speed or a simulation of every firmware conditional.
 
 ## :material-printer-3d: Re-print with AMS Mapping
 
@@ -725,7 +734,6 @@ The filter bar is shown in the **Cards** and **List** views. The page has no dat
 | Collection | Dropdown, one at a time — see [Collections](#collections). Defaults to **All**. |
 | Printer | Dropdown, single-select; defaults to **All Printers**. Archived printers are listed too. |
 | Material | Dropdown, single-select; defaults to **All Materials**. |
-| Kind of print | Dropdown, single-select: **All prints** / **Calibration prints** / **Regular prints**. Keyed on the `is_calibration` flag the Filament Calibration wizard stamps on every test print it dispatches. |
 | **Favorites** | Toggle: show only archives marked with the star. Hidden while the **Favorites** collection is selected. |
 | **Hide Failed** | Toggle: leaves out prints that did not finish — failed, aborted, cancelled and stopped, the same ones the **Failed Prints** collection shows. Hidden while that collection is selected. |
 | **Unchecked** | Toggle: only completed prints whose result [nobody has checked yet](#checking-a-prints-result). |

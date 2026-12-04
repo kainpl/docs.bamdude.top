@@ -60,6 +60,18 @@ No slicer sidecar is needed for assembling. The presets are read by BamDude itse
 | **A separate file for each plate** | off | Off: one multi-plate project. On: a file per plate. |
 | **Name of the result** | from the first file | The printer's model is added to the name. A name that is already taken in the folder gets a number, never overwrites. |
 
+## :material-tune-variant: Common settings for a batch
+
+Use **Configure for the whole batch** below the printer rows. Check only the fields you want to replace for every selected process: layer height, walls, top/bottom layer counts and minimum thickness, infill pattern/density, brim type/width and automatic supports. More settings includes surface patterns and seam placement. Unchecked fields keep each process's own value; machine and material profiles remain individual and saved presets are unchanged.
+
+The counter shows how many common fields are set. **Use profiles for everything** removes them all. Layer height must fit the chosen nozzle's machine profile; an unusable target reports its reason separately. Layer counts and minimum shell thickness apply together: reducing layer height does not force a thinner shell when a minimum thickness is set.
+
+Projects embed these overrides and list them as design settings, so the Slice dialog can carry them onto the selected process. Explicit edits in that dialog win. Re-layout retains the common choices.
+
+A changed outer brim of a fixed width (*Outer brim only*, *Outer and inner brim* or *Mouse ear*) keeps the models its width plus the brim gap away from the bed edge and from excluded areas. The gap between models stays as set in **Gap between parts, mm**: neighbouring brims may merge, as they do in the slicer. An automatic brim and a brim that comes from the process itself reserve nothing, because the slicer decides their width. Support geometry is generated during slicing, so inspect the sliced preview before printing a dense plate.
+
+When the project is assembled for Bambu Studio, values only OrcaSlicer knows are refused for that printer with the reason: the Quarter Cubic, Lateral Honeycomb, Lateral Lattice, TPMS-D and TPMS-FK infill patterns and the *Aligned back* seam. Pick another value, or assemble for OrcaSlicer.
+
 ## :material-progress-clock: While it runs
 
 Assembling is a background job in its own worker; you can close the dialog and keep working — the job tracker in the corner follows it and tells you when it is done.
@@ -120,5 +132,9 @@ Single-filament projects only: every part is saved with the one filament preset 
 | *STEP support is not installed on this server* | Install the STEP preview component — see [Installation → STEP previews](../getting-started/installation.md#step-previews). |
 | *A source file changed while the project was being assembled — nothing was saved* | The file was replaced during the job. Start again. |
 | *Assembling took too long and was stopped* | Fewer copies, coarser rotation steps, or fewer printers in one go. |
+| *Layer height … is outside the … range for this nozzle* | A common layer height does not fit this printer's nozzle. Choose a value inside the range shown, or untick **Layer height**. |
+| *The machine preset has no usable layer height limits for this nozzle* | The printer preset gives no layer height range to check against. Pick another printer preset, or untick **Layer height**. |
+| *The selected brim leaves no printable area* | The brim width plus its gap leave nothing of the bed. Make the brim narrower, or untick it. |
+| *Bambu Studio does not support … for …* | The value exists only in OrcaSlicer. Pick another value, or assemble for OrcaSlicer. |
 
 The state of the assembly worker is reported with the other workers by `GET /api/v1/system/info` (`assembly_worker`) and is part of a support bundle.
