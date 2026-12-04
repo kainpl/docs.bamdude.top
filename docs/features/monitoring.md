@@ -536,12 +536,14 @@ Configure under **Settings → Notifications** — see [Notifications](notificat
 
 ## :material-bug: MQTT Debug Logging
 
-Built-in debugging for printer communication:
+A recording of a printer's MQTT traffic, kept in a file:
 
-1. Click the settings icon on a printer card
-2. Click **Start MQTT Debug**
-3. View incoming/outgoing MQTT messages with JSON payloads
-4. Filter by type, search content, and auto-refresh
+1. Open the printer card's menu and choose **MQTT Debug**.
+2. **Start Logging** writes every message to and from the printer into `mqtt/mqtt-<date>-<printer id>.log` in the log directory, one message per line. It keeps running with the dialog closed and across a restart of BamDude; the card shows a **REC** badge with the file's size. Nothing limits that size, so stop it when you are done.
+3. The dialog shows the last 500 messages of the file and refreshes every second: search the topic or payload, filter **Incoming** / **Outgoing**, click a message to expand its JSON.
+4. **Download** saves the file as it is — unedited, so it holds the printer's serial number and local addresses. **Clear Log** empties the view and deletes the printer's recordings; a recording that is running carries on into a fresh file.
+
+Recordings older than the log retention setting go with the old logs, except one that is still running.
 
 ---
 
