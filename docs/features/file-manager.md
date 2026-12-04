@@ -558,7 +558,7 @@ The **Tags** dialog lists both kinds, automatic ones in a locked section with th
 
 **Details** in a file's menu — and the **Details** button of the preview column in the [Columns view](#columns-view) — opens the **File details** dialog. Anyone who can see the file can open it.
 
-It shows the file's facts, read-only: **Name**, **Type**, **Size**, **Folder**, **Added by**, **Added**, **Updated**, **Hash** (shortened; hover it for the full value), **Source** when the file came with one — a MakerWorld import, for instance — and the number of **Notes**.
+It shows the file's facts, read-only: **Name**, **Type**, **Size**, **Folder**, **Added by**, **Added**, **Current version from** when a [new version](#file-versions) replaced the file's bytes, **Updated**, **Hash** (shortened; hover it for the full value), **Source** when the file came with one — a MakerWorld import, for instance — and the number of **Notes**.
 
 A file imported from [Manyfold](manyfold.md) also shows where it came from, as it was at the import: **Model**, **Creator** and **Licence**. Its **Source** is the address of the model's page in Manyfold, and **Open in Manyfold** in the file's menu opens that page.
 
@@ -596,6 +596,8 @@ A file with a link or photos carries small marks on its card and its list row: a
 ## :material-history: New versions {#file-versions}
 
 A re-sliced file is the same file with new bytes. BamDude keeps it as **one library file**: a new version keeps the file's place, name, owner, links to products and print history, and the bytes change underneath. The version before it is kept, so it can be brought back.
+
+The file's card, its list row and the library pickers date it by its **current version** — when those bytes arrived; its [details](#file-details) keep **Added** and add **Current version from**.
 
 ### Uploading a new version {#upload-new-version}
 
