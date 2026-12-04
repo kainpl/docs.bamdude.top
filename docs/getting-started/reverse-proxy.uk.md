@@ -75,7 +75,7 @@ APP_URL=https://bamdude.example.com
 
 ## :simple-nginx: Конфіг nginx
 
-Поставити в `/etc/nginx/sites-available/bamdude` і `ln -s` в `sites-enabled/`. Порти + шляхи припускають, що BamDude слухає на `127.0.0.1:8000` на тому ж хості що й nginx. Щоб проксі був єдиним входом, прив'яжіть BamDude до loopback: `install.sh --bind 127.0.0.1` на нативній інсталяції, `HOST=127.0.0.1` у Docker з host-мережею. Гібридна схема, що також напряму обслуговує LAN, лишає дефолтний `0.0.0.0`.
+Поставити в `/etc/nginx/sites-available/bamdude` і `ln -s` в `sites-enabled/`. Порти + шляхи припускають, що BamDude слухає на `127.0.0.1:8000` на тому ж хості що й nginx. Щоб проксі був єдиним входом, прив'яжіть BamDude до loopback: `install.sh --bind 127.0.0.1` на нативній інсталяції, `HOST=127.0.0.1` (або `docker-install.sh --bind 127.0.0.1`) у Docker з host-мережею, адреса в мапінгу порту (`"127.0.0.1:8000:8000"`) у режимі bridge. Гібридна схема, що також напряму обслуговує LAN, лишає дефолтний `0.0.0.0`.
 
 ```nginx
 # HTTP → HTTPS редирект для публічного хосту.

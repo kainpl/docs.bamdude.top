@@ -122,7 +122,7 @@ volumes:
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `TZ` | `Europe/Kyiv` in the shipped compose (`UTC` when unset) | Your timezone (e.g., `America/New_York`) |
-| `HOST` | `0.0.0.0` | Address BamDude listens on; `127.0.0.1` makes it reachable only through a reverse proxy on the same host (host networking). |
+| `HOST` | `0.0.0.0` | Address BamDude listens on; `127.0.0.1` makes it reachable only through a reverse proxy on the same host (host networking; `docker-install.sh --bind` writes it to `.env`). With `ports:` (bridge mode, Docker Desktop) leave it `0.0.0.0` and put the address into the mapping instead: `"127.0.0.1:${PORT:-8000}:8000"`. |
 | `PORT` | `8000` | Port BamDude runs on |
 | `DEBUG` | `false` | Development only: logs every SQL statement and re-runs the newest migration on each start. Never on a production database; for verbose logs use `LOG_LEVEL=DEBUG`. |
 | `LOG_LEVEL` | `INFO` | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |

@@ -188,7 +188,7 @@ Updates keep an enabled [STEP preview component](installation.md#step-previews) 
 
 ## :material-cursor-default-click-outline: 4. Upgrade procedure — In-app updater (Settings → General)
 
-For native installs the easiest path is the in-app updater. **Settings → General → Updates**, under **BamDude Software**: **Check now** shows the latest release, and **Install Update** does the full sequence without leaving the UI: it fetches the release tag and resets the code to it, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, and rebuilds the web interface when `npm` is available. It makes no backup — make one first — and it does not restart BamDude: restart the service when it says *Update complete* (`sudo systemctl restart bamdude`).
+For native installs the easiest path is the in-app updater. **Settings → General → Updates**, under **BamDude Software**: **Check now** shows the latest release, and **Install Update** does the full sequence without leaving the UI: it fetches the release tag and resets the code to it, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, and, when `npm` is available, rebuilds the web interface and the AI client packages with `npm ci`, as `update.sh` does. It makes no backup — make one first — and it does not restart BamDude: restart the service when it says *Update complete* (`sudo systemctl restart bamdude`).
 
 Toggles in the same panel:
 
@@ -257,6 +257,8 @@ Most migrations change the database only and finish in moments. These open every
 ### From Bambuddy HE 3.0.x → BamDude 0.4.x
 
 Your `bambuddy.db` is BamDude's own — the startup rename turns it into `bamdude.db`, `m002` adapts the schema, `m005`+ are BamDude-native. (This is unaffected by the removal of the Bambuddy v0.2.2.2 import in 0.6.0; that only ever concerned upstream's files.)
+
+**Docker:** the old install's volumes are named `bambuddy_he_*`, which the BamDude compose does not mount. Before the first start, run `bash install/migrate-volumes.sh` once from the folder that holds BamDude's `docker-compose.yml`: it copies them into the volumes Compose mounts there (`<folder>_bamdude_data`, `<folder>_bamdude_logs`) and keeps the old ones. For a plain `docker run` install, set `NEW_DATA=bamdude_data NEW_LOGS=bamdude_logs`; if the old volumes have other names (`docker volume ls`), set `OLD_DATA` / `OLD_LOGS`.
 
 !!! warning "Always upgrade to **0.4.0.1** or later"
     Going from a legacy 3.0.1 install straight to **0.4.0** crashed at `m005_swap_profiles.seed()` with `no such column: printers.awaiting_plate_clear` — the seed used ORM `select(Printer)` which loaded every column from the *current* model, including columns that don't exist yet at m005's point in the chain. Fixed in 0.4.0.1 by rewriting the seed to use raw SQL with explicit column lists.
