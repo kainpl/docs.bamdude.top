@@ -55,6 +55,7 @@ Writing a page:
 - Links are site paths with a trailing slash: `/features/archiving/#anchor`, and `/uk/features/archiving/#…` from a Ukrainian page — the build fails on a Ukrainian page linking an English one. A button is `[Text](/path/){ .md-button }`.
 - A heading's anchor is its text, lower-cased, punctuation dropped, spaces turned into `-` (Cyrillic stays Cyrillic); a repeat gets `_1`. `## Heading {#custom-id}` sets one by hand.
 - Diagrams are ` ```mermaid ` fences; keys are `<kbd>Ctrl</kbd>`.
+- A page's date (the sitemap's `<lastmod>`, `dateModified`) is its last commit. A commit that changes pages without changing what they say — a mass reformat, a move — ends its message with the trailer `Content-Dates: unchanged`, and the dates stay.
 
 ## Deploy
 
