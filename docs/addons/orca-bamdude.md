@@ -86,7 +86,7 @@ Open the **BamDude** tab in OrcaSlicer.
 2. On the **Device** tab pick a farm printer. The list holds the printers your key may see whose model OrcaSlicer knows, under their BamDude names.
 3. The first time, OrcaSlicer asks for an access code: any code will do — the API key is what counts.
 
-The Device tab then shows the printer's state, temperatures, progress, AMS and external spool, and its live camera. A printer BamDude cannot reach stays in the list and shows as unknown, never as idle.
+The Device tab then shows the printer's state, temperatures, progress, AMS and external spool, and its live camera. A printer with two extruders (H2D, X2D, H2C) shows both: each extruder's temperature and hotend, each AMS on the side it feeds and both external spools, so OrcaSlicer's Print dialog also matches filament to the AMS on the left extruder. A printer BamDude cannot reach stays in the list and shows as unknown, never as idle.
 
 Pick the printer whose model matches the preset you slice with: OrcaSlicer sends to the printer chosen on the Device tab.
 
