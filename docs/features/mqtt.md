@@ -193,7 +193,7 @@ mqtt:
 
 ---
 
-## :material-flow-tree: Node-RED switch-by-topic
+## :material-source-branch: Node-RED switch-by-topic
 
 Subscribe to `bambuddy/#` with an **MQTT in** node, then route by topic:
 

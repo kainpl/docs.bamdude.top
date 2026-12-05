@@ -180,7 +180,7 @@ The installer also adds Start-Menu shortcuts (**Open BamDude Dashboard**, **BamD
 !!! info "Your data survives uninstall + upgrade"
     Everything under `C:\ProgramData\BamDude` is left untouched on uninstall. Re-installing (or installing a newer build on top) picks the same database and archives back up automatically.
 
-### :material-service-toggle: The BamDude service
+### :material-toggle-switch: The BamDude service
 
 The installer registers a Windows Service named **BamDude** (supervised by [NSSM](https://nssm.cc/)) that runs as `LocalSystem`, starts automatically on boot, and serves the dashboard on `http://localhost:8000`. Manage it with the standard cmdlets:
 

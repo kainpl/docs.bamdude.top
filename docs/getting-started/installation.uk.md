@@ -180,7 +180,7 @@ sudo install/step-preview.sh status    # checks that it really renders, and says
 !!! info "Твої дані переживають uninstall + оновлення"
     Усе під `C:\ProgramData\BamDude` лишається недоторканим при uninstall. Перевстановлення (чи встановлення новішого білда поверх) автоматично підхоплює ту саму базу й архіви.
 
-### :material-service-toggle: Сервіс BamDude
+### :material-toggle-switch: Сервіс BamDude
 
 Інсталятор реєструє Windows Service з іменем **BamDude** (під наглядом [NSSM](https://nssm.cc/)), що працює як `LocalSystem`, стартує автоматично при завантаженні й обслуговує дашборд на `http://localhost:8000`. Керуй ним стандартними cmdlet-ами:
 

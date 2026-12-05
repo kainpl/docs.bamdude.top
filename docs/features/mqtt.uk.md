@@ -193,7 +193,7 @@ mqtt:
 
 ---
 
-## :material-flow-tree: Node-RED switch-by-topic
+## :material-source-branch: Node-RED switch-by-topic
 
 Підпишись на `bambuddy/#` через **MQTT in** ноду і роутай за топіком:
 

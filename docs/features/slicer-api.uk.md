@@ -11,7 +11,7 @@ BamDude вміє слайсити STL і unsliced-3MF файли **на серв
 
 ---
 
-## :material-architecture: Архітектура
+## :material-sitemap-outline: Архітектура
 
 ```
                 ┌───────────────┐

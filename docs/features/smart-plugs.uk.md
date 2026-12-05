@@ -129,7 +129,7 @@ BamDude це розпізнає й каже прямо, називаючи по�
 
 ---
 
-## :material-tasmota: Tasmota setup
+## :simple-tasmota: Tasmota setup
 
 **Settings → Smart Plugs → Add → Tasmota**:
 

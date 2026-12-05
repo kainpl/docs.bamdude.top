@@ -145,7 +145,7 @@ Most metrics carry one or more labels for filtering and grouping. The complete l
 
 ---
 
-## :material-prometheus: Prometheus scrape configuration
+## :simple-prometheus: Prometheus scrape configuration
 
 Add BamDude to your `prometheus.yml`:
 

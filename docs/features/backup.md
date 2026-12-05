@@ -217,7 +217,7 @@ Only changed files generate commits — a no-op run is recorded as `skipped`.
 
 Library files and the photos attached to them are in none of these categories: a Git backup does not carry them. They travel in the ZIP backup's `library/`.
 
-### :material-folder-tree: Repository structure
+### :material-file-tree: Repository structure
 
 After a successful run, the repo looks like:
 

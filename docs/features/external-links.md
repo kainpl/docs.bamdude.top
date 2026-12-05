@@ -45,7 +45,7 @@ If a Lucide icon doesn't fit (e.g. you want a vendor logo), click **Upload custo
 
 Switching back from a custom icon to a Lucide preset deletes the uploaded file from disk on save.
 
-## :material-sidebar: Sidebar position and behaviour
+## :material-dock-left: Sidebar position and behaviour
 
 External links render **inside their `nav_group` bucket** in the sidebar, sharing the same group as related built-in entries. The default `external` group sits between `care` and `system` — so a newly-created link is visible immediately, not buried at the bottom of the sidebar. There is no toggle to hide them per user — if a link is in the table, every authenticated user with `external_links:read` sees it.
 

@@ -143,7 +143,7 @@ sum by (order_id) (bamdude_order_line_units{quantity="ui_remaining",unit="produc
 
 ---
 
-## :material-prometheus: Конфіг scrape-у Prometheus
+## :simple-prometheus: Конфіг scrape-у Prometheus
 
 Додай BamDude у свій `prometheus.yml`:
 

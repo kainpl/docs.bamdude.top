@@ -96,7 +96,7 @@ BamDude постачається з **повноцінним інвентаре�
 
 Опціонально. Підключіть BamDude до інстансу [Spoolman](https://github.com/Donkie/Spoolman) — і дві системи дзеркалитимуть одна одну.
 
-### :material-spool: Що таке Spoolman?
+### :lucide-spool: Що таке Spoolman?
 
 [Spoolman](https://github.com/Donkie/Spoolman) — це open-source self-hosted менеджер інвентарю філаменту для 3D-друку. Він живе як окремий сервіс (Docker, bare metal або Spoolman-сумісний хмарний інстанс) і експонує REST API для трекінгу котушок, історії використання, vendor/material таксономії, low-stock-alert-ів і — найважливіше для multi-tool сетапів — є єдиним джерелом правди, проти якого можуть синкатися інші інструменти (OctoPrint, Mainsail, Klipper, кілька slicer-хостів).
 
@@ -360,7 +360,7 @@ Spoolman віддає номер видаленої котушки наступ�
 
 Drift-detection обмежений — BamDude перевидає тільки коли є справжня різниця, тож steady-state push не спамить принтер.
 
-### :material-storage: Колонка Storage location
+### :material-warehouse: Колонка Storage location
 
 Сторінка **Філамент** має колонку **Місце зберігання** на будь-якому бекенді (локальна БД + Spoolman). Редагування inline по рядку; значення зберігається в `spool.storage_location` і виводиться скрізь, де рендериться котушка (карти, hover-карти, форма, пошук). На Spoolman-mode інсталах поле — BamDude-локальне; власне `location` Spoolman лишається оператору на самостійне ведення, якщо звичніше.
 

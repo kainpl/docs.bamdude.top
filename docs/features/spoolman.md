@@ -96,7 +96,7 @@ When an unknown RFID tag appears on a printer, the AMS slot popover offers to bi
 
 Optional. Connect BamDude to a [Spoolman](https://github.com/Donkie/Spoolman) instance and the two systems mirror each other.
 
-### :material-spool: What is Spoolman?
+### :lucide-spool: What is Spoolman?
 
 [Spoolman](https://github.com/Donkie/Spoolman) is an open-source, self-hosted filament inventory manager for 3D printing. It runs as a separate service (Docker, bare metal, or a Spoolman-compatible cloud instance) and exposes a REST API for spool tracking, usage history, vendor/material taxonomy, low-stock alerts, and — most importantly for multi-tool setups — a single source of truth that other tools (OctoPrint, Mainsail, Klipper, multiple slicer hosts) can sync against.
 
@@ -361,7 +361,7 @@ When an AMS slot's contents change (RFID re-tap, slot reset, slicer-side `extrus
 
 Drift detection is bounded — BamDude only re-issues when there's a genuine difference, so the steady-state push doesn't spam the printer.
 
-### :material-storage: Storage location column
+### :material-warehouse: Storage location column
 
 The **Filament** page has a **Storage location** column on every backend (local-DB inventory + Spoolman). Edit per row inline; the value is stored on `spool.storage_location` and surfaced everywhere the spool is rendered (cards, hover-cards, spool form, search). On Spoolman-mode installs the field is BamDude-local — Spoolman's own `location` field stays for the operator to manage independently if they prefer that flow.
 

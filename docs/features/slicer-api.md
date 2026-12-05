@@ -11,7 +11,7 @@ This is opt-in: no slicer ships in the BamDude image itself. You run the sidecar
 
 ---
 
-## :material-architecture: Architecture
+## :material-sitemap-outline: Architecture
 
 ```
                 ┌───────────────┐

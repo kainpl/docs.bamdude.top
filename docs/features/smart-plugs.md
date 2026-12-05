@@ -131,7 +131,7 @@ BamDude recognises this and says so, naming the previous dongle, instead of leav
 
 ---
 
-## :material-tasmota: Tasmota setup
+## :simple-tasmota: Tasmota setup
 
 ### Adding a plug
 
