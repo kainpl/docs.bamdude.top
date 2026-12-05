@@ -9,40 +9,49 @@ on:
 
 jobs:
   build:
-    name: mkdocs build (strict)
+    name: typecheck + build + site checks
+    # GitHub-hosted runner so PR build checks don't depend on the production
+    # runner being online (and so PRs from forks can never reach the prod box).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           # Full history: the sitemap's <lastmod> is each page's last commit
-          # (hooks/sitemap_lastmod.py). On the default shallow checkout every
-          # file dates to HEAD and the build writes no lastmod at all.
+          # (src/lib/git-dates.mjs). On the default shallow checkout every
+          # file dates to HEAD and the build writes no lastmod at all — and
+          # the site check below fails on a full clone without one.
           fetch-depth: 0
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v6
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements.txt
+          # Astro 7 requires Node >=22.23.4. Pin the major so the runner picks
+          # up patch updates without surprise version bumps.
+          node-version: "22"
+          # The runner image's cached Node 22 can lag behind what Astro needs
+          # (it broke the landing's deploy on 2026-12-02): always take the newest 22.x.
+          check-latest: true
+          cache: npm
 
-      - name: Install build deps
-        run: pip install -r requirements.txt
+      - name: Install
+        run: npm ci
 
-      # --strict turns broken cross-links + missing-anchor warnings into
-      # build failures so they don't reach main and end up live.
-      - name: Build (strict)
-        run: mkdocs build --strict
+      - name: Typecheck
+        run: npm run typecheck
 
-      # The header mark, the tab icons and the JSON-LD Organization.logo are
-      # the docs' only visible identity; the last must equal the landing's URL
-      # character for character (both sites declare the same @id).
-      #
-      # The three brand/ paths are the landing's own, deliberately: the two
-      # sites declare the same files under the same names so a docs tab and a
-      # bamdude.top tab are the same picture. Moving one without the other is
-      # what this step is here to catch — it caught exactly that on 2026-09-20.
-      - name: Identity is wired into the built index
-        run: |
-          for needle in 'assets/logo.svg' 'brand/svg/mark-adaptive.svg' 'brand/favicon.ico' 'brand/png/apple-touch-icon.png' 'https://bamdude.top/brand/png/icon-tile-512.png'; do
-            grep -q -- "$needle" site/index.html || { echo "missing in site/index.html: $needle" >&2; exit 1; }
-          done
+      # starlight-links-validator fails the build on a broken link, a missing
+      # anchor, or a Ukrainian page linking an English one, so none of them
+      # reaches main and ends up live.
+      - name: Build
+        env:
+          # The real GA ID is only injected on production deploys.
+          PUBLIC_GA_ID: ""
+        run: npm run build
+
+      # What the build cannot see: the logo, the tab icons and the JSON-LD
+      # Organization.logo at the landing's URL (both sites declare the same
+      # @id; the brand/ paths are the landing's own, deliberately), social
+      # tags and absolute hreflang on every page, no `?q=` links, the sitemap
+      # with a <lastmod> per page, llms.txt, and every URL the site has ever
+      # published. See scripts/check-site.mjs.
+      - name: Site checks
+        run: npm run check:site

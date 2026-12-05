@@ -9,10 +9,12 @@ No SSH key in GH Secrets, no `ssh-keyscan` round-trip — the runner is already 
 ```
 push to main → .github/workflows/deploy.yml
               └─ self-hosted runner (label: docs-deploy)
-                 ├─ checkout
-                 ├─ pip install -r requirements.txt
-                 ├─ mkdocs build --strict       # fails on broken links / missing anchors
-                 ├─ rsync -a --delete ./site/ → $DEPLOY_PATH
+                 ├─ checkout (full history: the sitemap's <lastmod> comes from git)
+                 ├─ npm ci
+                 ├─ npm run typecheck
+                 ├─ npm run build               # fails on broken links / missing anchors
+                 ├─ npm run check:site          # logo, icons, JSON-LD, sitemap, published URLs
+                 ├─ rsync -a --delete ./dist/ → $DEPLOY_PATH
                  └─ purge Cloudflare cache       # optional, only if CF secrets are set
 ```
 
@@ -80,22 +82,11 @@ sudo ./svc.sh status   # should show "active (running)"
 
 The runner now appears as **Idle** under **Repo → Settings → Actions → Runners**. Trigger a workflow (e.g. **Actions → deploy → Run workflow → main**) to verify.
 
-### 3. Python on the runner
+### 3. Node on the runner
 
-`actions/setup-python` provisions Python 3.12 into the runner's tool cache on first run (downloads from `actions/python-versions`, works out of the box on Linux distros with `glibc 2.31+` — covers Ubuntu 20.04+ / Debian 11+). **You usually don't need to do anything on the server.** The first workflow run will fetch Python and cache it for subsequent runs.
+`actions/setup-node` provisions Node 22 into the runner's tool cache on first run (downloads from `actions/node-versions`; `check-latest` always takes the newest 22.x, which Astro 7 needs — at least 22.23.4). **You usually don't need to do anything on the server.** The first workflow run will fetch Node and cache it for subsequent runs.
 
-If you want a system Python 3.12 separately (e.g. for running `mkdocs build` by hand outside the runner), and your distro doesn't ship 3.12 in the default repo (Ubuntu 22.04 ships 3.10, for example):
-
-```bash
-# Debian / Ubuntu — add deadsnakes PPA, then install 3.12.
-sudo apt install -y software-properties-common
-sudo add-apt-repository -y ppa:deadsnakes/ppa
-sudo apt update
-sudo apt install -y python3.12 python3.12-venv
-# Note: python3.12-distutils does NOT exist — distutils was removed from
-# Python 3.12's stdlib. setuptools provides the replacement and pip pulls
-# it in automatically.
-```
+If you want a system Node separately (e.g. for running `npm run build` by hand outside the runner), install the current Node 22 from your distribution's NodeSource or nvm — the build refuses an older one (`engines` in `package.json`).
 
 ### 4. nginx server block
 
@@ -117,15 +108,14 @@ server {
     ssl_certificate_key /etc/ssl/cloudflare-origin/docs.bamdude.top.key;
     ssl_protocols       TLSv1.2 TLSv1.3;
 
-    # MkDocs Material's i18n plugin emits clean URLs (no trailing .html).
-    # try_files maps /getting-started/upgrading/ → index.html lookup so
-    # the path resolves the same way ``mkdocs serve`` did.
+    # The build emits clean URLs (a directory per page, no trailing .html).
+    # try_files maps /getting-started/upgrading/ → its index.html.
     location / {
         try_files $uri $uri/ $uri/index.html =404;
     }
 
-    # Hashed assets (CSS/JS chunks under /assets/) can cache for a year —
-    # MkDocs renames them on every content change, so a "stale" copy is
+    # Hashed assets (CSS/JS chunks under /_astro/) can cache for a year —
+    # the build renames them on every content change, so a "stale" copy is
     # impossible. HTML gets a short TTL so a typo fix is live within
     # minutes even when CF doesn't get a purge call.
     location ~* \.(?:css|js|woff2?|ttf|otf|eot|png|jpg|jpeg|gif|svg|webp|ico)$ {
@@ -173,7 +163,7 @@ SSL/TLS:
 
 Caching:
 - Browser Cache TTL: **Respect Existing Headers** (the nginx block above already sets sensible per-asset headers).
-- Cache rules: a single rule that caches `/assets/*` aggressively (`Edge Cache TTL: 1 month`) is enough — html stays at the default short TTL.
+- Cache rules: a single rule that caches `/_astro/*` (the build's hashed CSS/JS) aggressively (`Edge Cache TTL: 1 month`) is enough — html stays at the default short TTL.
 
 ## Cache-purge token (optional)
 
@@ -207,4 +197,4 @@ The `deploy` workflow runs on the `main` push and the runner copies the freshly-
 
 - **The runner trusts whatever is in `main`.** Don't accept PRs into `main` from external contributors without review — anything that lands triggers a build that runs on your server. Self-hosted runners + public PRs is a known footgun; this repo is private (or accepts PRs only into `dev` with manual promotion to `main`), so it's fine.
 - **The runner user does NOT need sudo.** rsync writes inside `DEPLOY_PATH` which the runner user owns; nginx reads via group permissions (`www-data` group on the directory). Keep it that way — sudo on a runner is a privilege escalator if a workflow is ever compromised.
-- **Outbound network from the runner** is wide open by default (it talks to GitHub for jobs, to PyPI for `pip install`, optionally to Cloudflare for cache purge). Lock that down with a host firewall if you want the runner sandboxed.
+- **Outbound network from the runner** is wide open by default (it talks to GitHub for jobs, to the npm registry for `npm ci`, optionally to Cloudflare for cache purge). Lock that down with a host firewall if you want the runner sandboxed.
