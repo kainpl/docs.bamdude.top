@@ -16,7 +16,7 @@ BamDude exposes a versioned REST API at `/api/v1` plus a WebSocket channel for r
 ## :material-rocket-launch: Quick start
 
 - **Base URL:** `https://<your-bamdude-host>/api/v1`
-- **Interactive docs:** [`/docs`](#) (Swagger UI) and [`/redoc`](#) (ReDoc)
+- **Interactive docs:** `/docs` (Swagger UI) and `/redoc` (ReDoc)
 - **OpenAPI schema:** `/openapi.json` — drop into Postman, Insomnia, or any OpenAPI-compatible client
 - **Realtime channel:** `wss://<your-bamdude-host>/api/v1/ws`
 

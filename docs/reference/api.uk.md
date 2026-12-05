@@ -16,7 +16,7 @@ BamDude надає версіоноване REST API за адресою `/api/v
 ## :material-rocket-launch: Швидкий старт
 
 - **Базовий URL:** `https://<your-bamdude-host>/api/v1`
-- **Інтерактивна документація:** [`/docs`](#) (Swagger UI) та [`/redoc`](#) (ReDoc)
+- **Інтерактивна документація:** `/docs` (Swagger UI) та `/redoc` (ReDoc)
 - **OpenAPI-схема:** `/openapi.json` — підключайте до Postman, Insomnia або будь-якого OpenAPI-сумісного клієнта
 - **Канал реального часу:** `wss://<your-bamdude-host>/api/v1/ws`
 
