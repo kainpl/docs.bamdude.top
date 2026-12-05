@@ -5,7 +5,7 @@ description: Застосунки-компаньйони, що розширюю�
 
 # Додатки
 
-BamDude — self-hosted сервер. Додатки з’єднують його із застосунками та обладнанням на вашому комп’ютері. BamDude Bridge передає файли слайсера й друкує USB-етикетки, а пакети AI-асистентів підключають вашого помічника до окремо ввімкненого MCP лише для читання.
+BamDude — self-hosted сервер. Додатки з’єднують його із застосунками та обладнанням на вашому комп’ютері. OrcaBamDude надсилає плати з OrcaSlicer, BamDude Bridge передає файли слайсера й друкує USB-етикетки, а пакети AI-асистентів підключають вашого помічника до окремо ввімкненого MCP лише для читання.
 
 <div class="grid cards" markdown>
 
@@ -16,6 +16,14 @@ BamDude — self-hosted сервер. Додатки з’єднують йог�
     Windows-застосунок у треї: приймає наслайсені плити просто з кнопки *Send to…* у Bambu Studio і друкує на USB-принтерах етикеток Niimbot із черги BamDude.
 
     [:octicons-arrow-right-24: Документація](bridge.md)
+
+-   :material-printer-3d-nozzle:{ .lg .middle } **OrcaBamDude**
+
+    ---
+
+    Плагін OrcaSlicer: Print і Send кладуть нарізані плати в чергу принтера ферми чи в бібліотеку через HTTP API, а принтери ферми, камера та історія з'являються в OrcaSlicer.
+
+    [:octicons-arrow-right-24: Встановлення, підключення й користування](orca-bamdude.md)
 
 -   :material-brain:{ .lg .middle } **Obico ML**
 
