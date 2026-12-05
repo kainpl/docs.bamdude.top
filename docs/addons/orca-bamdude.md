@@ -127,7 +127,7 @@ For a day, while OrcaSlicer is open, the plugin follows each send and says each 
 
 ### Farm
 
-The farm's printers with model, state, progress and remaining time, and **Camera picture** for a still from a printer's camera. **Live monitoring** reads the whole farm only while it is on: it starts off and switches itself off ten minutes after your last action in the tab; each action starts the ten minutes again. **Refresh** reads once.
+The farm's printers with model, state, progress and remaining time, and **Camera picture** for a still from a printer's camera. **Live monitoring** reads the whole farm while it is on, and stays on until you switch it off — after a restart of OrcaSlicer too. While OrcaSlicer is minimised it reads nothing. **Refresh** reads once; **List the files** also reads the farm once when no printer is listed yet, to fill **Send to**.
 
 ### Send from the export folder
 
