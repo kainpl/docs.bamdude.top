@@ -1,0 +1,264 @@
+/* BamDude — Starlight theme, ported from the MkDocs Material extra.css. */
+
+/* Accent: the Material palette's green, in both schemes. */
+:root {
+  --bd-green: #00ae42;
+  --bd-green-light: #4cda6e;
+  --bd-green-dark: #008031;
+  --sl-color-accent-low: #0b3a1d;
+  --sl-color-accent: var(--bd-green);
+  --sl-color-accent-high: #b4f0c6;
+}
+/* The MkDocs dark scheme's background. Unlayered CSS beats Starlight's layers
+   whatever the specificity, so a bare `:root` would repaint the light theme too. */
+:root:not([data-theme="light"]) {
+  --sl-color-black: #1a1a2e;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #c9f2d6;
+  --sl-color-accent: var(--bd-green-dark);
+  --sl-color-accent-high: #0b3a1d;
+}
+
+/* The header stays green in both schemes, as on the MkDocs site: the logo is the
+   brand pack's mono-white mark and would vanish on a light header. */
+.header {
+  background-color: var(--bd-green);
+  border-bottom-color: var(--bd-green-dark);
+  --sl-color-text-accent: #fff;
+}
+.header .site-title,
+.header .site-title span,
+.header starlight-theme-select,
+.header starlight-lang-select,
+.header .social-icons a,
+.header button[data-open-modal] {
+  color: #fff;
+}
+.header .site-title img {
+  height: 2.4rem;
+  width: auto;
+}
+.header site-search button[data-open-modal] {
+  background-color: rgb(255 255 255 / 0.15);
+  border-color: rgb(255 255 255 / 0.3);
+}
+.header site-search button[data-open-modal] kbd {
+  background-color: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+
+/* Material icons inline in text. */
+.sl-markdown-content .twemoji,
+.sl-markdown-content .twemoji svg {
+  display: inline-flex;
+  vertical-align: text-top;
+}
+.sl-markdown-content .twemoji {
+  height: 1.125em;
+}
+.sl-markdown-content .twemoji svg {
+  width: 1.125em;
+  height: 1.125em;
+  max-height: 100%;
+  fill: currentColor;
+}
+.sl-markdown-content .twemoji.lg svg {
+  width: 2em;
+  height: 2em;
+}
+.sl-markdown-content .twemoji.lg {
+  height: 2em;
+}
+.sl-markdown-content .twemoji.middle {
+  vertical-align: middle;
+}
+
+/* Feature cards — the whole card is a stretched link. */
+.sl-markdown-content .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.sl-markdown-content .feature-card {
+  position: relative;
+  background: var(--sl-color-gray-6);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--sl-color-hairline);
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-top: 0;
+}
+:root[data-theme="light"] .sl-markdown-content .feature-card {
+  background: var(--sl-color-gray-7);
+}
+.sl-markdown-content .feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+.sl-markdown-content .feature-card .sl-heading-wrapper {
+  margin-top: 0;
+}
+.sl-markdown-content .feature-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+.sl-markdown-content .feature-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.sl-markdown-content .feature-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.sl-markdown-content .feature-card:hover h3 a {
+  color: var(--sl-color-text-accent);
+}
+.sl-markdown-content .feature-card:focus-within {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+.sl-markdown-content .feature-card .sl-anchor-link {
+  position: relative;
+  z-index: 1;
+}
+.sl-markdown-content .feature-card p {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+/* Hero (home page). */
+.sl-markdown-content .hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: 2rem 0 4rem;
+}
+.sl-markdown-content .hero h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--bd-green), var(--bd-green-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sl-markdown-content .hero p {
+  font-size: 1.2rem;
+}
+
+/* Quick start cards. */
+.sl-markdown-content .quick-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.sl-markdown-content .quick-start p {
+  margin: 0;
+}
+.sl-markdown-content .quick-start a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem;
+  background: var(--sl-color-gray-6);
+  border-radius: 12px;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: border-color 0.2s, transform 0.2s;
+  height: 100%;
+}
+:root[data-theme="light"] .sl-markdown-content .quick-start a {
+  background: var(--sl-color-gray-7);
+}
+.sl-markdown-content .quick-start a:hover {
+  border-color: var(--sl-color-text-accent);
+  transform: translateY(-2px);
+}
+
+/* Stats badges. */
+.sl-markdown-content .stats-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.sl-markdown-content .stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--sl-color-gray-6);
+  border-radius: 100px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Buttons: Material's `.md-button` and the home page's `.btn`. */
+.sl-markdown-content .md-button,
+.sl-markdown-content .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--sl-color-text-accent);
+  color: var(--sl-color-text-accent);
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.sl-markdown-content .md-button:hover,
+.sl-markdown-content .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.sl-markdown-content .md-button--primary,
+.sl-markdown-content .btn-primary {
+  background: var(--bd-green);
+  border-color: var(--bd-green);
+  color: #fff;
+}
+.sl-markdown-content .btn-secondary {
+  border-color: var(--sl-color-hairline-light);
+  color: var(--sl-color-white);
+}
+
+/* Keyboard keys. */
+.sl-markdown-content kbd {
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85em;
+  box-shadow: 0 2px 0 var(--sl-color-hairline-light);
+}
+
+/* Mermaid diagrams: centred, never wider than the column. */
+.sl-markdown-content pre.mermaid {
+  background: transparent;
+  border: 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+@media (max-width: 50rem) {
+  .sl-markdown-content .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .sl-markdown-content .quick-start {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sl-markdown-content .hero h1 {
+    font-size: 1.8rem;
+  }
+}

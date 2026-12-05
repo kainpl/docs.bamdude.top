@@ -16,3 +16,14 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Astro / Starlight
+node_modules/
+dist/
+.astro/
+
+# Pilot (feature/starlight): generated from docs/ by `npm run convert` until the switch-over
+/src/content/docs/
+/src/sidebar.generated.mjs
+/public/
+/dist-topics/
