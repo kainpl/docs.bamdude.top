@@ -11,16 +11,51 @@ import Default from "@astrojs/starlight/components/MarkdownContent.astro";
   if (blocks.length) {
     for (const b of blocks) b.dataset.source = b.textContent ?? "";
     const { default: mermaid } = await import("mermaid");
+    // The site's green on Mermaid's neutral base theme, as Material tinted its diagrams.
+    const THEMES = {
+      dark: {
+        darkMode: true,
+        primaryColor: "#16372a",
+        primaryBorderColor: "#00ae42",
+        primaryTextColor: "#e8e8ef",
+        secondaryColor: "#232342",
+        tertiaryColor: "#1f1f38",
+        lineColor: "#9aa0b4",
+        clusterBkg: "#20203a",
+        clusterBorder: "#3a3a5a",
+        edgeLabelBackground: "#1a1a2e",
+      },
+      light: {
+        darkMode: false,
+        primaryColor: "#e3f7ea",
+        primaryBorderColor: "#00ae42",
+        primaryTextColor: "#1c1c1c",
+        secondaryColor: "#f1f3f5",
+        tertiaryColor: "#f8f9fa",
+        lineColor: "#5c6370",
+        clusterBkg: "#f6fbf8",
+        clusterBorder: "#b8e6c8",
+        edgeLabelBackground: "#ffffff",
+      },
+    };
     const render = async () => {
       const dark = document.documentElement.dataset.theme !== "light";
-      mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "default" });
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "base",
+        themeVariables: { ...THEMES[dark ? "dark" : "light"], fontFamily: getComputedStyle(document.body).fontFamily },
+      });
       for (const b of blocks) {
         b.removeAttribute("data-processed");
         b.textContent = b.dataset.source ?? "";
       }
       await mermaid.run({ nodes: blocks });
     };
-    await render();
-    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    // One render at a time: a theme switch during a render waits for it, then draws in the
+    // theme current by then.
+    let queue = Promise.resolve();
+    const schedule = () => (queue = queue.then(render, render));
+    new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    await schedule();
   }
 </script>

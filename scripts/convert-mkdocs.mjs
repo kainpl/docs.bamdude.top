@@ -336,6 +336,10 @@ function convertPage(file) {
   const fm = fmDoc.toJS() ?? {};
   let body = (fmMatch ? text.slice(fmMatch[0].length) : text).split("\n");
 
+  // A page's own <style> naming Material's H1 (the home page hides its title, as the
+  // MkDocs site did) names the panel Starlight renders the H1 in, so no empty band is left.
+  body = body.map((line) => line.replace(/\.md-typeset h1\b/g, ".content-panel:has(> .sl-container > h1#_top)"));
+
   // The H1 becomes the page title Starlight renders.
   let h1 = null;
   for (let i = 0; i < body.length; i++) {

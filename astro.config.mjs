@@ -4,27 +4,29 @@ import starlight from "@astrojs/starlight";
 import { satteri } from "@astrojs/markdown-satteri";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
-
-const TOPICS = process.env.TOPICS === "1";
-
-/** Each top-level entry of the MkDocs nav (a Material top tab) becomes a topic. */
-function topicsFromSidebar(entries) {
-  return entries
-    .filter((e) => e.link !== "/")
-    .map((e) => {
-      const label = e.translations?.uk ? { en: e.label, uk: e.translations.uk } : e.label ?? e.slug;
-      if (!e.items) return { label: label ?? e.slug, link: `/${e.slug}/`, items: [e] };
-      const first = e.items[0];
-      return { label, link: first.link ?? `/${first.slug}/`, items: e.items };
-    });
-}
 import sidebar from "./src/sidebar.generated.mjs";
 import { headingIds, icons, linkAttrs, mermaid } from "./src/markdown/plugins.mjs";
+import gcode from "./src/grammars/gcode.mjs";
+import promql from "./src/grammars/promql.mjs";
+import { SITE, SITE_DESCRIPTION, SITE_NAME, SOCIAL } from "./src/site.mjs";
+
+/**
+ * Each top-level entry of the nav becomes a topic: the list of sections at the top of the
+ * sidebar, with only the current section's tree below it — what Material's top tabs were.
+ * @param {any[]} entries
+ */
+function topicsFromSidebar(entries) {
+  return entries.map((e) => {
+    const label = e.translations?.uk ? { en: e.label, uk: e.translations.uk } : e.label;
+    if (!e.items) return { label, link: e.link ?? `/${e.slug}/`, items: [e] };
+    const first = e.items[0];
+    return { label, link: first.link ?? `/${first.slug}/`, items: e.items };
+  });
+}
 
 export default defineConfig({
-  site: "https://docs.bamdude.top",
+  site: SITE,
   trailingSlash: "always",
-  outDir: TOPICS ? "./dist-topics" : "./dist",
   markdown: {
     processor: satteri({
       mdastPlugins: [mermaid(), linkAttrs(), icons()],
@@ -38,33 +40,46 @@ export default defineConfig({
     }),
   },
   integrations: [
+    // Starlight adds `@astrojs/sitemap` unless an integration of that name is already present.
+    // The sitemap is ours (src/pages/sitemap.xml.ts): at /sitemap.xml, where robots.txt and
+    // Search Console already point, with each page's <lastmod> from git. This stand-in only
+    // takes the name; it does nothing.
+    { name: "@astrojs/sitemap", hooks: {} },
     starlight({
-      title: "BamDude Documentation",
-      description: "Self-hosted 3D print farm management for Bambu Lab printers",
+      title: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      // "Page - BamDude Documentation", as the MkDocs site titled its pages.
+      titleDelimiter: "-",
       defaultLocale: "root",
       locales: {
         root: { label: "English", lang: "en" },
         uk: { label: "Українська", lang: "uk" },
       },
       logo: { src: "./src/assets/logo.svg" },
+      // The tab icons are emitted by src/routeData.ts, in the landing's order; this is
+      // the one Starlight would have emitted alone.
       favicon: "/brand/svg/mark-adaptive.svg",
-      social: [
-        { icon: "github", label: "BamDude on GitHub", href: "https://github.com/kainpl/bamdude" },
-        { icon: "heart", label: "Support BamDude", href: "https://send.monobank.ua/jar/2vREyf3SrF" },
-      ],
+      // Rendered by src/components/SocialIcons.astro: GitHub as the repository widget.
+      social: [...SOCIAL],
       editLink: { baseUrl: "https://github.com/kainpl/docs.bamdude.top/edit/main/" },
-      ...(TOPICS ? {} : { sidebar }),
-      // A broken link or anchor fails the build, and so does a Ukrainian page linking an English one.
-      // `http://localhost:8000` in the install guides is the reader's own server, on purpose.
+      expressiveCode: {
+        // Pygments highlighted both on the MkDocs site; Shiki ships neither.
+        // `env` blocks are dotenv files.
+        shiki: { langs: [gcode, promql], langAlias: { env: "dotenv" } },
+      },
       plugins: [
+        // A broken link or anchor fails the build, and so does a Ukrainian page linking an English one.
+        // `http://localhost:8000` in the install guides is the reader's own server, on purpose.
         starlightLinksValidator({ errorOnInconsistentLocale: true, errorOnLocalLinks: false }),
-        // PILOT: the Material top tabs as sidebar topics (TOPICS=1), to compare with the plain sidebar.
-        ...(TOPICS ? [starlightSidebarTopics(topicsFromSidebar(sidebar))] : []),
+        starlightSidebarTopics(topicsFromSidebar(sidebar)),
       ],
+      routeMiddleware: "./src/routeData.ts",
       customCss: ["./src/styles/custom.css"],
       components: {
-        PageTitle: "./src/components/PageTitle.astro",
+        Banner: "./src/components/Banner.astro",
         MarkdownContent: "./src/components/MarkdownContent.astro",
+        PageTitle: "./src/components/PageTitle.astro",
+        SocialIcons: "./src/components/SocialIcons.astro",
       },
     }),
   ],

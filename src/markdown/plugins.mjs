@@ -25,7 +25,7 @@ const LOCAL_DIR = new URL("../icons/", import.meta.url);
 const ICON_RE = /:(material|octicons|simple|lucide)-([a-z0-9-]+):(\{[^}\n]*\})?/g;
 
 const svgCache = new Map();
-function iconSvg(set, name) {
+export function iconSvg(set, name) {
   const key = `${set}-${name}`;
   if (svgCache.has(key)) return svgCache.get(key);
   let svg;

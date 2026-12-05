@@ -47,6 +47,19 @@
   background-color: rgb(255 255 255 / 0.2);
   color: #fff;
 }
+.header .bd-repo,
+.header .bd-social {
+  color: #fff;
+}
+/* A narrow screen keeps the logo and as much of the name as fits, ending in "…". */
+.header .site-title {
+  min-width: 0;
+}
+.header .site-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* Material icons inline in text. */
 .sl-markdown-content .twemoji,
