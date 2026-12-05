@@ -34,7 +34,9 @@ Deleting a customer keeps their orders — the orders simply stop belonging to a
 
 ## :material-clipboard-list: Orders
 
-An order carries a name, an optional customer, a description, a colour badge, tags, a due date, a priority (Low / Normal / High / Urgent), an optional price, a URL, notes, attachments and a cover image.
+An order carries a name, an optional customer, a description, a colour badge, tags, a due date, a priority (Low / Normal / High / Urgent), an optional price, an external ID, a URL, notes, attachments and a cover image.
+
+The **External ID** field, beside **Link** in the order form, holds the order's number in another system — a shop or an accounting system — up to 128 characters; spaces around it are dropped, and two orders may share one. It is shown in brackets after the order's code wherever the code names the order — the order's header, the orders table, the cards and the board: `OR-0042 (12345)`. The orders search finds an order by it, and a change of it shows in the order's activity. **Duplicate** copies neither the external ID nor the link: both name the source order in that other system, and a repeat order is a different order there.
 
 ### Order lines
 
@@ -138,6 +140,8 @@ To file many prints at once, select them on the [Archives](archiving.md) page an
 A product is a **catalog entity** reused across orders. The product *is* the template — there are no separate project templates.
 
 A product can have a SKU, version and category. It stays a **draft** until marked **ready to print**, which requires a part and a printable plate; if those disappear later, it is shown as incomplete. Variant groups let one product describe choices such as straight or angled parts. Each order line stores its chosen options and part counts, so changing the product's default later does not rewrite an existing order. A line may also request selected parts without ordering a whole kit.
+
+In the **Product variants** window, groups and their options are listed in the order you give them: drag one by its handle, or focus the handle and press Space, move it with the arrow keys and press Space again (Escape cancels). An option moves only within its group. The order is saved with the window and followed everywhere the variants are listed or offered — the product page, a line's configuration, the **SKUs** card and the stock. Moving an option that orders already use is allowed; it changes no order's configuration.
 
 A product with variant groups can also give a **combination of options its own SKU**. On the product's **Composition** tab, the **SKUs** card lists them; **Add SKU** asks for the SKU and, for each variant group, an option or **Any** — a group left at **Any** takes every value, and at least one group needs an option (the product's own SKU stays in the product's form). A configuration shows the most specific SKU that fits it: with `LMP` for the product, `LMP-B` for «black» and `LMP-BS` for «black + square shade», a black lamp with a round shade is `LMP-B`, a black one with a square shade `LMP-BS`, and a white one `LMP`. Two SKUs that could fit one configuration equally well — «black» and «square shade», say — are refused when saved, naming the other SKU, until their combination has a SKU of its own. Stock positions, the stock windows, order lines, dispatch notes and write-off acts show the configuration's SKU; a note or an act keeps the SKU it recorded even if the SKU changes later. Searching products and stock finds a product by any of its SKUs. Removing a variant option also removes the SKUs that name it; the variants window lists them before you save.
 
@@ -419,7 +423,7 @@ Deleting a part removes its ledger; **merging** two parts moves the movements on
 
 **Free parts** shows the balance of each part, active order reservations and how many kits each configuration could make. A part with zero units per kit remains visible as *Out of kit*. The **Journal** pages through movements in both ledgers, with filters for product and operation.
 
-An issue from an order or directly from stock creates a numbered **dispatch note**. Its recipient, units and waybill are recorded when the issue is made; the waybill can be edited later. Orders can receive finished printed units into stock and issue them in batches, so issuing some units does not close the rest of the order. Stock movements and corrections have separate permissions; see below.
+An issue from an order or directly from stock creates a numbered **dispatch note**. Its recipient, units and waybill are recorded when the issue is made; the waybill can be edited later. A note made for an order also records the order's external ID as it is then: its basis reads *Order OR-0042 (12345)*, the list of notes shows it beside the order's code and finds the note by it, and a later change of the ID on the order leaves the note alone. Orders can receive finished printed units into stock and issue them in batches, so issuing some units does not close the rest of the order. Stock movements and corrections have separate permissions; see below.
 
 The issue dialog starts from the order's contact, else the customer's main contact. **Pick from contacts** searches the customer's contacts by name, phone (from three digits, however the number is written), delivery details or method, and fills the recipient from the one you pick; it is there for whoever may read the customers (`customers:read`). Whoever may edit them (`customers:update`) also gets a box under the recipient:
 
@@ -439,7 +443,7 @@ If the shelf changed while the window was open — someone issued, reserved or w
 
 ### Write-off acts
 
-Every write-off is recorded as a numbered **write-off act** `WO-…` — the ones from **Write off…** and the ones made in an order's issue dialog alike. The **Write-off acts** tab lists them, searchable by code, reason, order, product, SKU or part. An act opens as a printable sheet: the organisation, the basis (*Write-off from stock* or the order), the reason, the lines with their total, **Compiled by** with the name of whoever wrote it off and **Approved by** to sign. An order shows its acts under its dispatch notes on the **Issues** tab, and anyone who may read orders can open an order's act. The journal links each written-off row to its act, and the order's activity names the act of each write-off.
+Every write-off is recorded as a numbered **write-off act** `WO-…` — the ones from **Write off…** and the ones made in an order's issue dialog alike. The **Write-off acts** tab lists them, searchable by code, reason, order, the order's external ID, product, SKU or part. An act opens as a printable sheet: the organisation, the basis (*Write-off from stock* or the order, with the external ID it had when the act was made), the reason, the lines with their total, **Compiled by** with the name of whoever wrote it off and **Approved by** to sign. An order shows its acts under its dispatch notes on the **Issues** tab, and anyone who may read orders can open an order's act. The journal links each written-off row to its act, and the order's activity names the act of each write-off.
 
 ---
 
