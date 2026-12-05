@@ -49,6 +49,12 @@ The source of truth is `backend/app/schemas/settings.py::AppSettings`. If a sett
 | `capture_finish_photo` | `true` | Capture a completion photo from the printer camera and attach it to `print_complete` notifications. |
 | `library_disk_warning_gb` | `5.0` | Show a banner warning when the data partition has less than this much free space. |
 
+## :material-wrench: Maintenance
+
+| Key | Default | Effect |
+|---|---|---|
+| `maintenance_confirm_reset` | `true` | A maintenance reset asks first and takes an optional comment. Off: **Reset** resets the task at once and the history entry has no comment. Set on the Maintenance page's **Settings** tab. |
+
 ## :material-clock-outline: Print queue & dispatch
 
 | Key | Default | Effect |

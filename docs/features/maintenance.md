@@ -22,7 +22,7 @@ The maintenance tracker helps you:
 
 The Maintenance page renders all printers in a 3-column responsive grid (1 column on mobile, 2 on tablet, 3 on desktop). The in-header toolbar carries search-by-name, **Status** filter (All / Overdue / Due Soon / OK), **Location** filter (auto-populated from the `storage_location` field on each printer), **Hide offline** toggle, and a sort selector (Name / Status / Hours / Location). When a Location filter is active, printer cards are grouped under that location header — the same `storage_location` value is the grouping key everywhere across BamDude (Stats, Inventory).
 
-Each printer card is split into three segmented tabs: **Status** (current due/warning counts + per-task progress bars), **History** (last 5 logged completions for that printer, in-card), and **Settings** (per-task interval overrides + custom-type management + Hide-default-types toggles). The tab selection persists per-printer in localStorage so the operator can pin the History view on the machines they monitor closely without losing it on the others.
+The page has three tabs: **Status** (the printer cards with their due/warning counts and per-task progress bars), **History** (every logged reset, see [Maintenance History](#maintenance-history)) and **Settings** (the reset confirmation switch, the maintenance types, which printers carry them and per-printer interval overrides). The search, filters and sort of the Status tab are remembered in the browser.
 
 ---
 
@@ -126,7 +126,9 @@ Remove irrelevant default types by clicking the delete icon. Restore all default
 4. The dialog asks first; add an optional comment (what you did, parts replaced — up to 10 000 characters) and confirm with **Reset**
 5. Counter resets
 
-**Esc** closes the dialog while the comment is empty; once you have typed one it stays open, so the text is not lost — **Cancel** still closes it. A reset from Telegram is logged the same way, without a comment. A reset made with an API key is logged under the key's owner.
+**Esc** closes the dialog while the comment is empty; once you have typed one it stays open, so the text is not lost — **Cancel** still closes it.
+
+To reset without the dialog, switch off **Show the reset confirmation dialog** on the **Settings** tab (on by default). Then **Reset** resets the task at once and the history entry has no comment. The switch applies to everyone on the farm; changing it needs the `settings:update` permission. A reset from Telegram is logged the same way, without a comment. A reset made with an API key is logged under the key's owner.
 
 ---
 
@@ -140,7 +142,7 @@ Remove irrelevant default types by clicking the delete icon. Restore all default
 
 ---
 
-## :material-history: Maintenance History
+## :material-history: Maintenance History {#maintenance-history}
 
 The **History** tab lists every reset, per printer or for all printers:
 
