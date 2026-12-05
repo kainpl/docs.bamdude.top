@@ -16,7 +16,7 @@ An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. You
 
 ## :material-check-decagram: What you need
 
-- **OrcaSlicer 2.5.0-rc.** Earlier OrcaSlicer releases have no plugins at all — use the Virtual Printer there. On another 2.5 build the plugin still shows the farm and the camera, but does not send, and its tab says why. The plugin has been tried in OrcaSlicer on Windows 11; on Linux and macOS only its tests have run.
+- **OrcaSlicer 2.5.0-rc or newer.** Earlier OrcaSlicer releases have no plugins at all — use the Virtual Printer there. On an older 2.5 build (alpha, beta) the plugin still shows the farm and the camera, but does not send, and its tab says why. The plugin has been tried in OrcaSlicer on Windows 11; on Linux and macOS only its tests have run.
 - **A BamDude server with the slicer connector.** The connector is on by default; the plugin talks to it under `/api/v1/connector/`.
 - **A BamDude API key** for the plugin — created below.
 - **Your BamDude address as you open it in a browser**, port included: `http://farm.example:8000`, or the `https://` address of your reverse proxy. Plain `http://` is fine on a LAN or a VPN.
@@ -177,6 +177,7 @@ The plugin's printers belong to one server, its data and one key. After you rest
 | **Rights: the API key lacks …** | Edit the key in BamDude and tick the toggle named in [Create the API key](#create-the-api-key) |
 | **The connector is switched off on the BamDude server** | An administrator switched the slicer connector off; it is on by default |
 | **Printers: 0**, or none of a model OrcaSlicer knows | The key or its owner may reach no printer, or OrcaSlicer has no profile for their models — only printers of a model it knows are listed |
+| **A send failed and the notification is gone** | Read the plugin's log, `orca_plugins/plugin_data/orca_bamdude_any/logs/orca-bamdude.log` in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows): every send's outcome with its reason, every notification, OrcaSlicer's version and whether sending is on, the connection to the server lost and found again. It never holds the server's address, the key or an access code, so you can share it |
 | **The Device list has printers that are not on your farm, or one printer several times** | OrcaSlicer's own memory of printers it has seen: see [Printers OrcaSlicer remembers](#after-a-server-restore-a-new-address-or-a-new-key) |
 | **The farm's printers are not in the Device list, or Print speaks of a printer of another model** | The agent was chosen in the printer preset but the preset was not saved: [save it](#choose-a-farm-printer), then pick the farm printer on the Device tab |
 | **The tab says "A key is saved" though you entered none** | It is a key from an earlier installation: the settings outlive the plugin's data. Paste your key to replace it, or remove it |
