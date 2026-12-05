@@ -137,9 +137,11 @@ from its card in the bot.
 
 - **🔌 Power** -- the state and draw of the plug that powers the printer (see
   [which plug powers the printer](smart-plugs.md#which-plug-powers-the-printer)),
-  e.g. *ON · 182 W*. It is the last reading BamDude collected, not a question to
-  the device, so the card opens as fast as before; **—** means there is no recent
-  reading. A Home Assistant script as the printer's plug draws no line.
+  e.g. *ON · 182 W*. It is what BamDude already knows -- the draw from the plug's
+  collected readings, on / off from its own reports or from its last switch or
+  check -- not a question to the device, so the card opens as fast as before;
+  **—** means there is no recent reading. A Home Assistant script as the
+  printer's plug draws no line.
 - **⚡ Turn power on** -- at the top of the card of an offline printer whose power
   plug is a switch not known to be on. The tap turns the plug on and opens the
   **Plugs & sensors** screen, which reads the plug afresh.
@@ -177,10 +179,11 @@ powers the printer** marks the printer offline, and the printer's
 by hand.
 
 Every tap asks again, at the moment it is pressed, whether the chat still has the
-permission and the printer in its scope, and whether the plug still belongs to
-that printer; otherwise the bot answers **The plug has changed — refresh**. Each
-switch from the bot is written to the log with the bot, the chat, the printer, the
-plug and the result.
+permissions and the printer in its scope, whether the printer is still in the bot
+(not archived or deactivated), and whether the plug still belongs to that
+printer; otherwise the bot refuses, for a changed plug with **The plug has
+changed — refresh**. Each switch from the bot is written to the log with the bot,
+the chat, the printer, the plug and the result.
 
 ---
 
