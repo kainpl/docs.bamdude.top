@@ -32,7 +32,7 @@ An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. You
 
 **Updating.** From the Plugin Hub, a new version is offered under **Plugins**. From a file, it is the same file name: install the new file over the old one and activate the plugin again. Either way, agree to its permissions again — OrcaSlicer asks for every new version. The settings stay. If the tab still shows the previous version afterwards, close OrcaSlicer completely and start it again.
 
-**Switching between the Plugin Hub and a file.** To OrcaSlicer they are two installations, each with its own settings. Remove one, then install the other: the new one starts with the other's settings — the connection, the export and library folders, each printer preset's address — and says so in a notification. The history of what you sent stays with the installation that sent it.
+**Switching between the Plugin Hub and a file.** To OrcaSlicer they are two installations, each with its own settings. Remove one, then install the other: the new one says in a notification that the other's settings are there and offers them in the BamDude tab — the connection, the export and library folders. Nothing of them applies until you press **Use these settings**; then OrcaSlicer asks for the address at its next start, as after any save there. The address set for a printer preset carries over as it is. The history of what you sent stays with the installation that sent it.
 
 ### Permissions
 
