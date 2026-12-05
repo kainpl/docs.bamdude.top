@@ -10,7 +10,7 @@ An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. You
 [:material-download: Download from GitHub Releases](https://github.com/kainpl/orca-bamdude/releases){ .md-button .md-button--primary }
 
 !!! info "How it differs from the Virtual Printer"
-    The [Virtual Printer](../features/virtual-printer.md) pretends to be a Bambu printer on your network, so it works with any slicer but only inside the farm's LAN. OrcaBamDude talks to BamDude's HTTP API with an API key: it works across a reverse proxy or from outside the farm, it chooses between the queue and the library for each send, and it follows what you sent. It works only in OrcaSlicer 2.5.
+    The [Virtual Printer](../features/virtual-printer.md) pretends to be a Bambu printer on your network, so it works with any slicer but only inside the farm's LAN. OrcaBamDude talks to BamDude's HTTP API with an API key: it works across a reverse proxy or from outside the farm, it chooses between the queue and the library for each send, and it follows what you sent. It needs OrcaSlicer 2.5 or newer.
 
 ---
 
@@ -120,7 +120,7 @@ For a day, while OrcaSlicer is open, the plugin follows each send and says each 
 - **Cancel in OrcaSlicer's dialog** returns at once; if the farm already had the request, the plugin asks it to stop what has not started yet.
 - **Cancel in the plugin's window** sends nothing. OrcaSlicer's dialog then shows its general "Failed to send the print job"; the plugin's notification says the send was cancelled.
 - **An answer the farm did not give in time** is shown as *not confirmed yet*, never as a failure, and is checked again when OrcaSlicer starts. Look it up in the tab's [history](#history) instead of sending the same plate twice.
-- **A printer BamDude cannot reach** (switched off, say): OrcaSlicer's Print waits for the printer's firmware version, which the plugin passes on only when BamDude has read it from the printer, so Print's Send button stays grey after "Synchronizing device information timed out". Use **Send** instead: after about half a minute it opens the plugin's window, where the plate can still go to the queue.
+- **A printer BamDude cannot reach** (switched off, say): OrcaSlicer's Print waits for the printer's firmware version, which the plugin passes on only when BamDude has read it from the printer, so Print's Send button stays grey after "Synchronizing device information timed out". Use **Send** instead: after about half a minute it opens the plugin's window, where the plate can still go to the queue. With **Send puts the file in the library without the window** ticked, Send puts the file in the library instead; untick it on the tab to queue the plate this way.
 - **A refusal** names its reason in the notification — a right the key lacks, a file with no sliced plate, a file larger than the server takes, and so on.
 
 ## :material-tab: The BamDude tab
