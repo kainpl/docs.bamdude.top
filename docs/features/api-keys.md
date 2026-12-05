@@ -6,7 +6,7 @@ description: Service-account tokens for headless scripting, integrations, and we
 # API Keys
 
 !!! warning "Credential upgrade"
-    The upgrade retires **every legacy key**, including old `bb_` keys and keys without an owner. Sign in again, issue replacements for specific active owners, and update each integration. Retired secrets cannot be re-enabled. Follow the [authentication upgrade checklist](authentication.md) before updating.
+    The upgrade retires **every legacy key**, including old `bb_` keys and keys without an owner. Sign in again, issue replacements for specific active owners, and update each integration. Retired secrets cannot be re-enabled. The reissue notice in Settings stays while any retired key or camera/monitor token is still listed: delete each retired entry once its integration has a new credential, and the notice goes. Follow the [authentication upgrade checklist](authentication.md) before updating.
 
 !!! info "Printer scope and administrator-only routes"
     A deleted printer is removed from a key's allowed-printer list; an empty restricted list allows **no printers**, rather than becoming unrestricted. For an authorized key manager's PATCH, omitted `printer_ids` preserves the scope, `[]` permits none, and explicit `null` permits all printers. Administrator-only routes remain unavailable to API keys, including keys owned by administrators.
