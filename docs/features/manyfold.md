@@ -5,7 +5,7 @@ description: Browse and search a self-hosted Manyfold model library inside BamDu
 
 # Manyfold library
 
-[Manyfold](https://manyfold.app/) is an open-source, self-hosted library for 3D models. BamDude connects to one Manyfold instance and shows its catalogue on the **Model sources** page: you browse and search the models, open one to see its files, and import the files you want into the [File Manager](file-manager.md). From there they are sliced, queued and printed like any other library file.
+[Manyfold](https://manyfold.app/) is an open-source, self-hosted library for 3D models. BamDude connects to one Manyfold instance and shows its catalogue on the **Model libraries** page: you browse and search the models, open one to see its files, and import the files you want into the [File Manager](file-manager.md). From there they are sliced, queued and printed like any other library file.
 
 BamDude only reads from Manyfold. It never changes, uploads or deletes anything there.
 
@@ -14,7 +14,7 @@ BamDude only reads from Manyfold. It never changes, uploads or deletes anything 
 ## :material-cloud-download: How it works { #how-it-works }
 
 ```
-Model sources → Manyfold tab ─→ search / page through the models ─→ open a model
+Libraries → Manyfold tab ─→ search / page through the models ─→ open a model
         │
         └→ Import a file ─→ BamDude downloads it from Manyfold ─→ file in the library
 ```
@@ -22,7 +22,7 @@ Model sources → Manyfold tab ─→ search / page through the models ─→ op
 | Step | What happens |
 |------|--------------|
 | 1. Connect | An administrator enters the Manyfold address and the client ID and secret of a Manyfold application under **Settings → Network → Manyfold connection**. |
-| 2. Browse | The **Manyfold** tab of **Model sources** lists the models that application's owner can see in Manyfold. Search and paging are done by Manyfold. |
+| 2. Browse | The **Manyfold** tab of **Model libraries** lists the models that application's owner can see in Manyfold. Search and paging are done by Manyfold. |
 | 3. Open a model | Its preview, creator, licence, tags and files are shown, with a mark on every file the library already holds. |
 | 4. Import | The BamDude server downloads the file from Manyfold, saves it to the library's **Manyfold** folder (or one you pick) and records which model it came from. |
 
@@ -115,7 +115,7 @@ The test reads the instance's API description, signs in, and reads the first pag
 
 ## :material-view-grid-outline: Browsing { #browsing }
 
-**Model sources** in the sidebar opens the page; it holds one tab per source — **MakerWorld** and **Manyfold**. A tab is shown to users who hold that source's permission, and the tab strip appears when you have more than one. The Manyfold tab is there once Manyfold is connected and switched on; before that it is shown only to users who can change the settings, with the note *Manyfold is not connected*.
+**Libraries** in the sidebar opens the **Model libraries** page; it holds one tab per source — **MakerWorld** and **Manyfold**. A tab is shown to users who hold that source's permission, and the tab strip appears when you have more than one. The Manyfold tab is there once Manyfold is connected and switched on; before that it is shown only to users who can change the settings, with the note *Manyfold is not connected*.
 
 | On the tab | What it does |
 |------------|--------------|
@@ -272,6 +272,6 @@ A refusal carries an `error` code and a `message`; the status is `400`, `404`, `
 ## :material-link-variant: Related { #related }
 
 - [File Manager](file-manager.md) — where imported files land.
-- [MakerWorld import](makerworld.md) — the other tab of **Model sources**.
+- [MakerWorld import](makerworld.md) — the other tab of **Model libraries**.
 - [Slicer API](slicer-api.md) — slice an imported model on the server.
 - [API keys](api-keys.md) — scopes for automated access.

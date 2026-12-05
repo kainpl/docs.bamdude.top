@@ -220,7 +220,7 @@ The connection to a self-hosted [Manyfold](../features/manyfold.md) library. It 
 
 | Key | Default | Effect |
 |---|---|---|
-| `manyfold_enabled` | `false` | **Use Manyfold** — switches the Manyfold tab of *Model sources* on. Needs the three values below. |
+| `manyfold_enabled` | `false` | **Use Manyfold** — switches the Manyfold tab of *Model libraries* on. Needs the three values below. |
 | `manyfold_url` | empty | **Manyfold URL** — `http://` or `https://`, an address on your own network is fine. |
 | `manyfold_client_id` | empty | **Client ID** of the OAuth application created in Manyfold with the scopes `public` and `read`. |
 | `manyfold_client_secret` | empty | **Client secret** of that application. Never shown again after saving, left out of Git backups, and asked for again when the URL or the client ID changes. |

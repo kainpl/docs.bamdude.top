@@ -220,7 +220,7 @@ description: Кожен ключ налаштувань — загальні, д
 
 | Ключ | Типово | Дія |
 |---|---|---|
-| `manyfold_enabled` | `false` | **Use Manyfold** — вмикає вкладку Manyfold на сторінці *Model sources*. Потребує трьох значень нижче. |
+| `manyfold_enabled` | `false` | **Use Manyfold** — вмикає вкладку Manyfold на сторінці *Бібліотеки моделей*. Потребує трьох значень нижче. |
 | `manyfold_url` | порожньо | **Manyfold URL** — `http://` або `https://`, адреса у власній мережі підходить. |
 | `manyfold_client_id` | порожньо | **Client ID** OAuth-застосунку, створеного в Manyfold з областями `public` і `read`. |
 | `manyfold_client_secret` | порожньо | **Client secret** цього застосунку. Після збереження більше не показується, не потрапляє в Git-бекапи й запитується знову, коли змінюється адреса чи client ID. |
