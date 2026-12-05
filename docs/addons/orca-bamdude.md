@@ -133,6 +133,8 @@ The farm's printers with model, state, progress and remaining time, and **Camera
 
 With an export folder set, **List the files** shows the sliced `.3mf` files in it. Choose **Send to** — a farm printer or **AutoQueue (BamDude chooses the printer)**, for which you type the printer model such as `X1C` — and press **Send** beside a file. The same window as for Print and Send opens. Only plain files inside the folder are listed; a link or a file leading outside it is not sent.
 
+**Delete** beside a file and **Clear the folder** for every listed file delete them; the tab asks once first. Only the listed `.3mf` files are deleted — other files and folders stay — and a file changed since the list was read is left alone. OrcaSlicer itself asks before deleting each file and never remembers the answer, so clearing the folder asks once per file; a plugin with **Full access** in OrcaSlicer's plugin settings is not asked. Answering **No** stops the rest, and the tab says how many files were deleted.
+
 ### History
 
 Every send with its last step. Depending on its state a row offers:
