@@ -129,7 +129,7 @@ Multi-line entry-ї (особливо stack traces) пересобираютьс
 
 ## :material-lifebuoy: Support bundle
 
-`GET /api/v1/support/bundle` створює ZIP-файл з:
+Пакет підтримки (support bundle) — це ZIP-файл з:
 
 | Файл | Вміст |
 |---|---|
@@ -142,8 +142,12 @@ Bundle вимагає, щоб **debug logging був наразі ввімкне
 
 1. На сторінці **Інформація**, у блоці **Підтримка та усунення неполадок**, увімкни **Налагоджувальне логування**.
 2. Відтвори issue.
-3. Згенеруй bundle.
+3. Натисни **Завантажити** біля **Пакета підтримки**.
 4. Перемкни DEBUG logging back off (інакше залишається on — стан персистить у `Settings`-таблиці і re-apply при рестарті).
+
+Пакет збирається на сервері у фоні — доба налагоджувального логу може пакуватися кілька хвилин, — і браузер зберігає його, щойно він готовий. Під кнопкою сторінка показує, що робить збирання, з кнопкою **Скасувати**; у готового пакета є **Зберегти** і **Відкинути**. Якщо піти зі сторінки, збирання не зупиниться: відкрий сторінку знову, щоб зберегти пакет. Незбережений пакет за якийсь час видаляється із сервера.
+
+Скрипт або API-ключ завантажує пакет через `GET /api/v1/support/bundle` — один запит, що відповідає ZIP-файлом. За reverse proxy, який обриває довгі запити, великий пакет там може впасти з тайм-аутом; сторінка цього уникає, збираючи пакет як задачу (`POST /api/v1/support/bundle-jobs`). Файл задачі зберігається через одноразове посилання, яке може попросити лише сесія браузера з входом.
 
 ### Як нумеруються принтери в бандлі
 
@@ -362,7 +366,12 @@ GET    /api/v1/support/logs            # tail bamdude.log
 DELETE /api/v1/support/logs            # truncate log-файл
 GET    /api/v1/support/debug-logging   # поточний debug-logging state
 POST   /api/v1/support/debug-logging   # toggle debug logging
-GET    /api/v1/support/bundle          # download support ZIP
+GET    /api/v1/support/bundle          # download support ZIP одним запитом
+POST   /api/v1/support/bundle-jobs     # почати збирання support ZIP у фоні
+GET    /api/v1/support/bundle-jobs     # твої задачі support ZIP
+GET    /api/v1/support/bundle-jobs/{job_id}    # поступ однієї задачі
+DELETE /api/v1/support/bundle-jobs/{job_id}    # скасувати задачу або відкинути її ZIP
+POST   /api/v1/support/bundle-jobs/{job_id}/download-token  # одноразове посилання для збереження ZIP
 POST   /api/v1/settings/optimize-db    # ANALYZE + WAL checkpoint + VACUUM
 POST   /api/v1/archives/search/rebuild-index  # rebuild FTS index
 GET    /api/v1/updates/version         # current version (unauthenticated)

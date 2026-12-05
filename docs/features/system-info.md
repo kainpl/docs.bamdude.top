@@ -129,7 +129,7 @@ Current-log download uses `GET /api/v1/support/logs/download` and requires `sett
 
 ## :material-lifebuoy: Support bundle
 
-`GET /api/v1/support/bundle` produces a ZIP file containing:
+The support bundle is a ZIP file containing:
 
 | File | Contents |
 |---|---|
@@ -173,8 +173,12 @@ The bundle requires **debug logging to be currently enabled** — the endpoint r
 
 1. On the **Information** page, under **Support & Troubleshooting**, turn **Debug Logging** on.
 2. Reproduce the issue.
-3. Generate the bundle.
+3. Press **Download** beside **Support Bundle**.
 4. Flip DEBUG logging back off (it stays on otherwise — the state is persisted in the `Settings` table and re-applied on restart).
+
+The bundle is built on the server in the background — a day of debug log can take minutes to pack — and your browser saves it once it is ready. Below the button the page shows what the build is doing, with **Cancel**; a finished bundle has **Save** and **Discard**. Leaving the page does not stop the build: open the page again to save the bundle. A bundle that is not saved is removed from the server after a while.
+
+A script or an API key downloads the bundle with `GET /api/v1/support/bundle`, one request that answers with the ZIP. Behind a reverse proxy that cuts long requests, a large bundle can fail there with a timeout; the page avoids that by building the bundle as a job (`POST /api/v1/support/bundle-jobs`). A job's file is saved through a one-time link that only a signed-in browser session can ask for.
 
 ### Sanitisation
 
@@ -362,7 +366,12 @@ GET    /api/v1/support/logs            # tail of bamdude.log
 DELETE /api/v1/support/logs            # truncate the log file
 GET    /api/v1/support/debug-logging   # current debug-logging state
 POST   /api/v1/support/debug-logging   # toggle debug logging
-GET    /api/v1/support/bundle          # download a support ZIP
+GET    /api/v1/support/bundle          # download a support ZIP in one request
+POST   /api/v1/support/bundle-jobs     # start building a support ZIP in the background
+GET    /api/v1/support/bundle-jobs     # your support ZIP jobs
+GET    /api/v1/support/bundle-jobs/{job_id}    # one job's progress
+DELETE /api/v1/support/bundle-jobs/{job_id}    # cancel a job, or discard its ZIP
+POST   /api/v1/support/bundle-jobs/{job_id}/download-token  # one-time link to save the ZIP
 POST   /api/v1/settings/optimize-db    # ANALYZE + WAL checkpoint + VACUUM
 POST   /api/v1/archives/search/rebuild-index  # rebuild FTS index
 GET    /api/v1/updates/version         # current version (unauthenticated)
