@@ -8,7 +8,7 @@
 // under /uk/, and `llms.txt` says so once.
 
 import { pages, urlOf } from "./pages.mjs";
-import sidebar from "../sidebar.generated.mjs";
+import sidebar from "../sidebar.mjs";
 import { LANDING, REPO_URL, SITE, SITE_NAME } from "../site.mjs";
 
 /** `[section path, [nav items]]` in nav order: a run of pages, then each subsection. */

@@ -4,7 +4,7 @@ import starlight from "@astrojs/starlight";
 import { satteri } from "@astrojs/markdown-satteri";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
-import sidebar from "./src/sidebar.generated.mjs";
+import sidebar from "./src/sidebar.mjs";
 import { headingIds, icons, linkAttrs, mermaid } from "./src/markdown/plugins.mjs";
 import gcode from "./src/grammars/gcode.mjs";
 import promql from "./src/grammars/promql.mjs";

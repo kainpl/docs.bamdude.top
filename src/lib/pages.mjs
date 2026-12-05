@@ -1,8 +1,8 @@
 // The site's pages as the SEO outputs see them: every content entry by language and
-// slug, the nav (src/sidebar.generated.mjs) as an ordered walk, and the canonical URL.
+// slug, the nav (src/sidebar.mjs) as an ordered walk, and the canonical URL.
 
 import { getCollection } from "astro:content";
-import sidebar from "../sidebar.generated.mjs";
+import sidebar from "../sidebar.mjs";
 import { SITE } from "../site.mjs";
 
 const CONTENT = "src/content/docs/";
