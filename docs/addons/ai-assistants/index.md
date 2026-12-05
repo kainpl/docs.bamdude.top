@@ -10,7 +10,7 @@ description: Connect your own AI client to the optional read-only BamDude MCP se
 
 BamDude supplies an optional **MCP server** at `/mcp`. Your assistant supplies the model and its account. The **client connector** handles the connection; the **skill** teaches the assistant how to use the available tools. Installing a skill does not connect a server or grant access.
 
-The base module provides two operations: read capabilities and read the usage guide. It also provides the same guide as a resource and a short prompt. Diagnostics add **farm overview, printer inspection, local-service health, print timelines, opt-in application logs, persisted energy evidence, recovery explanations and period summaries**. The assistant must read capabilities: permissions can hide tools.
+The base module provides two operations: read capabilities and read the usage guide. It also provides the same guide as a resource and a short prompt. Diagnostics add **farm overview, printer inspection, local-service health, print timelines, opt-in application logs, persisted energy evidence, recovery explanations and period summaries**. Reports add reads of **prints and their costs, filament, products, orders, stock, customers and maintenance**, from which the assistant builds the report you ask for. The assistant must read capabilities: permissions can hide tools.
 
 ## Orders and production progress
 
@@ -31,6 +31,27 @@ Ask for a period summary with offset-aware start and end times and an IANA timez
 Completed prints, physical failures, dispatch errors and interruptions remain separate. Physical success rate divides completed by completed plus physical failures. Measured duration is separate from slicer estimates, estimated closures, missing time and invalid intervals. Durations are sums for the selected archives, without clipping to the requested window; overlaps are warnings, not utilization. Print energy retains its recorded provenance and known-value/cost coverage. Nothing polls plugs or recalculates accounting.
 
 Full-selection totals **repeat on every page**; do not add them together. Pagination supplies the remaining printer groups and may return fewer groups than requested to fit the response limit. New inserts are excluded by ID ceilings, but edits/deletions can change subsequent reads: this is not a frozen report. Missing state history cannot establish idle hours, OEE or operator performance. A recommendation to review missing energy is an invitation to inspect, not to fill it automatically.
+
+## Reports
+
+BamDude builds no report itself. It gives the assistant typed reads, and the skill's data map tells it which read answers which part of your question; the assistant then puts the report together. Ask in your own words, for example “filament used by each printer per month this year”, “cost and margin of every order completed in October” or “which files were printed how often, and what they cost including energy”.
+
+| Read | What it gives | Rights of the key's owner |
+| --- | --- | --- |
+| `bamdude_list_prints`, `bamdude_get_print`, `bamdude_aggregate_prints` | Print rows with status, times, filament, energy, wear and total cost; totals grouped by up to three of printer, day, week, month, year, material, colour, file, plate, product, order, customer, status and user | printers, all archives and statistics read |
+| `bamdude_list_spools`, `bamdude_aggregate_spool_usage` | Spools with their remaining weight; filament use grouped by spool, material, brand, colour, printer and period | inventory read (use also printers read) |
+| `bamdude_list_products`, `bamdude_get_product` | Catalogue products with SKUs, parts and plates | products read |
+| `bamdude_list_orders`, `bamdude_get_order`, `bamdude_aggregate_orders` | Orders with the order card's cost, price and margin; totals by month, customer, status or stage | orders and all archives read; a key limited to some printers cannot read orders |
+| `bamdude_list_stock`, `bamdude_list_stock_movements` | Finished goods and free parts on the shelf; their movements | stock read |
+| `bamdude_list_dispatch_notes`, `bamdude_list_write_offs` | Dispatch notes and write-off acts | stock or orders read (dispatch notes also customers read) |
+| `bamdude_list_customers`, `bamdude_get_customer` | Customers with their order counts, price, cost and units, and their orders | customers read; a key limited to some printers cannot read customers |
+| `bamdude_list_maintenance` | Maintenance history: printer, type, when, at how many printing hours, who | maintenance and printers read |
+
+The figures are the ones BamDude's pages show, counted by the same code: a print's cost as on Statistics, an order's cost and margin as on the order card. Money is in the farm's currency, which capabilities name. A key limited to some printers sees only their prints in every total. Unknown stays unknown: a print without recorded grams, energy or wear is counted separately, not as zero, and a completed order without a recorded completion time is named instead of being placed in a month. A long list or aggregate comes in pages; a total that covers only its page says so, and pages are never added together.
+
+A key with only the status-read scope reads prints, filament, products, orders, stock and maintenance. Customers are read with the **Manage Workshop** scope, the only key scope that reads them; through MCP that scope still writes nothing.
+
+**Personal data** — customer contacts and notes, the names of customers who are not companies, and dispatch-note recipients (name, phone, delivery details, waybill) — reaches the assistant only when the key also has **Allow personal data** and its owner may see them in BamDude. Without it, a customer is named by its code and the answer says what was withheld. Turn it on only if your model provider may receive this data.
 
 ## First diagnostic reads
 
@@ -90,6 +111,6 @@ The assistant cannot confirm that a print completed, sign a preview or perform a
 
 ## What leaves the farm
 
-BamDude returns permitted data to the client that requested it. That client may send it to its model provider. BamDude does not store the provider's API key or call the model itself. Diagnostic logs can contain personal or confidential text even after secret redaction. Cameras, videos and complete model files are outside v1.
+BamDude returns permitted data to the client that requested it. That client may send it to its model provider. BamDude does not store the provider's API key or call the model itself. Diagnostic logs can contain personal or confidential text even after secret redaction. Report reads carry your farm's business figures; personal data leaves only with the key's separate opt-in. Cameras, videos and complete model files are outside v1.
 
 The endpoint's limits apply per BamDude process: two simultaneous domain calls per key, eight per process, and sixty per minute per key. A second worker is not a shared global quota.
