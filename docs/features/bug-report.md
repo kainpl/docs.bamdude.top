@@ -108,7 +108,7 @@ A short block asks what BamDude cannot see from inside. Every answer is optional
 | **Where the database runs** | asked only with an external PostgreSQL: on the same host · another server in the LAN · managed cloud database · other |
 | **Anything else about your setup** | free text, up to 1000 characters |
 
-Above the questions the block shows what BamDude detects itself: the database (SQLite, the built-in PostgreSQL as a child process or as the installer's service, or an external PostgreSQL), whether it runs in a container and which, and the OS. The answers are a description of the install, not personal data: they are kept with it (the `bug_report_environment` setting) when a report is sent and fill the block in next time. They go into the report, where the relay prints them as a small table in the issue, and into `support-info.json` of the support bundle and the support pack as `environment.reported_by_operator`, apart from what BamDude measured.
+Above the questions the block shows what BamDude detects itself: the database (SQLite, the built-in PostgreSQL as a child process or as the installer's service, or an external PostgreSQL), whether it runs in a container and which, and the OS. The answers are a description of the install, not personal data: they are kept with it (the `bug_report_environment` setting) when a report is sent and fill the block in next time. They go into the report and into `support-info.json` of the support bundle and the support pack as `environment.reported_by_operator`, apart from what BamDude measured. The public issue shows only the choices, as a small table; an «Other» answer reads «other (described privately)», and your own words and the notes stay with the maintainer, like the contacts.
 
 ## :material-account-lock: Contacts stay private
 
@@ -116,7 +116,7 @@ Contacts go to the relay with the report and nowhere else:
 
 - only the BamDude maintainer sees them, in the relay's closed admin page;
 - they never appear in the public GitHub issue — the issue says only whether the reporter left a contact. An e-mail address is a contact like the others and is not printed in the issue either;
-- the relay erases them 30 days after the issue is closed;
+- the relay erases them 30 days after the issue is closed or deleted, or 30 days after the report was sent if no issue was created;
 - your server keeps none of them: the unsent draft in the browser holds them until the report goes out, nothing else.
 
 ## :material-package-variant-closed: Support pack

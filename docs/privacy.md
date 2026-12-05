@@ -41,7 +41,7 @@ The daily send is fail-silent — it never blocks or disrupts the app.
 
 A bug report is sent **only** when you explicitly click **Report a Bug** and submit it. See [In-app Bug Report](features/bug-report.md) for exactly what's included — sanitized logs, an optional screenshot, and a support snapshot that never contains printer names, serials, IPs, access codes, passwords, emails, API keys, hostnames or user names. Submitted reports become GitHub issues on [`kainpl/bamdude`](https://github.com/kainpl/bamdude/issues).
 
-Two parts of a report never reach the public issue: the **contacts** you leave (Telegram, phone, e-mail …) and the **support pack** (the last 24 hours of sanitised log with the system information). Both go only to the relay, where only the BamDude maintainer sees them; contacts are erased 30 days after the issue is closed, a pack 30 days after it is closed or 90 days after it arrived. Your server keeps neither.
+Two parts of a report never reach the public issue: the **contacts** you leave (Telegram, phone, e-mail …) and the **support pack** (the last 24 hours of sanitised log with the system information). Of the environment answers the issue shows only the choices; your own words stay with the maintainer. Both go only to the relay, where only the BamDude maintainer sees them; contacts are erased 30 days after the issue is closed (or after the report was sent, if no issue was created), a pack 30 days after it is closed or 90 days after it arrived. Your server keeps neither.
 
 ## :material-server: Self-hosting the collector
 
