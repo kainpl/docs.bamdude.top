@@ -15,6 +15,10 @@
 //    on a full clone every entry has a <lastmod>.
 // 5. llms.txt and llms-full.txt are there and list the English pages.
 // 6. Every URL the site ever published (scripts/published-urls.txt) still answers.
+// 7. No authoring syntax shows as text on a page: an attribute list, an icon shortcode, a
+//    Material admonition, tab or key (`!!! note`, `=== "Tab"`, `++ctrl++`), a footnote
+//    marker, a `:::` aside or `inline code` that did not render (a tab label, a table
+//    cell a bare `|` split). Code blocks are not read.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -40,6 +44,30 @@ function pages() {
   })(DIST);
   return out.sort();
 }
+
+// The visible text of a page's <main>, code blocks left out. A tag is matched with its
+// quoted attributes, so a `>` inside one (`2>/dev/null` in a copy button) ends nothing.
+function visibleText(html) {
+  const main = html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
+  return main
+    .replace(/<(pre|code|script|style|svg)\b[\s\S]*?<\/\1>/g, " ")
+    .replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, "\n")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+const LEAKS = [
+  ["an attribute list", /\{\s*[.#][\w-]+[^}]*\}|\{\s*[\w-]+="[^"]*"[^}]*\}|\{:\s/],
+  ["an icon shortcode", /:(?:material|octicons|simple|lucide|fontawesome)-[\w-]+:/],
+  ["a Material admonition", /(?:^|\n)\s*(?:!!!|\?\?\?\+?)\s+\w/],
+  ["a Material tab", /(?:^|\n)\s*===\+?\s+"/],
+  ["Material keys", /\+\+[\w-]+(?:\+[\w-]+)*\+\+/],
+  ["a footnote marker", /\[\^[\w-]+\]/],
+  ["an aside that did not render", /(?:^|\n)\s*:::\w*/],
+  ["inline code that did not render", /`[^`\n]+`/],
+];
 
 // 1. Identity.
 const home = read("index.html");
@@ -67,6 +95,11 @@ for (const url of all) {
   const have = langs.map((m) => m[1]).sort().join(",");
   if (have !== "en,uk,x-default") fail(`${url}: hreflang set is ${have || "empty"}`);
   if (/href="[^"]*\?q=/.test(html)) fail(`${url}: a link with ?q=`);
+  const text = visibleText(html);
+  for (const [what, re] of LEAKS) {
+    const m = text.match(re);
+    if (m) fail(`${url}: ${what} shows as text: ${JSON.stringify(m[0].trim().slice(0, 60))}`);
+  }
 }
 
 // 4. robots.txt and the sitemap.

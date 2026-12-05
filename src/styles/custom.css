@@ -167,6 +167,37 @@
   font-size: 1.2rem;
 }
 
+/* Material's built-in card grid: `<div class="grid cards">` around a list, one card per
+   item (the home page's partners, the Add-ons index). Material's sizes at its 20px rem. */
+.sl-markdown-content .grid.cards > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.5rem;
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+.sl-markdown-content .grid.cards > ul > li {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.125rem;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.sl-markdown-content .grid.cards > ul > li:hover {
+  border-color: transparent;
+  box-shadow: var(--sl-shadow-md);
+}
+.sl-markdown-content .grid.cards > ul > li > :first-child {
+  margin-top: 0;
+}
+.sl-markdown-content .grid.cards > ul > li > :last-child {
+  margin-bottom: 0;
+}
+.sl-markdown-content .grid.cards > ul > li > hr {
+  margin: 1em 0;
+}
+
 /* Quick start cards. */
 .sl-markdown-content .quick-start {
   display: grid;
