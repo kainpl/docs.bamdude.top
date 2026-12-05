@@ -28,7 +28,7 @@ An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. You
 3. OrcaSlicer asks once for the plugin's permissions (see [Permissions](#permissions)). Answer **Yes**.
 4. Turn on **Preferences → Developer → Use printer agents instead of print hosts**. Without it OrcaSlicer offers no printer agents, and the plugin cannot appear in the printer preset.
 
-**Updating** is the same file name: install the new file over the old one, activate the plugin again and agree to its permissions — OrcaSlicer asks again for every new version. The settings stay.
+**Updating** is the same file name: install the new file over the old one, activate the plugin again and agree to its permissions — OrcaSlicer asks again for every new version. The settings stay. If the tab still shows the previous version afterwards, close OrcaSlicer completely and start it again.
 
 ### Permissions
 
@@ -82,7 +82,7 @@ Open the **BamDude** tab in OrcaSlicer.
 
 ## :material-printer-3d: Choose a farm printer
 
-1. In your printer preset choose **Printer Agent → BamDude**.
+1. In your printer preset choose **Printer Agent → BamDude**, then **save the preset** (the save icon beside the preset's name; for one of OrcaSlicer's own presets it saves a copy under a name you give). The agent belongs to the saved preset: until it is saved, the farm's printers do not come into the Device list and Print and Send do not go through BamDude.
 2. On the **Device** tab pick a farm printer. The list holds the printers your key may see whose model OrcaSlicer knows, under their BamDude names.
 3. The first time, OrcaSlicer asks for an access code: any code will do — the API key is what counts.
 
@@ -160,6 +160,9 @@ A printer preset can point the plugin at another address of the same farm — sa
 
 The plugin's printers belong to one server, its data and one key. After you restore BamDude from a backup, change its address or change the key, OrcaSlicer shows "Connect … failed" at every start until you choose the printer again on the Device tab; the old entries stay under *My Device*, which is OrcaSlicer's own list. Sends recorded under the old key are shown as *unknown* in the history.
 
+!!! note "Printers OrcaSlicer remembers"
+    OrcaSlicer keeps every printer it has seen in its own configuration file, `OrcaSlicer.conf` in its data folder (`%APPDATA%\OrcaSlicer` on Windows), under `local_machines`, and goes on listing it. After a new key, a new address or a restore the farm's printers come under new entries, and the old ones stay — so a printer can be listed twice, or a printer that is no longer on the farm still shows. The plugin cannot remove them. To clean the list, close OrcaSlicer, copy the file, and delete from `local_machines` the entries whose names start with `bamdude-`; the farm's current printers come back by themselves at the next start. The checksum line at the end of the file does not need changing: OrcaSlicer only notes in its log that the file was edited.
+
 ## :material-help-circle: Troubleshooting
 
 | What you see | What to do |
@@ -174,6 +177,8 @@ The plugin's printers belong to one server, its data and one key. After you rest
 | **Rights: the API key lacks …** | Edit the key in BamDude and tick the toggle named in [Create the API key](#create-the-api-key) |
 | **The connector is switched off on the BamDude server** | An administrator switched the slicer connector off; it is on by default |
 | **Printers: 0**, or none of a model OrcaSlicer knows | The key or its owner may reach no printer, or OrcaSlicer has no profile for their models — only printers of a model it knows are listed |
+| **The Device list has printers that are not on your farm, or one printer several times** | OrcaSlicer's own memory of printers it has seen: see [Printers OrcaSlicer remembers](#after-a-server-restore-a-new-address-or-a-new-key) |
+| **The farm's printers are not in the Device list, or Print speaks of a printer of another model** | The agent was chosen in the printer preset but the preset was not saved: [save it](#choose-a-farm-printer), then pick the farm printer on the Device tab |
 | **The tab says "A key is saved" though you entered none** | It is a key from an earlier installation: the settings outlive the plugin's data. Paste your key to replace it, or remove it |
 
 ## :material-delete: Uninstall
