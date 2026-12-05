@@ -18,6 +18,7 @@ The Telegram bot provides:
 - **Camera snapshots** -- View live camera images, with the print controls attached to the photo
 - **Skip a failed object** -- Cancel one part mid-print instead of losing the plate
 - **Speed control** -- Adjust print speed on the fly
+- **Plugs and sensors** -- See a printer's power, switch its plugs, run its scripts and read its sensors
 - **Print from library** -- Browse and start prints from your file library
 - **Send the bot a file** -- It lands in the library, and can be printed straight away
 - **Queue management** -- View and manage the print queue
@@ -84,6 +85,7 @@ The bot uses inline keyboard buttons for navigation instead of text commands:
 - **Print actions** -- Pause, stop, resume with confirmation
 - **Speed presets** -- Quick speed adjustment buttons
 - **Camera** -- Request a live snapshot
+- **Plugs & sensors** -- A printer's plugs with their live state, on / off and its Home Assistant scripts, then its sensors
 - **Calibration** -- Start bed leveling, vibration compensation, etc.
 - **Queue** -- Paginated queue view with status indicators; **Up** / **Down** move a waiting job (with its batch) one place among the waiting jobs of the same printer's queue
 
@@ -123,6 +125,62 @@ A print stopped from the bot is recorded as stopped by a person, like one
 stopped from the printer card. It ends as cancelled, not failed: no *print
 failed* notification goes out, the printer's queue is paused rather than put in
 error, and the job's owner gets the *stopped* e-mail.
+
+---
+
+## :material-power-plug: Plugs and Sensors
+
+A printer's [smart plugs](smart-plugs.md) and [sensors](sensors.md) are reachable
+from its card in the bot.
+
+### On the printer card
+
+- **🔌 Power** -- the state and draw of the plug that powers the printer (see
+  [which plug powers the printer](smart-plugs.md#which-plug-powers-the-printer)),
+  e.g. *ON · 182 W*. It is the last reading BamDude collected, not a question to
+  the device, so the card opens as fast as before; **—** means there is no recent
+  reading. A Home Assistant script as the printer's plug draws no line.
+- **⚡ Turn power on** -- at the top of the card of an offline printer whose power
+  plug is a switch not known to be on. The tap turns the plug on and opens the
+  **Plugs & sensors** screen, which reads the plug afresh.
+- **🔌 Plugs & sensors** -- when the printer has a plug or a sensor the chat may
+  see; marked **⚠️** while one of the printer's sensors is in alarm.
+
+### The screen
+
+The printer's power plug comes first (⚡), then its other plugs that have **Show
+on Printer Card** on (🔌), and its Home Assistant scripts (▶). Each plug's state
+and power are read from the device when the screen opens or is refreshed; a
+device that does not answer within 5 seconds shows **No connection to the device**
+without holding up the others. A plug whose settings are incomplete shows **needs
+setup in the web app**. Below come the printer's sensors -- 🌡 temperature,
+💧 humidity, 📟 anything else -- with **⚠️** on an alarm and **(stale)** on a
+reading that is out of date or a sensor that is not reachable.
+
+### Who may do what
+
+| Permission | What the chat gets |
+|---|---|
+| `smart_plugs:read` | The **Power** line and the plugs on the screen |
+| `smart_sensors:read` | The sensors on the screen and the **⚠️** mark |
+| `smart_plugs:control` (with `smart_plugs:read`) | **Turn on** / **Turn off** under a switch, **Run** under a script, and **⚡ Turn power on** |
+
+A switch shows **Turn off** when it is on, **Turn on** when it is off, and both
+when its state is unknown. An MQTT plug without a command topic is only read.
+
+**Turn off asks first**: the keyboard becomes **Yes, turn off …** / **Cancel**.
+When the plug powers a printer that is printing, the question is the same warning
+the web interface shows. A switch from the bot is the plug's own button in the web
+interface: turning on re-arms auto-off, turning off a plug marked **This plug
+powers the printer** marks the printer offline, and the printer's
+[linked scripts](smart-plugs.md#when-a-linked-script-runs) run as after a switch
+by hand.
+
+Every tap asks again, at the moment it is pressed, whether the chat still has the
+permission and the printer in its scope, and whether the plug still belongs to
+that printer; otherwise the bot answers **The plug has changed — refresh**. Each
+switch from the bot is written to the log with the bot, the chat, the printer, the
+plug and the result.
 
 ---
 

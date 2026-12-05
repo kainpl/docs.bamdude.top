@@ -53,6 +53,7 @@ Removing a sensor from the list is **not** the same as removing it from the netw
 | **Printer card** | Readings explicitly bound to that printer |
 | **Inventory → Storage Locations**, or a selected storage-location filter | Readings for that spool storage place |
 | **Settings → Smart plugs → Sensors** | The full card: every quantity, when it last reported, battery, and the buttons for charts and limits |
+| **Telegram bot**, a printer's **Plugs & sensors** | The readings bound to that printer, with alarms marked — see [the bot](telegram-bot.md#plugs-and-sensors) |
 
 A sensor covers **the place it stands in and everything inside it**. One sensor on a workshop reads out above every shelf in that workshop — you do not need one per shelf. Where two sensors apply to the same group, both are shown, nearest first.
 

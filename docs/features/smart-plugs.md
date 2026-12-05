@@ -451,6 +451,8 @@ When state / energy / power live on **the same topic** (Zigbee2MQTT default), us
 
 Click the plug icon in the **sidebar footer** to open the global switchbar — every plug across the install with one-click toggle, regardless of which printer it's linked to. Useful for "kill power to the entire farm before I leave the workshop" workflows.
 
+A printer's plugs can also be seen and switched from the [Telegram bot](telegram-bot.md#plugs-and-sensors): its card shows the power, and **Plugs & sensors** switches them.
+
 ---
 
 ## :material-robot: Automation
