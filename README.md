@@ -44,18 +44,10 @@ open against the default branch. Versions in `package.json` are exact and
 
 ## Contributing
 
-Pages are language-paired: `src/content/docs/<topic>.md` (English) + `src/content/docs/uk/<topic>.md` (Ukrainian). Keep them in sync — every English change should land with a matching Ukrainian update in the same PR. Add a new page in both languages, register it once in `src/sidebar.mjs` (with its `uk` label), and once it is live add its URL to `scripts/published-urls.txt`.
-
-Writing a page:
-
-- Frontmatter `title` (the `<title>`, the sidebar's fallback label and the social title) and `description` (search results and `llms.txt`). `heading` sets a visible H1 that differs from the title.
-- Callouts are `:::note[Title]` / `:::tip` / `:::caution` / `:::danger` … `:::`; a collapsible is `<details><summary>…</summary> … </details>`.
-- Tabs need the page to be `.mdx`, `import { Tabs, TabItem } from '@astrojs/starlight/components';`, and `<Tabs syncKey="docs"><TabItem label="…">`.
-- Icons: `:material-name:`, `:octicons-name-24:`, `:simple-name:` and `:lucide-spool:`, optionally followed by `{ .lg .middle }`. A name the icon set does not have fails the build.
-- Links are site paths with a trailing slash: `/features/archiving/#anchor`, and `/uk/features/archiving/#…` from a Ukrainian page — the build fails on a Ukrainian page linking an English one. A button is `[Text](/path/){ .md-button }`.
-- A heading's anchor is its text, lower-cased, punctuation dropped, spaces turned into `-` (Cyrillic stays Cyrillic); a repeat gets `_1`. `## Heading {#custom-id}` sets one by hand.
-- Diagrams are ` ```mermaid ` fences; keys are `<kbd>Ctrl</kbd>`.
-- A page's date (the sitemap's `<lastmod>`, `dateModified`) is its last commit. A commit that changes pages without changing what they say — a mass reformat, a move — ends its message with the trailer `Content-Dates: unchanged`, and the dates stay.
+**[`CONTRIBUTING.md`](CONTRIBUTING.md)** is the writing guide: where a page goes, its
+Ukrainian twin, the sidebar, the syntax (callouts, tabs, icons, links, anchors, tables),
+what MkDocs Material syntax no longer works, page dates and the checks. Coding agents
+start from [`CLAUDE.md`](CLAUDE.md).
 
 ## Deploy
 
