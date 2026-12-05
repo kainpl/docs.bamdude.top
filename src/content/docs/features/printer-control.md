@@ -335,7 +335,7 @@ POST /api/v1/printers/{id}/bed-jog?distance=N
 
 | Param | Validation |
 |-------|------------|
-| `distance` | Non-zero, `|distance| <= 200` mm |
+| `distance` | Non-zero, `\|distance\| <= 200` mm |
 
 `distance` is a **nozzle-bed gap**, with the same meaning on every model: positive opens the gap, negative closes it. On a CoreXY printer (X1, P1, H2, P2S, X2D) the bed drops away from the nozzle; on a bed-slinger (A1, A1 Mini, A2L) the toolhead rises off the bed. Positive is always the safe direction.
 
