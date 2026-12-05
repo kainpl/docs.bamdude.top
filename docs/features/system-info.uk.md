@@ -6,7 +6,7 @@ description: Сторінка Інформація — версія, DB stats, s
 # System Info і діагностика
 
 !!! info "Захист логів"
-    Поточні й історичні логи, пошук і завантаження маскують credential-поля та налаштовані секрети. Великі або неповні записи можуть пропускатися. Вичерпаний час обробки дає пораду взяти пакет підтримки чи звузити пошук; зайнятий читач — окрема тимчасова відмова. Пакет містить обмежений свіжий хвіст логу, а повне завантаження може перевищити ліміт часу обробки.
+    Поточні й історичні логи, пошук і завантаження маскують credential-поля та налаштовані секрети. Великі або неповні записи можуть пропускатися. Вичерпаний час обробки дає пораду взяти пакет підтримки чи звузити пошук; зайнятий читач — окрема тимчасова відмова. Пакет містить лог за останні 24 години (з межею), а повне завантаження може перевищити ліміт часу обробки.
 
     Зупинка запису bug-report відновлює попередній режим логування навіть за недоступного хвоста; замість нього звіт отримує повідомлення. Повні резервні копії БД і далі містять credentials та мають лишатися приватними.
 
@@ -133,8 +133,8 @@ Multi-line entry-ї (особливо stack traces) пересобираютьс
 
 | Файл | Вміст |
 |---|---|
-| `support-info.json` | Version, OS info, DB row counts, sanitised printer/integration info, anonymized settings, dependency versions, log-file size, network interfaces з masked subnets, WebSocket connection count, Docker memory limit (якщо containerised) — **і сам процес BamDude**, див. нижче. |
-| `bamdude.log` | Tail `bamdude.log`, sanitised. |
+| `support-info.json` | Version, OS info, DB row counts, sanitised printer/integration info, anonymized settings, dependency versions, log-file size, network interfaces з masked subnets, WebSocket connection count, Docker memory limit (якщо containerised), режим бази (`environment.database_mode`: `sqlite`, `embedded_child`, `embedded_service` або `external_postgres`), відповіді оператора з [блоку середовища](bug-report.uk.md#your-environment) форми звіту (`environment.reported_by_operator`) — **і сам процес BamDude**, див. нижче. |
+| `bamdude.log` | Усі записи за останні 24 години — `bamdude.log` і вчорашній `bamdude-YYYY-MM-DD.log`, — sanitised. До 200 МБ сирого логу, лишаються найновіші; `support-info.json` › `log_window` дає початок і кінець вікна і чи (й чому) його обрізано. |
 | `push-status/printer-N.json` | Останній звіт стану принтера N, структурно очищений — форма payload прошивки цієї моделі. |
 | `mqtt/printer-N/…` | Лише коли ви позначили сирий MQTT-запис принтера: **неочищений** запис під своєю оригінальною назвою файла. |
 

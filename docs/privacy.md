@@ -11,7 +11,7 @@ BamDude is self-hosted: your prints, files, printer credentials and inventory ne
 
 On by default (opt-out), with a notice on the first-run setup screen and a toggle in **Settings → General**.
 
-Once a day BamDude sends a small anonymized snapshot to `https://bamdude.top/api/telemetry`, keyed by a random `install_id` generated once at first boot and stored in `DATA_DIR/.install_id` (mode `0600`). The id is **not** linked to any account, email, IP or hardware identifier — it only lets the collector fold a given install's daily snapshots into one row.
+Once a day BamDude sends a small anonymized snapshot to `https://cloud.bamdude.top/api/telemetry`, keyed by a random `install_id` generated once at first boot and stored in `DATA_DIR/.install_id` (mode `0600`). The id is **not** linked to any account, email, IP or hardware identifier — it only lets the collector fold a given install's daily snapshots into one row.
 
 ### What is sent
 
@@ -41,6 +41,8 @@ The daily send is fail-silent — it never blocks or disrupts the app.
 
 A bug report is sent **only** when you explicitly click **Report a Bug** and submit it. See [In-app Bug Report](features/bug-report.md) for exactly what's included — sanitized logs, an optional screenshot, and a support snapshot that never contains printer names, serials, IPs, access codes, passwords, emails, API keys, hostnames or user names. Submitted reports become GitHub issues on [`kainpl/bamdude`](https://github.com/kainpl/bamdude/issues).
 
+Two parts of a report never reach the public issue: the **contacts** you leave (Telegram, phone, e-mail …) and the **support pack** (the last 24 hours of sanitised log with the system information). Both go only to the relay, where only the BamDude maintainer sees them; contacts are erased 30 days after the issue is closed, a pack 30 days after it is closed or 90 days after it arrived. Your server keeps neither.
+
 ## :material-server: Self-hosting the collector
 
-Both endpoints default to the `bamdude.top` collector, which holds the GitHub PAT and the telemetry database. If you'd rather not use it, run your own collector and point `TELEMETRY_RELAY_URL` and `BUG_REPORT_RELAY_URL` at it — BamDude never holds a PAT itself.
+Both endpoints default to the BamDude Cloud collector (`cloud.bamdude.top`), which holds the GitHub PAT and the telemetry database. If you'd rather not use it, run your own collector and point `TELEMETRY_RELAY_URL` and `BUG_REPORT_RELAY_URL` at it — BamDude never holds a PAT itself.

@@ -1,16 +1,16 @@
 ---
 title: In-app Bug Report
-description: Report bugs straight from the BamDude UI — debug log capture, screenshot, sanitized support info, GitHub issue auto-created via the bamdude.top relay
+description: Report bugs straight from the BamDude UI — debug log capture, screenshot, sanitized support info, contacts and a support pack sent privately, GitHub issue auto-created via the BamDude Cloud relay
 ---
 
 # In-app Bug Report
 
-Every page in BamDude carries a floating red **Bug** button at the bottom-right corner. Click it to file a bug report against [`kainpl/bamdude`](https://github.com/kainpl/bamdude/issues) without leaving the UI — BamDude collects sanitized debug logs + a screenshot + a structured support snapshot, posts them to the bamdude.top relay, and returns the freshly-created GitHub issue number on success.
+Every page in BamDude carries a floating red **Bug** button at the bottom-right corner. Click it to file a bug report against [`kainpl/bamdude`](https://github.com/kainpl/bamdude/issues) without leaving the UI — BamDude collects sanitized debug logs + a screenshot + a structured support snapshot, posts them to the BamDude Cloud relay, and returns the freshly-created GitHub issue number on success.
 
 Adapted from upstream [Bambuddy `058f74a7` + `dc4d77b9` + `57092822`](https://github.com/maziggy/bambuddy/commit/058f74a7).
 
 !!! info "Why a relay?"
-    BamDude itself never holds a GitHub PAT. The PAT is on the bamdude.top side, where the relay creates the issue against the upstream repo on your behalf. That asymmetry is the whole point — shipping a PAT in the BamDude image would mean every self-hoster gets one, with no way to revoke selectively.
+    BamDude itself never holds a GitHub PAT. The PAT is on the relay's side (BamDude Cloud), where the relay creates the issue against the upstream repo on your behalf. That asymmetry is the whole point — shipping a PAT in the BamDude image would mean every self-hoster gets one, with no way to revoke selectively.
 
 ## :material-bug: The flow
 
@@ -33,11 +33,13 @@ stateDiagram-v2
 
 ### :material-form-textbox: Step 1 — Form
 
-Three inputs:
+The form asks for:
 
 - **Description** *(required)* — what went wrong. Plain text, free-form.
-- **Email** *(optional)* — your email. If you fill this in, it gets included in a collapsed section of the GitHub issue body so the maintainer can follow up directly. Otherwise, GitHub-issue replies don't reach you. The address is sent with the report and is not stored on your server.
+- **How to reach you** *(optional)* — up to three contacts: Telegram, WhatsApp, Signal, phone, e-mail or other. Only an e-mail is checked for its format. Contacts are private: see [Contacts stay private](#contacts-stay-private) below.
+- **Your environment** *(optional)* — how BamDude was installed and what sits around it; see [Your environment](#your-environment) below.
 - **Screenshot** *(optional)* — paste from clipboard, drag-and-drop, or click to file-pick. The image is canvas-compressed to 1920px max dimension at JPEG quality 0.7 *before* upload, so even a 4K screenshot ends up well under 1 MB.
+- **Send the support pack (24 hours of log, sanitized) privately to the maintainers** — ticked by default; **What's in the pack** below it lists the contents. See [Support pack](#support-pack) below.
 
 A `<details>` block below the inputs shows exactly what data the report includes — and what it never includes (printer names, serials, IPs, access codes, passwords, IPs, emails, API keys, tokens, webhook URLs, hostnames, usernames). Read it before submitting if privacy is a concern.
 
@@ -67,6 +69,8 @@ The report goes to a public issue tracker, so it leaves only on its own click. *
 
 The relay creates a GitHub issue and returns the issue number + URL. The panel shows a Thank-You + a clickable `View Issue #N` link. Done — you can close the panel and keep working.
 
+With the support pack ticked, the panel adds that the pack is being uploaded in the background; **My reports** shows when it arrives.
+
 ### :material-alert-circle: Step 5 — Error
 
 If the relay is unreachable, returns 5xx, or rejects the payload, the panel shows the error with a **Back to the report** button: the collected logs are kept, so the same report can be sent again without recording a second time. Every failed attempt is also logged in BamDude's `bug_reports` audit table for diagnosis.
@@ -92,6 +96,43 @@ Sensitive strings are pulled from the live database at sanitization time and rep
 
 One redaction does not work that way: if you sign in through LDAP, Distinguished Names become `[DN]`. A DN is per-user and comes from your directory, so there is nothing in the database to look it up by — it is recognised by its shape instead, and removed wherever it turns up. That matters because the leading `CN=` is the user's real name. The same rule applies to the [support bundle](system-info.md#sanitisation).
 
+## :material-server: Your environment
+
+A short block asks what BamDude cannot see from inside. Every answer is optional, each list ends with **Other** and a text field of up to 200 characters:
+
+| Question | Choices |
+|---|---|
+| **How BamDude was installed** | Docker Compose · `docker run` · Portainer or another panel (Synology Container Manager, Unraid, CasaOS) · Windows installer · install script · git clone by hand · other |
+| **Where it runs** | Linux server or PC · NAS (Synology, QNAP, TrueNAS) · Unraid · Proxmox (VM or LXC) · Raspberry Pi or another ARM board · Windows · macOS · other |
+| **In front of BamDude** | nothing, direct access in the LAN · reverse proxy (nginx, Traefik, Caddy, NPM) · tunnel (Cloudflare, Tailscale Funnel) · VPN · other |
+| **Where the database runs** | asked only with an external PostgreSQL: on the same host · another server in the LAN · managed cloud database · other |
+| **Anything else about your setup** | free text, up to 1000 characters |
+
+Above the questions the block shows what BamDude detects itself: the database (SQLite, the built-in PostgreSQL as a child process or as the installer's service, or an external PostgreSQL), whether it runs in a container and which, and the OS. The answers are a description of the install, not personal data: they are kept with it (the `bug_report_environment` setting) when a report is sent and fill the block in next time. They go into the report, where the relay prints them as a small table in the issue, and into `support-info.json` of the support bundle and the support pack as `environment.reported_by_operator`, apart from what BamDude measured.
+
+## :material-account-lock: Contacts stay private
+
+Contacts go to the relay with the report and nowhere else:
+
+- only the BamDude maintainer sees them, in the relay's closed admin page;
+- they never appear in the public GitHub issue — the issue says only whether the reporter left a contact. An e-mail address is a contact like the others and is not printed in the issue either;
+- the relay erases them 30 days after the issue is closed;
+- your server keeps none of them: the unsent draft in the browser holds them until the report goes out, nothing else.
+
+## :material-package-variant-closed: Support pack
+
+With **Send the support pack** ticked, BamDude builds a support pack after the report is filed and uploads it to the relay in the background. The pack is the [support bundle](system-info.md#support-bundle) without the raw MQTT recordings:
+
+- `support-info.json` — the same sanitised system information, with your environment answers and the log window it covers;
+- `push-status/printer-N.json` — each printer's last status report, structurally redacted;
+- `bamdude.log` — every log entry of the last 24 hours, yesterday's file included, sanitised the same way as the report's logs.
+
+Limits: up to 200 MB of raw log, the newest entries kept, and a compressed pack of at most 50 MB — a larger one is rebuilt from half the log, three times at most, and then refused as too large. `support-info.json` › `log_window` says whether the log was cut and why.
+
+The pack goes only to the relay, with a one-time key the relay gave for this report (valid 24 hours, until the pack is received), and is stored in a closed folder there; only the maintainer downloads it from the admin page. It never goes into the public issue. The relay deletes it 30 days after the issue is closed, or 90 days after it arrived at the latest. Your server discards its copy once the upload ends, whichever way.
+
+**My reports** shows the pack's state beside the report: queued, uploading, received (with its size), not sent (with the reason), or *the relay does not take packs* (an older relay). A pack that failed for a reason a second try can mend — the connection, the relay's storage or daily limit, BamDude restarting mid-upload — has **Send the pack again** while the relay's key is valid; the pack is built again from the log of that moment. A pack too large or refused as not a ZIP is not offered again.
+
 ## :material-counter: Rate limiting
 
 Two layers:
@@ -107,22 +148,19 @@ One environment variable on the BamDude side:
 
 | Variable | Default | What it does |
 |----------|---------|--------------|
-| `BUG_REPORT_RELAY_URL` | `https://bamdude.top/api/bug-report` | Where the bubble POSTs submissions. Set to empty string to disable the bubble entirely. Override to point at your own relay if you self-host one. |
+| `BUG_REPORT_RELAY_URL` | `https://cloud.bamdude.top/api/bug-report` | Where the bubble POSTs submissions. Set to empty string to disable the bubble entirely. Override to point at your own relay if you self-host one. |
 
-No other config — gating is via permissions: `start-logging` requires `settings:update`, `stop-logging` and `submit` require `settings:read`. Both default Operator and Admin groups have these.
+No other config — gating is via permissions: starting and stopping a recording and **Send the pack again** require `settings:update`; sending a report, the environment block and **My reports** require `settings:read`. Both default Operator and Admin groups have these.
 
 ## :material-book-open-variant: Self-hosting the relay
 
-If you don't want to use the public bamdude.top relay (offline farm, air-gapped LAN, distrust of a third party), you can run your own. The relay is a ~150 LOC Fastify service that's open source under the [`kainpl/bamdude.top`](https://github.com/kainpl/bamdude.top/tree/main/relay) repository. The `relay/README.md` walks through:
+If you don't want to use the BamDude Cloud relay (offline farm, air-gapped LAN, distrust of a third party), you can point BamDude at a relay of your own: set `BUG_REPORT_RELAY_URL=https://your-relay.example.com/api/bug-report` and restart. The relay BamDude Cloud runs is not published, so a relay of your own implements what BamDude asks of it:
 
-- Issue body shape (what gets sent to GitHub).
-- Schema validation.
-- Rate-limit knobs.
-- Screenshot upload directory + nginx routing.
-- systemd unit + hardening (NoNewPrivileges, ProtectSystem=strict, etc.).
-- How to generate a fine-grained GitHub PAT scoped to a single repo's Issues only.
+- `POST <url>` takes the report (description, sanitised support info and logs, screenshot, `contacts`, `environment_survey`, `pack_requested`) and answers with the issue number and URL. To take support packs it also answers `pack_upload_url` and `pack_token` (with `pack_token_expires_at`); without them BamDude marks the pack *the relay does not take packs* and uploads nothing.
+- `PUT <pack_upload_url>` with `Authorization: Bearer <pack_token>`, `Content-Type: application/zip` and a `Content-Length` takes the pack and answers 200; 401, 413, 415, 429 and 507 are read as an expired key, too large, not a ZIP, the daily limit and full storage.
+- `POST <url>/status` answers the GitHub status of the issues BamDude asks about (see below).
 
-To use your own relay, set `BUG_REPORT_RELAY_URL=https://your-relay.example.com/api/bug-report` on the BamDude side and redeploy. The bubble will post there instead.
+BamDude sends a pack only to an `https` address, or to the relay's own address when the relay itself is plain `http`.
 
 ## :material-history: My reports
 
@@ -131,6 +169,8 @@ The form view of the dialog carries a collapsible **My reports** list — every 
 Statuses refresh the moment the list is expanded, through the relay's `POST /api/bug-report/status` proxy — the relay holds the GitHub token, so your install never needs one. Closed reports show as **fixed** or **not planned** (GitHub's `state_reason`); once a report reaches either terminal state it is never asked about again.
 
 If the relay cannot be reached, the list still renders from the local table with a "showing last known statuses" notice — only the statuses can go stale, the list itself is always local.
+
+A report with a support pack shows the pack's state on a second line, and **Send the pack again** when a retry can help — see [Support pack](#support-pack). While a pack is on its way the list refreshes itself every few seconds.
 
 !!! note "Self-hosted relay"
     A self-hosted relay needs the status endpoint too (`POST /status` beside the submit route) — without it the list works, but statuses stay at `submitted`.
@@ -143,12 +183,16 @@ Every submission attempt — successful or failed — writes one row to the `bug
 |--------|-------|
 | `id` | PK. |
 | `description` | What the operator typed. |
-| `reporter_email` | Always empty — the address is sent with the report and not kept on the server. |
+| `reporter_email` | Always empty — contacts (an e-mail included) are sent with the report and not kept on the server. |
 | `github_issue_number` / `github_issue_url` | Set on success. |
 | `status` | `submitted` / `failed` locally; refreshed from the GitHub issue to `open`, `closed` (fixed) or `not_planned` whenever the **My reports** list is opened. |
 | `error_message` | Set on `failed` — relay error code, network exception, etc. |
 | `email_sent` | True when the GitHub issue was created (the `email_sent` column name is a legacy from upstream — currently always tracks issue-creation success, not literal email delivery). |
 | `created_at` | UTC timestamp. |
+| `pack_status` | `none` (no pack asked for) · `pending` · `uploading` · `uploaded` · `failed` · `unsupported` (the relay takes no packs). A start after a stop mid-upload turns `pending` / `uploading` into `failed`. |
+| `pack_error` | Why a pack failed: `too_large`, `token_expired`, `storage_full`, `rate_limited`, `not_a_zip`, `network`, `interrupted`, `build_failed`. |
+| `pack_bytes` | The uploaded pack's size. |
+| `pack_upload_url` / `pack_token` / `pack_token_expires_at` | The relay's one-time upload key for this report; erased once the pack is received or the key expires. |
 
 Useful for diagnosis when an operator says "I submitted a bug report and got an error" — query the table by `created_at` desc + `status='failed'` to see the captured error message.
 
@@ -161,8 +205,12 @@ Useful for diagnosis when an operator says "I submitted a bug report and got an 
 
 **Submission fails with "Bug report relay is not available"**
 
-- Relay-side issue. Either bamdude.top is down, your network can't reach it, or the relay is rate-limiting your IP. Check via `curl -fsS https://bamdude.top/api/bug-report/health` — should return `{ok:true,repo:"kainpl/bamdude"}`.
-- If you're behind a strict outbound proxy, allow `bamdude.top:443`.
+- Relay-side issue. Either the relay is down, your network can't reach it, or the relay is rate-limiting your IP. Check from the server that `https://cloud.bamdude.top` answers (for example `curl -sSI https://cloud.bamdude.top`).
+- If you're behind a strict outbound proxy, allow `cloud.bamdude.top:443`.
+
+**The support pack says "not sent"**
+
+- The reason is beside it. *The connection broke*, *the relay's storage is full*, *too many packs today* and *BamDude restarted during the upload* can be retried with **Send the pack again** while the key is valid (24 hours after the report). *The upload key has expired* cannot: attach a [support bundle](system-info.md#support-bundle) to the issue thread yourself, or file a new report. *Too large even with a shortened log* means the log of 24 hours does not fit 50 MB compressed even at an eighth of its size.
 
 **Submission fails with "Rate limit exceeded"**
 
@@ -170,8 +218,8 @@ Useful for diagnosis when an operator says "I submitted a bug report and got an 
 
 **Issue created but maintainer never replies**
 
-- Add your email to the next report. Without a contact channel, the issue is anonymous and follow-ups can only happen on the GitHub issue itself.
+- Leave a contact in the next report. Without one, the issue is anonymous and follow-ups can only happen on the GitHub issue itself.
 
 ---
 
-> The relay implementation lives at [`kainpl/bamdude.top` → `relay/`](https://github.com/kainpl/bamdude.top/tree/main/relay).
+> The relay is part of BamDude Cloud (`cloud.bamdude.top`).

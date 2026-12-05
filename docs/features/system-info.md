@@ -6,7 +6,7 @@ description: Information page — version, DB stats, storage breakdown, log view
 # System Info & Diagnostics
 
 !!! info "Log safeguards"
-    Live and historical log views, searches and downloads redact credential fields and configured secrets. Large or incomplete records can be omitted. A processing deadline explains how to use the support bundle or narrow the search; a busy reader is a separate retryable refusal. The bundle includes a bounded recent log tail, while a full log download can exceed the processing deadline.
+    Live and historical log views, searches and downloads redact credential fields and configured secrets. Large or incomplete records can be omitted. A processing deadline explains how to use the support bundle or narrow the search; a busy reader is a separate retryable refusal. The bundle includes the log of the last 24 hours (bounded), while a full log download can exceed the processing deadline.
 
     Stopping bug-report recording restores the previous logging mode even when its log tail is unavailable; the report gets a notice instead. Full database backups still contain credentials and must be kept private.
 
@@ -133,8 +133,8 @@ Current-log download uses `GET /api/v1/support/logs/download` and requires `sett
 
 | File | Contents |
 |---|---|
-| `support-info.json` | Version, OS info, DB row counts, sanitised printer/integration info, anonymised settings, dependency versions, log-file size, network interfaces with masked subnets, WebSocket connection count, Docker memory limit (if containerised), **and the BamDude process itself** — see below. |
-| `bamdude.log` | The tail of `bamdude.log`, sanitised. |
+| `support-info.json` | Version, OS info, DB row counts, sanitised printer/integration info, anonymised settings, dependency versions, log-file size, network interfaces with masked subnets, WebSocket connection count, Docker memory limit (if containerised), the database mode (`environment.database_mode`: `sqlite`, `embedded_child`, `embedded_service` or `external_postgres`), the operator's answers from the bug-report form's [environment block](bug-report.md#your-environment) (`environment.reported_by_operator`), **and the BamDude process itself** — see below. |
+| `bamdude.log` | Every entry of the last 24 hours — `bamdude.log` and yesterday's `bamdude-YYYY-MM-DD.log` — sanitised. Up to 200 MB of raw log, the newest kept; `support-info.json` › `log_window` gives the window's start and end and whether (and why) it was cut. |
 | `push-status/printer-N.json` | The last status report of printer N, structurally redacted — the shape of that model's firmware payload. |
 | `mqtt/printer-N/…` | Only when you tick a printer's raw MQTT recording: the **unsanitised** capture, under its original file name. |
 
