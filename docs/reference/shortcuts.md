@@ -92,7 +92,6 @@ Modals with a request in flight (Purge Old Files, Purge Archives, confirm dialog
 While any modal is open, the number-key page shortcuts above are off.
 
 ---
----
 
 ## :material-form-textbox: Form navigation
 
