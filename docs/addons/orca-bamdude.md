@@ -69,8 +69,8 @@ Open the **BamDude** tab in OrcaSlicer.
 1. **Server address** — the address you open BamDude at in a browser, with its port.
 2. **API key** — paste the key into the field. When a key is already saved, the tab says so and never shows it; pasting a new key into the field replaces it on **Save**, an empty field keeps it, and **Remove the saved key** removes it on **Save**.
 3. **Export folder** — optional, an absolute path. The tab then lists the sliced 3MF files in it, see [Send from the export folder](#send-from-the-export-folder).
-4. **Library folder** — where files sent from OrcaSlicer go in BamDude's library: **The library's root** or any folder the key's owner may upload into, except a read-only share. The plugin's window starts with it, and Send without the window uses it. It is kept for each BamDude server separately, so a preset that points at another server has a folder of its own. A BamDude that cannot file the plugin's uploads into folders puts them in the root, and the tab says so.
-5. **Send puts the file in the library without the window** — OrcaSlicer's **Send** and **Send all** then put the file straight into the library folder, without the plugin's window; see [Print and Send](#print-and-send). **Print** always opens the window.
+4. **Library folder** — where files sent from OrcaSlicer go in BamDude's library: **The library's root** or any folder the key's owner may upload into, except a read-only share. The plugin's window starts with it, and Send without the window uses it. It is saved the moment you choose it, without **Save**, and kept for each BamDude server separately, so a preset that points at another server has a folder of its own. A BamDude that cannot file the plugin's uploads into folders puts them in the root, and the tab says so.
+5. **Send puts the file in the library without the window** — OrcaSlicer's **Send** and **Send all** then put the file straight into the library folder, without the plugin's window; see [Print and Send](#print-and-send). **Print** always opens the window. The switch is saved the moment you change it, without **Save**.
 6. **Advanced** — leave it closed unless you need it:
     - **Certificate authority** — only for an `https://` address whose certificate your system does not trust, such as a self-signed one: paste the certificate as text, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`, never a file path. For an `http://` address or a certificate from a public authority leave it empty. Certificate checks can never be switched off.
     - **Proxy headers** — only for a proxy in front of BamDude that asks for headers of its own, such as a Cloudflare Access service token. Their values are never shown again.
@@ -96,9 +96,9 @@ OrcaSlicer's own **Print** and **Send** buttons open the plugin's window, **Send
 
 | Field | Choices |
 |---|---|
-| **Plates** | Which plates of the file to queue. After Print, the plate you sliced is ticked; after Send none are, so a queue job is always your choice |
 | **What BamDude does** | **Print when the queue allows** · **Add to the queue, start by hand** · **Only put it in the library** |
 | **Library folder** | The library folder the file goes into, for a queued plate too. It starts with the tab's library folder; shown only when the server files the plugin's uploads into folders |
+| **Plates** | Which plates of the file to queue. After Print, the plate you sliced is ticked; after Send none are, so a queue job is always your choice. Plates, copies and filament are dimmed while **Only put it in the library** is chosen |
 | **Copies of each plate** | How many queue entries of each plate |
 | **Filament** | **Chosen by BamDude** · **External spool only** · **The slots chosen in OrcaSlicer** (one plate only, and only while the printer's current state still shows those slots) |
 | **Print options** | Bed levelling, flow calibration, timelapse, first-layer inspection as OrcaSlicer's print dialog set them |
