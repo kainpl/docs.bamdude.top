@@ -5,7 +5,7 @@ description: "OrcaSlicer plugin that sends sliced plates to a BamDude farm over 
 
 An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. Your farm's printers appear in OrcaSlicer's device list; **Print** and **Send** put a plate into a printer's queue or the library, exactly as if you had queued it in BamDude's web interface; and a **BamDude** tab in OrcaSlicer holds the connection settings, the farm, sending from an export folder and the history of what you sent.
 
-[:material-puzzle: Orca Cloud Plugin Hub](https://cloud.orcaslicer.com/app/plugins/plugin-hub){ .md-button .md-button--primary }
+[:material-puzzle: OrcaBamDude in the Plugin Hub](https://cloud.orcaslicer.com/p/3f28a583359d){ .md-button .md-button--primary }
 [:material-download: GitHub Releases](https://github.com/kainpl/orca-bamdude/releases){ .md-button }
 
 :::note[How it differs from the Virtual Printer]
@@ -24,10 +24,10 @@ The [Virtual Printer](/features/virtual-printer/) pretends to be a Bambu printer
 ## :material-download-box: Install
 
 1. Install the plugin one of two ways:
-    - **From the Plugin Hub.** Signed in to Orca Cloud in OrcaSlicer, **Plugins → Install plugin** opens the Plugin Hub in your browser: find OrcaBamDude and subscribe. Back in **Plugins**, click **Refresh** if it is not listed yet, and tick **Activate**.
+    - **From the Plugin Hub.** Signed in to Orca Cloud in OrcaSlicer, open [OrcaBamDude in the Plugin Hub](https://cloud.orcaslicer.com/p/3f28a583359d) and subscribe. **Plugins → Install plugin** in OrcaSlicer opens the Plugin Hub too; find OrcaBamDude there. Back in **Plugins**, click **Refresh** if it is not listed yet, and tick **Activate**.
     - **From a file.** Download `orca_bamdude_any.whl` from [Releases](https://github.com/kainpl/orca-bamdude/releases) and, if you like, check it against the release's `SHA256SUMS`. In OrcaSlicer: **Plugins → Install local plugin**, choose the file, then tick **Activate**.
-3. OrcaSlicer asks once for the plugin's permissions (see [Permissions](#permissions)). Answer **Yes**.
-4. Turn on **Preferences → Developer → Use printer agents instead of print hosts**. Without it OrcaSlicer offers no printer agents, and the plugin cannot appear in the printer preset.
+2. OrcaSlicer asks once for the plugin's permissions (see [Permissions](#permissions)). Answer **Yes**.
+3. Turn on **Preferences → Developer → Use printer agents instead of print hosts**. Without it OrcaSlicer offers no printer agents, and the plugin cannot appear in the printer preset.
 
 **Updating.** From the Plugin Hub, a new version is offered under **Plugins**. From a file, it is the same file name: install the new file over the old one and activate the plugin again. Either way, agree to its permissions again — OrcaSlicer asks for every new version. The settings stay. If the tab still shows the previous version afterwards, close OrcaSlicer completely and start it again.
 
