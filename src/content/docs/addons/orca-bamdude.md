@@ -61,6 +61,7 @@ In BamDude: **Settings → API Keys → Create Key**. Name it after the computer
 | **Read Status** | The printer list, their state, the camera, reading the library |
 | **Manage Queue** | Putting plates into a printer's queue or the AutoQueue |
 | **Manage Library** | Uploading the sliced file into the library |
+| **Control Printer** | The Device tab's buttons: the light, pause and stop, temperatures, fans, axes, the AMS, slots, print options and K-profiles. Optional: without it the plugin sends and watches, and the buttons do nothing |
 
 A key reaches the printers its owner may reach, and can never do more than its owner, so create it as a user who may queue and upload. A key limited to some printers (through the API) sees only those printers and cannot send to the AutoQueue, which picks the printer itself.
 
@@ -93,9 +94,15 @@ The connection settings are kept in OrcaSlicer's own plugin configuration file, 
 
 The Device tab then shows the printer's state, temperatures, progress, AMS and external spool, and its live camera. A printer with two extruders (H2D, X2D, H2C) shows both: each extruder's temperature and hotend, each AMS on the side it feeds and both external spools, so OrcaSlicer's Print dialog also matches filament to the AMS on the left extruder. A printer BamDude cannot reach stays in the list and shows as unknown, never as idle.
 
-The Device tab only watches a farm printer. Its controls — the light, the fans, temperatures, speed, pause and stop — do not reach it, and OrcaSlicer says the function is not supported; control the printer in BamDude.
-
 Pick the printer whose model matches the preset you slice with: OrcaSlicer sends to the printer chosen on the Device tab.
+
+### The Device tab's controls
+
+The Device tab's buttons act through BamDude on the printer you connected, while BamDude reaches it: the chamber light, pause, resume and stop, the bed, nozzle and chamber temperatures, the fans and the air duct, the print speed, homing and the axes, extruding, loading and unloading the AMS, retrying or stopping a filament change, drying, RFID refresh and AMS calibration, a slot's filament and the K-profile it uses, the K-profile table, skipping objects, clearing a printer error, the printer's print options and AI detectors, and its calibrations. Each goes to the farm as one of BamDude's own printer commands, so BamDude's rules decide; a command BamDude refuses shows a notification with its reason. The light, the speed level and the fans show the printer's state.
+
+The buttons need the key's **Control Printer** toggle; reading the K-profile table needs only **Read Status**. Without it OrcaSlicer says "This printer is not configured with the hardware this control needs." and nothing is sent.
+
+What BamDude has no command for, OrcaSlicer answers with "This control is not supported on this printer.": the flashing light, the buzzer, the air filter, camera recording, timelapse and resolution, drying by humidity, raw G-code, firmware updates, the H2C nozzle rack and the calibrations OrcaSlicer runs as a file. On a printer with two extruders the speed button shows no level, and loading the external spool from the Device tab is refused, because BamDude cannot tell which holder OrcaSlicer meant.
 
 ## :material-send: Print and Send
 
@@ -188,6 +195,8 @@ OrcaSlicer keeps every printer it has seen in its own configuration file, `OrcaS
 | **A send failed and the notification is gone** | Read the plugin's log, `logs/orca-bamdude.log` in the plugin's folder in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows): `orca_plugins/plugin_data/orca_bamdude_any` when installed from a wheel file, `orca_plugins/plugin_data/_subscribed/<account>/<plugin id>` when installed from the Plugin Hub. It has every send's outcome with its reason (when the plugin could not write its history or copy the file, also the error's kind and number), every notification, OrcaSlicer's version and whether sending is on, the connection to the server lost and found again. It never holds the server's address, the key, an access code or a file path, so you can share it |
 | **The Device list has printers that are not on your farm, or one printer several times** | OrcaSlicer's own memory of printers it has seen: see [Printers OrcaSlicer remembers](#after-a-server-restore-a-new-address-or-a-new-key) |
 | **The farm's printers are not in the Device list, or Print speaks of a printer of another model** | The agent was chosen in the printer preset but the preset was not saved: [save it](#choose-a-farm-printer), then pick the farm printer on the Device tab |
+| **A Device tab button answers "This printer is not configured with the hardware this control needs."** | The key lacks **Control Printer**: edit the key in BamDude and tick it. A BamDude without the printer commands for slicers answers the same; update it |
+| **A Device tab button answers "This control is not supported on this printer."** | BamDude has no command for it: see [the Device tab's controls](#the-device-tabs-controls) |
 | **The tab says "A key is saved" though you entered none** | It is a key from an earlier installation: the settings outlive the plugin's data. Paste your key to replace it, or remove it |
 
 ## :material-delete: Uninstall
