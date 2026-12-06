@@ -43,7 +43,9 @@
   background-color: rgb(255 255 255 / 0.15);
   border-color: rgb(255 255 255 / 0.3);
 }
-.header site-search button[data-open-modal] kbd {
+/* The shortcut hint is a <kbd> holding a <kbd> per key: only the outer one gets
+   the tint, or the keys paint a second layer over it. */
+.header site-search button[data-open-modal] > kbd {
   background-color: rgb(255 255 255 / 0.2);
   color: #fff;
 }
@@ -304,5 +306,26 @@
   }
   .sl-markdown-content .hero h1 {
     font-size: 1.8rem;
+  }
+}
+
+/* Wide screens: "On this page" is a column at the right edge, as wide as the left
+   sidebar, and the text takes --bd-content-share of the space between them,
+   centred. Starlight's own layout splits the leftover width between the text's
+   margin and the right column, which leaves a wide screen with an empty right
+   half and the text pushed against it. Never narrower than Starlight's 45rem. */
+:root {
+  --bd-content-share: 90%;
+}
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    width: var(--sl-sidebar-width);
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    width: calc(100% - var(--sl-sidebar-width));
+  }
+  [data-has-sidebar] .content-panel .sl-container {
+    max-width: max(var(--sl-content-width), var(--bd-content-share));
   }
 }
