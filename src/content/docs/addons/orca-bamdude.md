@@ -93,6 +93,8 @@ The connection settings are kept in OrcaSlicer's own plugin configuration file, 
 
 The Device tab then shows the printer's state, temperatures, progress, AMS and external spool, and its live camera. A printer with two extruders (H2D, X2D, H2C) shows both: each extruder's temperature and hotend, each AMS on the side it feeds and both external spools, so OrcaSlicer's Print dialog also matches filament to the AMS on the left extruder. A printer BamDude cannot reach stays in the list and shows as unknown, never as idle.
 
+The Device tab only watches a farm printer. Its controls — the light, the fans, temperatures, speed, pause and stop — do not reach it, and OrcaSlicer says the function is not supported; control the printer in BamDude.
+
 Pick the printer whose model matches the preset you slice with: OrcaSlicer sends to the printer chosen on the Device tab.
 
 ## :material-send: Print and Send
@@ -183,7 +185,7 @@ OrcaSlicer keeps every printer it has seen in its own configuration file, `OrcaS
 | **Rights: the API key lacks …** | Edit the key in BamDude and tick the toggle named in [Create the API key](#create-the-api-key) |
 | **The connector is switched off on the BamDude server** | An administrator switched the slicer connector off; it is on by default |
 | **Printers: 0**, or none of a model OrcaSlicer knows | The key or its owner may reach no printer, or OrcaSlicer has no profile for their models — only printers of a model it knows are listed |
-| **A send failed and the notification is gone** | Read the plugin's log, `orca_plugins/plugin_data/orca_bamdude_any/logs/orca-bamdude.log` in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows): every send's outcome with its reason, every notification, OrcaSlicer's version and whether sending is on, the connection to the server lost and found again. It never holds the server's address, the key or an access code, so you can share it |
+| **A send failed and the notification is gone** | Read the plugin's log, `logs/orca-bamdude.log` in the plugin's folder in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows): `orca_plugins/plugin_data/orca_bamdude_any` when installed from a wheel file, `orca_plugins/plugin_data/_subscribed/<account>/<plugin id>` when installed from the Plugin Hub. It has every send's outcome with its reason (when the plugin could not write its history or copy the file, also the error's kind and number), every notification, OrcaSlicer's version and whether sending is on, the connection to the server lost and found again. It never holds the server's address, the key, an access code or a file path, so you can share it |
 | **The Device list has printers that are not on your farm, or one printer several times** | OrcaSlicer's own memory of printers it has seen: see [Printers OrcaSlicer remembers](#after-a-server-restore-a-new-address-or-a-new-key) |
 | **The farm's printers are not in the Device list, or Print speaks of a printer of another model** | The agent was chosen in the printer preset but the preset was not saved: [save it](#choose-a-farm-printer), then pick the farm printer on the Device tab |
 | **The tab says "A key is saved" though you entered none** | It is a key from an earlier installation: the settings outlive the plugin's data. Paste your key to replace it, or remove it |
