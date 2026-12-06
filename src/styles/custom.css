@@ -43,7 +43,9 @@
   background-color: rgb(255 255 255 / 0.15);
   border-color: rgb(255 255 255 / 0.3);
 }
-.header site-search button[data-open-modal] kbd {
+/* The shortcut hint is a <kbd> holding a <kbd> per key: only the outer one gets
+   the tint, or the keys paint a second layer over it. */
+.header site-search button[data-open-modal] > kbd {
   background-color: rgb(255 255 255 / 0.2);
   color: #fff;
 }
