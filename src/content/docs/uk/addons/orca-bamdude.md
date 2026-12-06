@@ -5,7 +5,7 @@ description: "Плагін OrcaSlicer, що надсилає нарізані п
 
 Плагін OrcaSlicer, що надсилає нарізані плати просто на твою ферму BamDude. Принтери ферми з'являються у списку пристроїв OrcaSlicer; **Print** і **Send** кладуть плату в чергу принтера чи в бібліотеку — так само, як із вебінтерфейсу BamDude; а вкладка **BamDude** в OrcaSlicer тримає налаштування з'єднання, ферму, надсилання з теки експорту та історію надісланого.
 
-[:material-puzzle: OrcaBamDude у Plugin Hub](https://cloud.orcaslicer.com/app/plugins/plugin-hub?search=OrcaBamDude){ .md-button .md-button--primary }
+[:material-puzzle: OrcaBamDude у Plugin Hub](https://cloud.orcaslicer.com/p/3f28a583359d){ .md-button .md-button--primary }
 [:material-download: GitHub Releases](https://github.com/kainpl/orca-bamdude/releases){ .md-button }
 
 :::note[Чим це відрізняється від Віртуального принтера]
@@ -24,7 +24,7 @@ description: "Плагін OrcaSlicer, що надсилає нарізані п
 ## :material-download-box: Встановлення
 
 1. Встанови плагін одним із двох способів:
-    - **З Plugin Hub.** Коли в OrcaSlicer виконано вхід в Orca Cloud, відкрий [OrcaBamDude у Plugin Hub](https://cloud.orcaslicer.com/app/plugins/plugin-hub?search=OrcaBamDude) і підпишися. **Plugins → Install plugin** в OrcaSlicer теж відкриває Plugin Hub; знайди там OrcaBamDude. Повернувшись у **Plugins**, натисни **Refresh**, якщо його ще немає в списку, і познач **Activate**.
+    - **З Plugin Hub.** Коли в OrcaSlicer виконано вхід в Orca Cloud, відкрий [OrcaBamDude у Plugin Hub](https://cloud.orcaslicer.com/p/3f28a583359d) і підпишися. **Plugins → Install plugin** в OrcaSlicer теж відкриває Plugin Hub; знайди там OrcaBamDude. Повернувшись у **Plugins**, натисни **Refresh**, якщо його ще немає в списку, і познач **Activate**.
     - **З файлу.** Завантаж `orca_bamdude_any.whl` з [Releases](https://github.com/kainpl/orca-bamdude/releases) і, за бажання, звір його з `SHA256SUMS` випуску. В OrcaSlicer: **Plugins → Install local plugin**, вибери файл і познач **Activate**.
 2. OrcaSlicer один раз запитає дозволи плагіна (див. [Дозволи](#дозволи)). Відповідай **Так**.
 3. Увімкни **Preferences → Developer → Use printer agents instead of print hosts**. Без цього OrcaSlicer не пропонує агентів принтера, і плагіна не буде в пресеті принтера.
