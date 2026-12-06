@@ -9,6 +9,12 @@ The [AI assistant setup panel](/addons/ai-assistants/setup/) is under Settings �
 
 This is the comprehensive index of every persistent setting BamDude exposes — what each one does, its default, and where it shows up in the UI. Settings live in the `settings` key-value table; most are surfaced under **Settings** in the side nav, but a few are read-only mirrors of env vars (the env value wins).
 
+## Finding a setting in the app
+
+The **Settings** page is a tree on the left and the settings on the right. The top of the tree holds the pages — **General**, **Printing**, **Filament**, **Notifications** and the rest — and under each page are its cards; **Authentication**, **Filament** and **Notifications** also list their sub-pages (such as **Email Authentication**, **Marking** or **Message Templates**). Choosing a page opens it; choosing a card scrolls to it, and while you scroll the tree marks the card you are reading. The cards stand in one column; on a monitor wider than Full HD the column takes the whole width beside the tree.
+
+**Search settings…** above the tree finds a setting by its name or its description, in the language you use. Each match is listed under its card: choosing it opens the page, scrolls to the setting and briefly highlights it, and the words you typed are marked on the open page. **Enter** opens the first match, **Esc** clears the search. An address can lead straight to a card, for example `/settings?tab=printing#card-queue`. On a phone the tree folds into a button that shows where you are.
+
 The source of truth is `backend/app/schemas/settings.py::AppSettings`. If a setting isn't on this page, check there before assuming it doesn't exist — defaults below were verified against that schema.
 
 ## :material-cog: System / general
