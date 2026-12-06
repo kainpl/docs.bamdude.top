@@ -1,0 +1,134 @@
+---
+// The header's links: the repository widget Material showed (name, latest release, stars,
+// forks), then the remaining social links. The facts are not built in: the reader's browser
+// asks the GitHub API, as Material did, and keeps the answer for the session. With no
+// answer (offline, rate limit) the widget is the name alone.
+import { Icon } from "@astrojs/starlight/components";
+import { iconSvg } from "../markdown/plugins.mjs";
+import { REPO, REPO_URL, SOCIAL } from "../site.mjs";
+
+const links = SOCIAL.filter((l) => l.href !== REPO_URL);
+const facts = [
+  { key: "version", svg: iconSvg("octicons", "tag-16") },
+  { key: "stars", svg: iconSvg("octicons", "star-16") },
+  { key: "forks", svg: iconSvg("octicons", "repo-forked-16") },
+];
+---
+
+<a class="bd-repo" href={REPO_URL} title={Astro.locals.t("bd.repo.title")} data-repo={REPO}>
+  <Icon name="github" size="1.5rem" />
+  <span class="bd-repo__text">
+    <span class="bd-repo__name">{REPO}</span>
+    <span class="bd-repo__facts">
+      {facts.map((f) => <span data-fact={f.key} hidden><Fragment set:html={f.svg} /><span /></span>)}
+    </span>
+  </span>
+</a>
+{links.map(({ label, href, icon }) => (
+  <a {href} rel="me" class="sl-flex bd-social">
+    <span class="sr-only">{label}</span>
+    <Icon name={icon} />
+  </a>
+))}
+
+<script>
+  const KEY = "bd-repo-facts";
+  type Facts = { version?: string; stars?: number; forks?: number };
+
+  // Material's rounding: 1234 → "1.2k", 12345 → "12k".
+  function round(value: number): string {
+    if (value > 999) {
+      const digits = +((value - 950) % 1000 > 99);
+      return `${((value + 0.000001) / 1000).toFixed(digits)}k`;
+    }
+    return value.toString();
+  }
+
+  async function json(url: string) {
+    try {
+      const res = await fetch(url);
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function load(repo: string): Promise<Facts> {
+    const cached = sessionStorage.getItem(KEY);
+    if (cached) return JSON.parse(cached);
+    const [info, release] = await Promise.all([
+      json(`https://api.github.com/repos/${repo}`),
+      json(`https://api.github.com/repos/${repo}/releases/latest`),
+    ]);
+    const facts: Facts = {};
+    if (release?.tag_name) facts.version = release.tag_name;
+    if (info) {
+      facts.stars = info.stargazers_count;
+      facts.forks = info.forks_count;
+    }
+    if (Object.keys(facts).length) sessionStorage.setItem(KEY, JSON.stringify(facts));
+    return facts;
+  }
+
+  const widgets = Array.from(document.querySelectorAll<HTMLElement>(".bd-repo"));
+  if (widgets.length) {
+    load(widgets[0].dataset.repo!).then((facts) => {
+      for (const w of widgets) {
+        for (const el of w.querySelectorAll<HTMLElement>("[data-fact]")) {
+          const value = facts[el.dataset.fact as keyof Facts];
+          if (value === undefined) continue;
+          el.lastElementChild!.textContent = typeof value === "number" ? round(value) : value;
+          el.hidden = false;
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .bd-repo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+    line-height: 1.2;
+    margin-inline-end: 0.5rem;
+  }
+  .bd-repo:hover {
+    opacity: 0.85;
+  }
+  .bd-repo__text {
+    display: flex;
+    flex-direction: column;
+  }
+  .bd-repo__name {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .bd-repo__facts {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    opacity: 0.8;
+  }
+  .bd-repo__facts > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  .bd-repo__facts > span[hidden] {
+    display: none;
+  }
+  .bd-repo__facts :global(svg) {
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: currentColor;
+  }
+  .bd-social {
+    color: inherit;
+    padding: 0.5em;
+    margin: -0.5em;
+  }
+</style>

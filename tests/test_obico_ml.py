@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "docs/assets/downloads/obico-ml.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "public/assets/downloads/obico-ml.sh"
 FAKE = r'''#!/usr/bin/env python3
 import json, os, pathlib, sys
 name = pathlib.Path(sys.argv[0]).name

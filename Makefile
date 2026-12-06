@@ -1,15 +1,16 @@
 .PHONY: install serve build clean
 
 install:
-	pip install -r requirements.txt
+	npm ci
 
-# Live-reload dev server on http://127.0.0.1:8000/
+# Live-reload dev server on http://localhost:4321/
 serve:
-	mkdocs serve
+	npm run dev
 
-# Static build into ./site/. Use `--strict` to catch broken cross-links.
+# Static build into ./dist/ (a broken link or anchor fails it), then the checks CI runs.
 build:
-	mkdocs build --strict
+	npm run build
+	npm run check:site
 
 clean:
-	rm -rf site/
+	rm -rf dist/ .astro/

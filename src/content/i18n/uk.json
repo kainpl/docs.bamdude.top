@@ -1,0 +1,13 @@
+{
+  "bd.repo.title": "Перейти до вихідного коду",
+  "pagefind.clear_search": "Очистити",
+  "pagefind.load_more": "Показати більше результатів",
+  "pagefind.search_label": "Пошук на сайті",
+  "pagefind.filters_label": "Фільтри",
+  "pagefind.zero_results": "Немає результатів для [SEARCH_TERM]",
+  "pagefind.many_results": "Результатів для [SEARCH_TERM]: [COUNT]",
+  "pagefind.one_result": "Результатів для [SEARCH_TERM]: [COUNT]",
+  "pagefind.alt_search": "Немає результатів для [SEARCH_TERM]. Показано результати для [DIFFERENT_TERM]",
+  "pagefind.search_suggestion": "Немає результатів для [SEARCH_TERM]. Спробуйте один із цих запитів:",
+  "pagefind.searching": "Пошук [SEARCH_TERM]…"
+}
