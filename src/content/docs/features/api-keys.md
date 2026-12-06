@@ -53,7 +53,7 @@ The full token is returned only in the response of `POST /api/v1/api-keys/`. Bam
 |---|---|
 | **Name** | Human label — name keys after their consumer (`Home Assistant Dashboard`, `Print-farm Grafana`, `n8n queue-poster`) so you can spot them on the list later |
 | **Can queue** | Allow this key to add jobs to the print queue (`POST /queue`) |
-| **Can control printer** | Allow start / pause / stop / cancel commands |
+| **Can control printer** | Allow commands to the printer: start / pause / stop / cancel, the light, temperatures, fans, axes, the AMS and its slots, the printer's print options and AMS settings, and its K-profiles — the controls of a slicer's Device tab. Never the AMS firmware switch |
 | **Can read status** | Allow live printer state, archive lists, statistics — the read surface |
 | **Manage Library** | Optional. Upload / rename / move / delete library files — **any owner**, not just the key creator's — plus notes and MakerWorld and Manyfold import (`can_manage_library`). Read-only library access stays under **Can read status** |
 | **Manage Inventory** | Optional. Create / edit / delete spools, catalogue entries, and forecast settings (`can_manage_inventory`). Read-only inventory stays under **Can read status** |
@@ -100,7 +100,7 @@ Two layers gate every API-keyed call:
 1. **The endpoint's required permission** is checked. A key with an owner is limited by that active owner's permissions as well as the key's scopes.
 2. **The key's own flags** are evaluated:
     - `can_queue` — required for `POST /queue` and queue-mutation endpoints (+ archive reprint, which enqueues an existing archive)
-    - `can_control_printer` — required for start / pause / stop / cancel (+ smart-plug control)
+    - `can_control_printer` — required for start / pause / stop / cancel and the printer's other controls (+ smart-plug control); also its print options and AMS settings (`printers:options`) and writing its K-profiles (`kprofiles:create` / `update` / `delete`). Switching the AMS firmware asks `printers:update`, which no key holds
     - `can_read_status` — required for printer-state, archive, stats, monitoring reads (and read-only library / inventory / settings-language)
     - `can_manage_library` — required for library upload / rename / move / delete + notes + MakerWorld and Manyfold import. A key rides the **all-ownership** variants (`library:update_all` / `library:delete_all`): API keys carry no per-row ownership identity, so a Manage-Library key can curate **any** file regardless of owner. Only `library:purge` (hard-delete past the trash window) stays admin-only
     - `can_manage_inventory` — required for spool / catalogue / forecast **writes** (read-only inventory stays under `can_read_status`)

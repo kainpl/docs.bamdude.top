@@ -200,7 +200,7 @@ BamDude **не** зберігає "desired state" на своєму боці. С
 
 ### Дозволи й аудит
 
-Kebab-пункт з'являється тільки для користувачів з `printers:update`. Той самий дозвіл захищає endpoint `POST /api/v1/printers/{id}/settings`.
+Kebab-пункт з'являється тільки для користувачів з `printers:options` (**Опції принтера**). Той самий дозвіл захищає endpoint `POST /api/v1/printers/{id}/settings`, а API-ключ має його через **Can control printer**.
 
 Кожна застосована зміна пише рядок у таблицю `printer_setting_audit` (m061) — `(printer_id, user_id, tab, action, payload_json, sequence_id, result, error_message, created_at)`. UI-viewer-а поки немає; query напряму, якщо треба відповісти "хто вимкнув spaghetti-детекцію минулого четверга?"
 

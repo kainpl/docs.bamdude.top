@@ -199,7 +199,7 @@ Printers that advertise `support_safety_options` (currently the X2D and P2S) get
 
 ### Permissions and audit
 
-The kebab item only appears for users with the `printers:update` permission. The same permission gates the `POST /api/v1/printers/{id}/settings` endpoint.
+The kebab item only appears for users with the `printers:options` permission (**Printer Options**). The same permission gates the `POST /api/v1/printers/{id}/settings` endpoint, and an API key holds it under **Can control printer**.
 
 Every applied change writes one row to the `printer_setting_audit` table (m061) — `(printer_id, user_id, tab, action, payload_json, sequence_id, result, error_message, created_at)`. No in-UI viewer yet; query the table directly if you need to answer "who turned spaghetti-detection off last Thursday?"
 

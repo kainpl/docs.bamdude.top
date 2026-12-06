@@ -62,6 +62,12 @@ printer; the slot reads as unconfigured until you set it again. It asks for
 confirmation first, and it is disabled while a job is on the printer (running,
 paused, preparing or slicing) — the API refuses it with **409** as well.
 
+A slicer sends a slot's filament and its K-profile as two separate commands, and
+an API client can do the same: `POST /api/v1/printers/{id}/slots/{ams}/{tray}/filament`
+sets the filament and leaves the K-profile as it is, and `…/k-profile` selects a
+K-profile (`cali_idx`; −1 is the printer's default K) and leaves the filament as it
+is. **Configure Slot** sets both together.
+
 The per-printer preset and its temperatures are resolved from the catalog for
 the printer and the **nozzle actually fitted** — with a 0.6 mm nozzle the tray
 gets the 0.6 mm preset, and on a dual-nozzle H2D each AMS resolves against the
@@ -244,7 +250,7 @@ If the printer drops a setting (factory reset, firmware update wipe), BamDude re
 
 ### Permissions and audit
 
-The gear icon only appears for users with the `printers:update` permission. The same permission gates the `POST /api/v1/printers/{id}/ams/settings` endpoint.
+The gear icon only appears for users with the `printers:options` permission (**Printer Options**). The same permission gates the `POST /api/v1/printers/{id}/ams/settings` endpoint, and an API key holds it under **Can control printer**. Switching the **AMS firmware type** also needs `printers:update`, which an API key never has.
 
 Every applied change writes one row to the `ams_setting_audit` table — `(printer_id, user_id, action, payload_json, sequence_id, result, error_message, created_at)`. No in-UI viewer yet; query the table directly if you need to answer "who turned RFID auto-read off last Thursday?"
 
@@ -262,7 +268,7 @@ The **Filaments** section header on each printer card carries a small **AMS Fila
 | Grey | Backup **off** |
 | Faded grey | **Unknown** — the printer hasn't reported the flag yet |
 
-Click the badge to jump straight to the AMS Settings dialog where the toggle lives (needs `printers:update`; otherwise it's read-only).
+Click the badge to jump straight to the AMS Settings dialog where the toggle lives (needs `printers:options`; otherwise it's read-only).
 
 ---
 
