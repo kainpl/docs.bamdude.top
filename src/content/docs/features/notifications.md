@@ -512,7 +512,7 @@ When using Telegram as a notification provider, BamDude sends actionable notific
 
 | Event | Actions |
 |-------|---------|
-| **Print Complete** | Clear plate / Repeat print / Defects… / No defects buttons |
+| **Print Complete** | Clear plate / Repeat print / Defects… / No defects buttons (no **No defects** on a swap-mode printer) |
 | **Result Not Checked** | Defects… / No defects buttons |
 | **Maintenance Due** | Mark done button |
 | **Print Progress** | Pause / Stop buttons |
