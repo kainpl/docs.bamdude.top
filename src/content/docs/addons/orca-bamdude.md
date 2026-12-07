@@ -3,7 +3,7 @@ title: "OrcaBamDude"
 description: "OrcaSlicer plugin that sends sliced plates to a BamDude farm over its HTTP API and shows the farm's printers in OrcaSlicer"
 ---
 
-An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. Your farm's printers appear in OrcaSlicer's device list; **Print** and **Send** put a plate into a printer's queue or the library, exactly as if you had queued it in BamDude's web interface; and a **BamDude** tab in OrcaSlicer holds the connection settings, the farm, sending from an export folder and the history of what you sent.
+An OrcaSlicer plugin that sends sliced plates straight to your BamDude farm. Your farm's printers appear in OrcaSlicer's device list; **Print** and **Send** put a plate into a printer's queue or the library, exactly as if you had queued it in BamDude's web interface; and a **BamDude** tab in OrcaSlicer holds the connection settings, the farm, sending sliced files from an export folder to the AutoQueue and the history of what you sent.
 
 [:material-puzzle: OrcaBamDude in the Plugin Hub](https://cloud.orcaslicer.com/p/3f28a583359d){ .md-button .md-button--primary }
 [:material-download: GitHub Releases](https://github.com/kainpl/orca-bamdude/releases){ .md-button }
@@ -73,14 +73,13 @@ Open the **BamDude** tab in OrcaSlicer.
 
 1. **Server address** — the address you open BamDude at in a browser, with its port.
 2. **API key** — paste the key into the field. When a key is already saved, the tab says so and never shows it; pasting a new key into the field replaces it on **Save**, an empty field keeps it, and **Remove the saved key** removes it on **Save**.
-3. **Export folder** — optional, an absolute path. The tab then lists the sliced 3MF files in it, see [Send from the export folder](#send-from-the-export-folder).
-4. **Library folder** — where files sent from OrcaSlicer go in BamDude's library: **The library's root** or any folder the key's owner may upload into, except a read-only share. The plugin's window starts with it, and Send without the window uses it. It is saved the moment you choose it, without **Save**, and kept for each BamDude server separately, so a preset that points at another server has a folder of its own. A BamDude that cannot file the plugin's uploads into folders puts them in the root, and the tab says so.
-5. **Send puts the file in the library without the window** — OrcaSlicer's **Send** and **Send all** then put the file straight into the library folder, without the plugin's window; see [Print and Send](#print-and-send). **Print** always opens the window. The switch is saved the moment you change it, without **Save**.
-6. **Advanced** — leave it closed unless you need it:
+3. **Library folder** — where files sent from OrcaSlicer go in BamDude's library: **The library's root** or any folder the key's owner may upload into, except a read-only share. The plugin's window starts with it, and Send without the window uses it. It is saved the moment you choose it, without **Save**, and kept for each BamDude server separately, so a preset that points at another server has a folder of its own. A BamDude that cannot file the plugin's uploads into folders puts them in the root, and the tab says so.
+4. **Send puts the file in the library without the window** — OrcaSlicer's **Send** and **Send all** then put the file straight into the library folder, without the plugin's window; see [Print and Send](#print-and-send). **Print** always opens the window. The switch is saved the moment you change it, without **Save**.
+5. **Advanced** — leave it closed unless you need it:
     - **Certificate authority** — only for an `https://` address whose certificate your system does not trust, such as a self-signed one: paste the certificate as text, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`, never a file path. For an `http://` address or a certificate from a public authority leave it empty. Certificate checks can never be switched off.
     - **Proxy headers** — only for a proxy in front of BamDude that asks for headers of its own, such as a Cloudflare Access service token. Their values are never shown again.
-7. **Save**, then restart OrcaSlicer if you changed the address, and allow the address when it asks.
-8. **Check the connection.** The check goes step by step — OrcaSlicer's permission, server reachable, BamDude connector, API key, printers, rights — and says what is wrong at the first step that fails, including the rights the key lacks.
+6. **Save**, then restart OrcaSlicer if you changed the address, and allow the address when it asks.
+7. **Check the connection.** The check goes step by step — OrcaSlicer's permission, server reachable, BamDude connector, API key, printers, rights — and says what is wrong at the first step that fails, including the rights the key lacks.
 
 :::caution[The settings outlive the plugin's data]
 The connection settings are kept in OrcaSlicer's own plugin configuration file, `orca_plugins/config.json` in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows) — not in the plugin's data folder. Clearing the plugin's data or reinstalling the plugin keeps the address, the key and the certificate. To start clean, use **Remove the saved key**, clear the fields and save. The key is stored there in plain text, as OrcaSlicer stores every plugin's settings, and is sent nowhere but to your server.
@@ -135,17 +134,24 @@ For a day, while OrcaSlicer is open, the plugin follows each send and says each 
 - **Cancel in the plugin's window** sends nothing. OrcaSlicer's dialog then shows its general "Failed to send the print job"; the plugin's notification says the send was cancelled.
 - **An answer the farm did not give in time** is shown as *not confirmed yet*, never as a failure, and is checked again when OrcaSlicer starts. Look it up in the tab's [history](#history) instead of sending the same plate twice.
 - **A printer BamDude cannot reach** (switched off, say): OrcaSlicer's Print waits for the printer's firmware version, which the plugin passes on only when BamDude has read it from the printer, so Print's Send button stays grey after "Synchronizing device information timed out". Use **Send** instead: after about half a minute it opens the plugin's window, where the plate can still go to the queue. With **Send puts the file in the library without the window** ticked, Send puts the file in the library instead; untick it on the tab to queue the plate this way.
+- **A printer that is printing or paused**: OrcaSlicer's own Print dialog keeps its Send button grey with "The printer is busy with another print job" while the printer prints, is paused, prepares a print or changes filament. OrcaSlicer checks this itself; the plugin passes on the printer's real state, which the Device tab needs. BamDude would take the plate — its queue waits for the printer. Use **Send**: its window offers **Print when the queue allows**, and the plate waits in the printer's queue. With **Send puts the file in the library without the window** ticked, untick it on the tab first. A paused queue in BamDude stops nothing here: the plate is queued and waits.
 - **A refusal** names its reason in the notification — a right the key lacks, a file with no sliced plate, a file larger than the server takes, and so on.
 
 ## :material-tab: The BamDude tab
 
 ### Farm
 
-The farm's printers with model, state, progress and remaining time, and **Camera picture** for a still from a printer's camera. **Live monitoring** reads the whole farm while it is on, and stays on until you switch it off — after a restart of OrcaSlicer too. While OrcaSlicer is minimised it reads nothing. **Refresh** reads once; **List the files** also reads the farm once when no printer is listed yet, to fill **Send to**.
+The farm's printers with model, state, progress and remaining time, and **Camera picture** for a still from a printer's camera. **Live monitoring** reads the whole farm while it is on, and stays on until you switch it off — after a restart of OrcaSlicer too. While OrcaSlicer is minimised it reads nothing. **Refresh** reads once; **List the files** also reads the farm once when none has been read yet, because a send needs to know what the server allows.
 
-### Send from the export folder
+### Export folder to the AutoQueue
 
-With an export folder set, **List the files** shows the sliced `.3mf` files in it. Choose **Send to** — a farm printer or **AutoQueue (BamDude chooses the printer)**, for which you type the printer model such as `X1C` — and press **Send** beside a file. The same window as for Print and Send opens. Only plain files inside the folder are listed; a link or a file leading outside it is not sent.
+This block is for sliced files already on disk — plates you sliced and exported earlier, or files someone gave you — not for the plate open in OrcaSlicer now: that one goes with **Print** (to the chosen printer's queue) and **Send** (to the library). Every file sent from here goes to the [AutoQueue](/features/auto-queue/): BamDude picks a free printer of the model the file was sliced for, which it reads from the file itself, just as when you add a file to the AutoQueue in BamDude.
+
+1. **Export folder** — the full path of a folder on this computer, then **Save the folder**. OrcaSlicer asks for permission to read a new folder at its next start.
+2. **List the files** shows the sliced `.3mf` files in it. Only plain files inside the folder are listed; a link or a file leading outside it is not sent.
+3. **Send to the AutoQueue** beside a file opens the plugin's window with no choice of action: the plates (all ticked), the copies of each plate, the filament (**Chosen by BamDude** or **External spool only**) and the library folder. **Send** there puts the file in the library and its plates in the AutoQueue.
+
+The AutoQueue needs a key that may queue and is not limited to some printers; with any other key the notification says so before anything is sent. A BamDude that cannot take the printer model from the file says so as well: update BamDude.
 
 **Delete** beside a file and **Clear the folder** for every listed file delete them; the tab asks once first. Only the listed `.3mf` files are deleted — other files and folders stay — and a file changed since the list was read is left alone. OrcaSlicer itself asks before deleting each file and never remembers the answer, so clearing the folder asks once per file; a plugin with **Full access** in OrcaSlicer's plugin settings is not asked. Answering **No** stops the rest, and the tab says how many files were deleted.
 
