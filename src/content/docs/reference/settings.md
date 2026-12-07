@@ -75,6 +75,8 @@ The source of truth is `backend/app/schemas/settings.py::AppSettings`. If a sett
 | `stagger_wait_for_bed` | `true` | Slot frees when the bed reaches target temp (±1 °C). When off, the slot frees immediately after print start. |
 | `stagger_strict_for_direct_dispatch` | `false` | Print Now and Re-print are refused while the printer's stagger group has no free slot, instead of waiting for one. Queued prints always wait. |
 | `per_printer_mapping_expanded` | `false` | Expand the custom filament mapping section by default in the print modal. |
+| `queue_shortest_first` | `false` | **Shortest job first** for the AutoQueue: shorter prints start first, and a job once passed over goes first on the next pass, so nothing starves. Switched by **SJF** on the Queue page. See [Shortest job first](/features/print-queue/#shortest-job-first). |
+| `queue_group_batches` | `true` | **Group batches**: the copies of one job standing together in a queue are one group that moves whole. Off: every copy is its own row and moves alone. The queue always prints in its own order. See [Group, collapse, and reorder batches](/features/print-queue/#group-collapse-and-reorder-batches). |
 | `auto_queue_compatible_models` | `false` | Let Auto Queue use a Bambu Studio compatible printer when no exact-model printer is ready. Manual compatible targets remain available when off. |
 | `model_dispatch_order` | `fewest_hours` | Which printer an AutoQueue job takes among equally fit ones: `fewest_hours`, `most_hours`, `least_recently_used` (idle the longest) or `priority` (each printer's *Priority for AutoQueue jobs*, lowest first, empty last). See [Which printer gets the job](/features/auto-queue/#printer-order). |
 

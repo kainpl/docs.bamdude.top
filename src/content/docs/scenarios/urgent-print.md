@@ -18,7 +18,7 @@ The brackets start on the first P1S that frees up — **before** anything the ro
 | Feature | Its part |
 |---|---|
 | [Per-printer queues](/features/print-queue/) | A list per printer, walked strictly top to bottom. **Move to top**, drag, up/down, batches that move as a block. |
-| [Auto-queue panel](/features/auto-queue/) | The pile of work not yet given a printer: drag to reorder, **Assign now** to try immediately. |
+| [The AutoQueue on the Queue page](/features/auto-queue/) | The pile of work not yet given a printer: drag to reorder, **Assign now** to try immediately. |
 | The print dialog | **Print** starts now on one machine, bypassing every queue; **Add to Queue** puts a row into one printer's own list. |
 | [Staggered start](/features/staggered-start/#direct-prints-and-strict-mode) | Every start takes a slot; strict mode turns a wait into a refusal. |
 
@@ -30,8 +30,8 @@ Which road is right depends on what kind of queue the printer has. Two of them a
 
 When a printer's queue is a list you built by hand — no auto-queue in play — the queue is walked in **position** order and nothing else. So:
 
-1. Put the brackets into that printer's queue: drag the file onto its queue card, or tick the printer in **Schedule Print** from the File Manager, quantity `4`. The four rows land at the bottom as one batch.
-2. On the queue card, **Move to top** on the batch — or drag the grip handle when the card is expanded; the up/down arrows are the always-available fallback. A batch moves as a block.
+1. Put the brackets into that printer's queue: drag the file onto its section on the Queue page or its card on the Printers page, or tick the printer in **Schedule Print** from the File Manager, quantity `4`. The four rows land at the bottom as one batch.
+2. On the Queue page, **Move to top** in the batch row's **More** menu — or drag the batch by its grip. A batch moves as a block.
 3. The running print is untouched. The brackets start when it ends — and after **Clear Plate & Start Next** if that printer asks for plate confirmation.
 
 ### Road 2 — the auto-queue is the distributor: give the job to one printer directly
@@ -39,7 +39,7 @@ When a printer's queue is a list you built by hand — no auto-queue in play —
 This is the farm in the situation. The router hands a printer its next job only when the printer is free, so a printer's own queue is nearly always empty apart from the running job. **Anything you put into a specific printer's own queue therefore goes next on that printer**, ahead of whatever the router would have handed it.
 
 1. Pick the P1S that will finish first. On the Printers page or the Queue page, sort by **ETA (job)** — the running job's own remaining time.
-2. Put the brackets into **that printer's** queue, not into the auto-queue: drag the file onto its queue card, or open **Schedule Print** and tick that one printer (not **Auto**). Quantity `4`.
+2. Put the brackets into **that printer's** queue, not into the auto-queue: drag the file onto its section on the Queue page, or open **Schedule Print** and tick that one printer (not **Auto**). Quantity `4`.
 3. That is all. The four rows are first — and only — in line on that printer.
 
 What happens next is the router's doing, described below: the printer stops receiving auto-queue work until its own queue is empty again, the brackets run back to back, and then the router resumes feeding it.
@@ -50,12 +50,12 @@ What happens next is the router's doing, described below: the printer stops rece
 
 Use this when the urgent job should *stay* model-routed — "any P1S, whichever is first" — or is already sitting in the auto-queue.
 
-1. On the Queue page, the **Auto-Queue panel** lists pending items in true dispatch order. Drag the item, or its `×4` block, to the top.
+1. On the Queue page, the **AutoQueue** — last in the List, its own section By printer — lists pending items in true dispatch order. Drag the item, or its batch row of four, to the top.
 2. The next P1S to free up gets it.
-3. **Assign now** on the row forces an immediate attempt: if an eligible P1S is free *at this moment* the item is assigned to it; if none is, nothing changes and the panel says so. It is a *try now*, not a pin.
+3. **Assign now** on the row forces an immediate attempt: if an eligible P1S is free *at this moment* the item is assigned to it; if none is, nothing changes and the page says so. It is a *try now*, not a pin.
 
 :::caution[With Shortest job first on, position means nothing]
-**Settings → Printing → Queue & Scheduling → Auto-Queue Routing → Shortest job first** hands the order to the distributor: shortest predicted print first, with a sticky flag that stops long jobs from starving. The panel hides the drag handles and says so. A 55-minute urgent job cannot be dragged ahead of a pile of 20-minute ones — take Road 2 instead, or switch the setting off for the moment.
+**Settings → Printing → Queue & Scheduling → Auto-Queue Routing → Shortest job first** hands the order to the distributor: shortest predicted print first, with a sticky flag that stops long jobs from starving. The AutoQueue's dragging is off, and the page says so. A 55-minute urgent job cannot be dragged ahead of a pile of 20-minute ones — take Road 2 instead, or switch the setting off for the moment.
 :::
 
 ## :material-cogs: What BamDude does on its own after that

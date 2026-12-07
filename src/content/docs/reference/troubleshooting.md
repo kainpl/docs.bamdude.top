@@ -15,9 +15,11 @@ that is stale, failed, or changed while the tab was hidden. A quick switch away
 and back does not reread a fresh farm.
 A stalled WebSocket viewer is disconnected so it cannot hold up other viewers.
 
-The queue badge reads compact counts, not every queued job. Queue and Printers
-views share active queue reads across their cards; closed Issues sections show
-counts and load paged details only when opened. While a tab is hidden, these
+The queue badge reads compact counts, not every queued job. The Queue page reads
+the farm once for every printer — the waiting and running jobs in one read, the
+failed, cancelled and skipped ones in another — and the Printers page's cards
+take their rows from the same reads; **Retry all** and **Delete all** read a
+printer's pages of those jobs only when pressed. While a tab is hidden, these
 farm reads pause. A failed count is shown as unavailable, never as a complete
 zero. WebSocket disconnection does not turn off the independent REST fallback.
 The per-card status fallback of a whole page is merged into one batched request

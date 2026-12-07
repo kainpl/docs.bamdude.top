@@ -20,10 +20,9 @@ The print queue lets you:
 - **Batch quantity** -- print multiple copies at once (every copy lives in the queue, no special "primary" copy)
 - **Drag-and-drop** ordering
 - **Scheduled** start times
-- **Timeline view** -- production schedule with estimated completion times
-- **Card size** -- the same S / M / L / XL switch as the printers page, shown in the cards view; it sets how many queue cards share a row and is remembered per browser
+- **Three views** -- a List, a section per printer, and a Timeline of the server's forecast; see [The Queue page](#queue-page)
 - **Sort by ETA** -- the two orders the printers page has, under the same names: *ETA (job)* and *ETA (queue)*, the second from the server's forecast of every queue (see [Sort by ETA](/features/monitoring/#sort-by-eta-two-orders))
-- **Sort by Tag** -- the queue cards grouped under each printer's [tags](/features/monitoring/#status-sorting-collapsible-groups), a printer with several tags under each of them, *No tag* last, the tag's colour on the section dot
+- **Sort by Tag** -- the printers grouped under their first [tag](/features/monitoring/#status-sorting-collapsible-groups), *No tag* last, the tag's colour on the group's dot
 - **Model-based assignment** -- queue to "any printer of matching model" and let the [auto-queue](/features/auto-queue/) pick the machine
 - **Smart plug automation** -- auto power-on/off
 
@@ -32,7 +31,7 @@ Two companion features sit next to the queue: [Slice settings](/features/slicer-
 :::
 
 :::note[Archived printers drop out of the queue view]
-[Archiving a printer](/features/archived-printers/) hides its queue card here and cancels its pending items — an archived printer is never a dispatch target.
+[Archiving a printer](/features/archived-printers/) hides its queue here and cancels its pending items — an archived printer is never a dispatch target.
 :::
 
 ---
@@ -42,6 +41,32 @@ A Bambu printer prints from its own storage, so the file has to land there first
 
 **X2D, P2S and the H2 family** also have built-in storage, and BamDude sends there when no card is in — those machines drive a queue with an empty card slot.
 :::
+
+---
+
+## :material-view-list: The Queue page {#queue-page}
+
+The **Queue** page shows the farm's work three ways, switched at the top right. The choice is remembered, and a link can name it: `?view=list`, `printer` or `timeline`.
+
+- **List** — the whole farm as one list: the prints waiting for their plate, the prints running, the printers' queued jobs, the jobs that stopped, and the AutoQueue last. It runs by expected start until you choose another order.
+- **By printer** — a section per printer with its own jobs, and the AutoQueue's section always last. A section folds to its header and stays folded on your next visit.
+- **Timeline** — the server's forecast of the hours ahead; see [Timeline view](#timeline-view).
+
+**A row** shows the job's picture, name and plate, its printer (in the List, a link to that printer on the Printers page), the slicer's time and the expected start and finish — hover **ETA** for both. **Edit** and **Cancel** sit on the row; **More** moves it up, down, to the top or the bottom, clones it (with or without its order), skips it, switches the manual start and opens its archive. Copies of a batch that stand together are one row: expand it for the copies. Whether they are grouped is the farm setting **Group batches** (Settings → Printing, on by default); see [Group, collapse, and reorder batches](#group-collapse-and-reorder-batches).
+
+**A print that finished or failed and waits for its plate** stays as a row with the archive's facts — filament, grams, layers, objects, defects, cost, the swap and result marks — and the answers beside it: the defect counters, **Repeat print**, **Clear plate**. See [Clear Plate Confirmation](#clear-plate-confirmation).
+
+**Below each printer's queue** stand its **skipped**, then **cancelled**, then **failed** jobs, each with its reason and the mark of the file it still holds. A skipped job has **Return to queue**, a failed or cancelled one **Retry**, and any of them **Remove from queue**. **Retry all…** and **Delete all…** take all of a printer's such jobs at once — see [Retry all failed and cancelled jobs](#retry-all). They stay until someone answers them; however many there are, all are shown.
+
+**Above the queue** six tiles: **Printing**, **Pending**, **Awaiting routing** (AutoQueue jobs not yet given a printer), **Est. remaining** (when the last printer is free, by the server's forecast), **Stopped** (queues that start no next job until someone presses **Resume queue** — halted by an error, or paused) and **Need attention** (the failed, cancelled and skipped jobs below the queues, and the AutoQueue's failed jobs). Hover a tile's icon to see what it counts. While the [staggered start](/features/staggered-start/#on-the-queue-page) is on, its slots stand below the tiles.
+
+**The toolbar** of the List and By printer picks the printers — search, status, location, **Hide offline** — and orders them: name, status, model, location, tag, *ETA (job)* or *ETA (queue)* ([Sort by ETA](/features/monitoring/#sort-by-eta-two-orders)). Sorted by location or tag, By printer heads each group; a printer with several tags stands under its first. A switch inside the search field turns it from **Printers** to **Jobs**: it then finds jobs by name, the AutoQueue's too, and a batch whole when any of its copies matches. The AutoQueue always stays, last. Each view keeps its own order, and the filters are kept for your next visit.
+
+**In the header**, **SJF** (a snail) switches [shortest job first](#shortest-job-first) for the farm, and **Open monitor** opens the status monitor on its queue view. The monitor's **Open queue** opens this page on that printer alone, until **Show all**.
+
+**Tick** jobs to **Group into a batch** (two or more jobs of one printer's queue) or **Cancel selected** — printers' jobs and AutoQueue jobs alike.
+
+A farm of a hundred printers keeps only what is on screen drawn: the page scrolls as one, and the browser's find works on a small farm.
 
 ---
 
@@ -78,7 +103,7 @@ A print whose filename matches a built-in firmware job, such as `auto_cali_for_u
 
 ### The items
 
-Every queue item carries one of exactly six statuses (visible on the queue card chip):
+Every queue item carries one of exactly six statuses (each row says which):
 
 | State | Meaning |
 |-------|---------|
@@ -93,7 +118,7 @@ There is **no `paused` item status.** A print paused *on the printer* — operat
 
 **Waiting is not a state of its own either.** An item the scheduler looked at and decided not to start yet stays `pending` and carries a separate `waiting_reason` text, shown on the row — *"Printer offline"*, *"Printer powering on"*, *"Drying in progress"*, *"Plate not cleared"*, a staggered-start line naming what it is waiting behind, or *"Swap macro failed: …"*. The reason is checked on every pass, updated when the decision changes, and cleared when the printer is ready, so it always reflects the most recent tick rather than a status the row is stuck in.
 
-The queue card header shows counters in two flavours. **Pending** and **Skipped** are cached on the queue row and recounted whenever it changes; **Total / Completed / Failed / Cancelled** are computed from `print_archives` through `archive.queue_id` at read time, so they stay right even after the live rows auto-clean.
+A printer's counters come in two flavours; the foot of its section on the Queue page reads them, a link to that printer's archive. **Pending** and **Skipped** are cached on the queue row and recounted whenever it changes; **Total / Completed / Failed / Cancelled** are computed from `print_archives` through `archive.queue_id` at read time, so they stay right even after the live rows auto-clean.
 
 ---
 
@@ -137,9 +162,9 @@ For a multi-plate file, every selected plate and its requested copies are insert
 
 **Run next** is intentionally unavailable for **Queue Only**, scheduled work, and the **Auto-Queue**. Those modes have their own dispatch semantics; the option does not reserve a printer or choose the first printer that will become free.
 
-### Drag-and-drop on a Queue Card
+### Drag-and-drop onto a printer's queue
 
-On the **Queue** page each printer's queue card is a drop target, and so is each card on the **Printers** page. Drop **as many files as you like**: each is uploaded into the library root, and then the files that would be answered the same way are **grouped** — one dialog per group, with a `group 1 of 3 · 12 items` badge beside the title telling you how many plates that one answer covers. The modal is locked to that printer — no specific/auto toggle, and the printer shown ticked and not untickable, because the drop target *is* the choice. The card's printer status (idle / printing / paused / error) is **not** checked: queueing is always allowed regardless of what the printer is currently doing.
+On the **Queue** page each printer's section is a drop target (By printer), and so is each card on the **Printers** page. Drop **as many files as you like**: each is uploaded into the library root, and then the files that would be answered the same way are **grouped** — one dialog per group, with a `group 1 of 3 · 12 items` badge beside the title telling you how many plates that one answer covers. The modal is locked to that printer — no specific/auto toggle, and the printer shown ticked and not untickable, because the drop target *is* the choice. The printer's status (idle / printing / paused / error) is **not** checked: queueing is always allowed regardless of what the printer is currently doing.
 
 Each file gets a **fresh** modal. Plate selection, filament mapping and per-printer options belong to one file; carrying them to the next would be wrong rather than convenient, since plate 3 of one file need not exist in the next.
 
@@ -155,7 +180,7 @@ Each file gets a **fresh** modal. Plate selection, filament mapping and per-prin
 
 Dropping a file the library already has says so and uses the copy you already have — see [deduplication](/features/file-manager/#how-files-are-stored).
 
-A `sliced_for_model` mismatch with the card's printer model aborts the upload before the modal opens — the transient library row is rolled back and a toast surfaces the conflict so you can re-slice for the right printer.
+A `sliced_for_model` mismatch with the printer's model aborts the upload before the modal opens — the transient library row is rolled back and a toast surfaces the conflict so you can re-slice for the right printer.
 
 Permission-gated on `queue:create` — viewers without that right see no overlay and a drop is a no-op.
 
@@ -283,7 +308,7 @@ Adding to queue records *who* added the item. The Telegram bot, the library's Sc
 
 ## :material-playlist-plus: Load a queue from the library
 
-The printer card, the per-printer queue card and the auto-queue panel each carry a **Load from library** button. It opens a simplified file browser: the folder tree down the left, small cards on the right with a preview, the name, print time, filament and size.
+The printer card, a printer's section on the Queue page and the AutoQueue's section each carry a **Load from library** button. It opens a simplified file browser: the folder tree down the left, small cards on the right with a preview, the name, print time, filament and size.
 
 - **Ticks survive moving around.** A batch assembled from three different folders is one selection, not three trips — the selection lives in the dialog, not in the folder.
 - **Search covers the whole library**, not the folder you happen to have open. Searching inside one folder would not answer the question the search box is there for.
@@ -295,14 +320,14 @@ Gated on `queue:create`. On the printer card the button is **not** hidden while 
 
 ## :material-content-copy: Copy a queue onto other printers
 
-A farm runs the same job on several machines. The queue card has a **Copy** button, present only when there is something to copy — a running print or something waiting.
+A farm runs the same job on several machines. A printer's section on the Queue page has a **Copy** button (*Copy this queue to other printers*), present only when there is something to copy — a running print or something waiting.
 
 The dialog puts **what** on the left and **where** on the right:
 
 - the queue's items, everything ticked to start with, each showing its plate, print time and filament;
 - other printers that accept **every selected item's file model**, ticked by you, each with its state and progress.
 
-Both sides have select-all and clear. The printer list is in the order and grouping your Queues screen is already in, so you pick from the layout you navigate by.
+Both sides have select-all and clear. The printer list is in the order and grouping your Queue page is already in, so you pick from the layout you navigate by.
 
 :::note[How compatible targets are checked]
 BamDude uses the target printer's directed Bambu Studio compatibility list. It does not re-slice or bypass nozzle, build-volume, or filament checks. With no matrix available, the picker offers only exact matches.
@@ -319,17 +344,14 @@ Then the ordinary Schedule dialog opens **once per group** of items that would b
 **A copied item keeps what the queue already decided.** Its plate rides with it, so a copy of one plate of a five-plate file is one item and not five, and two copies of the same plate stay two. The order it was filed under rides along as well — including the answer *no order* — so the Schedule dialog does not ask about it again; the copy dialog names the order next to each item's plate, where the item can still be unticked. Any items you had grouped into a block in the source queue come out as a block on the target.
 
 :::tip[A print started outside the queue counts too]
-A job sent from the printer's screen or straight from a slicer leaves no queue entry — the card shows it because it reads the printer directly, and the copy reads it from the same place.
+A job sent from the printer's screen or straight from a slicer leaves no queue entry — the queue shows it because it reads the printer directly, and the copy reads it from the same place.
 :::
 
 A copy also retains feed and color rules. The form identifies a source with manual mapping and asks you to check it for the destination printer. Channel choices for another file require individual review even in a grouped addition.
 
 ## :material-drag: Drag and Drop Ordering
 
-1. Hover over a queued print
-2. Grab the drag handle
-3. Drag to new position
-4. Prints execute top to bottom
+Grab a job's grip and drag it to a new place; prints execute top to bottom. A job moves only within its own printer's queue, and a grouped batch moves as a block. Dragging pauses while the List runs backwards or the job search hides rows, because a drop lands by the queue's order, not the screen's. In the AutoQueue dragging needs the reorder permission and is off while shortest job first owns the order.
 
 ---
 
@@ -353,7 +375,7 @@ Sets `manual_start = true` on the row — the dispatcher ignores it until you cl
 
 If the printer accepts AutoQueue work, jobs from AutoQueue may print before a future or staged job. When its time arrives or you release it for manual start, the job keeps its position among jobs that can start. It waits for any print already claimed by the printer to finish. Pause the queue when you want to keep the printer from taking new AutoQueue work.
 
-### Shortest job first — an auto-queue setting
+### Shortest job first — an auto-queue setting {#shortest-job-first}
 
 **Settings → Printing → Auto-Queue Routing → Shortest job first** (off by default) changes the order the **auto-queue distributor** works through its *unassigned* jobs. It does not touch a per-printer queue, which is always walked by `position`.
 
@@ -386,7 +408,7 @@ A job in a printer's own queue that the gate refuses becomes `skipped`, with the
 
 ### Bulk Editing
 
-Select multiple queue items via the toolbar checkboxes to apply a bulk edit. **Only `pending` rows are touched** — anything already printing or finished is counted as skipped and reported back, and without `queue:update_all` so is anything you didn't queue yourself.
+A bulk edit is an API call, `PATCH /api/v1/queue/bulk`; the Queue page's selection groups and cancels. **Only `pending` rows are touched** — anything already printing or finished is counted as skipped and reported back, and without `queue:update_all` so is anything you didn't queue yourself.
 
 Every field is optional: leave one out and each row keeps what it had.
 
@@ -401,13 +423,14 @@ Cancelling in bulk is a **separate action**, not a field on this edit — and ba
 
 ### Group, collapse, and reorder batches
 
-Tame a long queue by grouping related pending jobs on a printer's queue card:
+Tame a long queue by grouping related pending jobs of one printer:
 
-- **Group as batch** — select **2 or more** pending items on the same card, then **Group as batch**. They share a `batch_id` and render as one block. **Ungroup** disbands it (completed / cancelled history keeps its grouping). Grouping needs `queue:update_all`.
-- **Collapse** — fold a batch down to a single summary row; the collapsed / expanded state is remembered per batch in the browser's local storage.
-- **Drag to reorder** — grab a row's **grip handle** and drag to reposition. This is available only when the card is fully **expanded** and has **no collapsed batch** on it, so a drag can never move a hidden row or split a batch; the up / down / bump buttons stay as the always-available fallback.
+- **Group into a batch** — tick **2 or more** pending jobs of one printer's queue, then **Group into a batch** in the bar that appears. They share a `batch_id` and show as one row. **Ungroup batch** in that row's menu disbands it (completed / cancelled history keeps its grouping). Grouping needs `queue:update_all`.
+- **Expand** — a batch is one row with its count; expand it to see its copies, each tagged with the batch.
+- **Drag to reorder** — a batch row drags as a block; the up / down / top / bottom actions do the same from its menu.
+- **Group batches** — a farm setting (Settings → Printing, on by default). Off, every copy is its own row with the batch's tag and moves alone, so another job can stand between copies; the actions on the whole batch (clone, ungroup, cancel the series) then have no row on the page. The queue prints in its own order either way.
 
-Selection is scoped to a single card, so a selection can't span printers. A batch can: when the Auto-Queue deals a batch's copies out to several printers, every copy keeps the batch, and each of those printers' cards shows its own share. A batch action on a card — cancel, skip, reorder, bump, edit, clone, ungroup, the manual-start toggle — acts only on the copies in that printer's queue, on the queue card and on the timeline alike; the other printers' copies stay as they are. Moving a batch to another printer is checked like moving one job — the file's model and the target's swap rule — and the batch moves whole or not at all. Archives keep the shared batch, so history still groups every copy.
+Grouping takes one printer's jobs, so a selection never builds a batch across printers. A batch can still span them: when the Auto-Queue deals a batch's copies out to several printers, every copy keeps the batch, and each of those printers shows its own share. A batch action — cancel, skip, reorder, bump, edit, clone, ungroup, the manual-start toggle — acts only on the copies in that printer's queue, in the List, By printer and on the timeline alike; the other printers' copies stay as they are. Moving a batch to another printer is checked like moving one job — the file's model and the target's swap rule — and the batch moves whole or not at all. Archives keep the shared batch, so history still groups every copy.
 
 ---
 
@@ -437,16 +460,17 @@ Full priority chain: [Auto-Queue Routing](/features/auto-queue/).
 
 ---
 
-## :material-timeline-text: Timeline view
+## :material-timeline-text: Timeline view {#timeline-view}
 
-Click **List / Timeline** at the top of the queue page to flip into a Gantt-style production schedule:
+**Timeline** at the top of the Queue page draws the server's forecast (`GET /api/v1/queue/timeline?hours=`) for the next 12 hours, 24 hours or 3 days:
 
-- One row per printer, time on X-axis
-- Each block is a queue item sized by predicted print time + ETA chaining (block N starts when block N-1 ends)
-- Day navigation buttons (prev / today / next), filters mirror the list view
-- Hover a block for full job details
+- One lane per printer, time across; each bar a job, from its expected start to its finish.
+- **AutoQueue forecast** (on by default, remembered) adds where the AutoQueue's jobs would go, dealt out as the router deals them — its order, shortest job first, model, colours, printer order, staggered start. Forecast bars are hatched.
+- A bar the forecast cannot date exactly is faded; a job with no time estimate ends in a fade, since nothing after it can be dated.
+- What the window does not show is listed under it with the reason: starts after this window, start unknown, no printer can take it now, its queue is stopped, on a printer you don't see.
+- Click a waiting job's bar to edit it. Its context menu edits or cancels it and, on a batch copy, offers **Cancel batch (N)** — that printer's copies only.
 
-ETA chaining is a planning tool — it doesn't account for clear-plate confirmation gaps, manual pauses, or filament loads, so real wall-clock will drift longer. Useful for "which printer is the bottleneck this week" answers.
+It is the forecast of a farm that never waits: plates cleared the moment a print ends, no operator hours, manual starts pressed at once. Drying, preparation and staggered start are counted. Real time drifts longer; the timeline answers "which printer is the bottleneck", not "when exactly".
 
 ---
 
@@ -581,11 +605,11 @@ A cancel here is one of the cases in which a **queue** goes to `paused` by itsel
 
 The semantic distinction matters: the queue moving to `paused` (not `error`) tells the operator that **nothing failed** — the rest of the queue is fine, they decided to abort one item. They can inspect the remaining items and resume the queue when ready. Before this distinction was wired in, a cancel during the dispatch window left the queue in `error` with the just-cancelled row marked `failed`, which was misleading.
 
-Cancelled queue rows live alongside failed and skipped rows in the queue card's **Issues** section so they don't clutter the live `pending` list but stay visible for retry. An open Issues list takes in a job as soon as it fails, is cancelled or is skipped.
+Cancelled jobs stand below their printer's queue with the failed and skipped ones, so they don't clutter the waiting jobs but stay in view for retry. A job takes its place there as soon as it fails, is cancelled or is skipped.
 
 ### :material-restart: Restart a cancelled item
 
-Every cancelled item in the Issues section gets a **Restart** button (`RotateCcw` icon) that:
+Every cancelled job below the queue has **Retry**, which:
 
 - Resets the item's `status` back to `pending`.
 - Re-appends it to the **end** of the queue (so it doesn't jump ahead of anything you queued in the meantime).
@@ -593,11 +617,13 @@ Every cancelled item in the Issues section gets a **Restart** button (`RotateCcw
 
 The same `POST /api/v1/queue/{id}/retry` endpoint that powers the failed-item Retry button also handles cancelled items. Cancelled jobs can be restarted individually or together with failed jobs using **Retry all…**.
 
-### Retry all failed and cancelled jobs
+### Retry all failed and cancelled jobs {#retry-all}
 
-In a printer's **Issues** section, **Retry all…** loads all issue pages and asks you to confirm the printer, failed-job count and cancelled-job count separately. It returns those jobs to the end of that printer's queue, using the same source checks as individual Retry. Jobs whose state changed since the review and skipped jobs stay unchanged; queue pauses and print checks still apply. The action requires permission to update all queue jobs.
+Above a printer's failed and cancelled jobs, **Retry all…** reads all of them afresh and asks you to confirm the printer, failed-job count and cancelled-job count separately. It returns those jobs to the end of that printer's queue, using the same source checks as individual Retry. Jobs whose state changed since the review and skipped jobs stay unchanged; queue pauses and print checks still apply. The action requires permission to update all queue jobs.
 
-The confirmed list is one server transaction: the scheduler sees the whole block together, even for jobs that require a successful predecessor. Jobs that became cancelled or active meanwhile stay unchanged; later failures are not added. The operation continues if its card unmounts. The summary counts every refusal category; a lost response asks you to refresh before retrying.
+The confirmed list is one server transaction: the scheduler sees the whole block together, even for jobs that require a successful predecessor. Jobs that became cancelled or active meanwhile stay unchanged; later failures are not added. The operation continues when its section leaves the screen. You can cancel the reading before the confirmation opens. The summary counts every refusal category; a lost response asks you to refresh before retrying.
+
+**Delete all…** beside it removes the failed and cancelled jobs you may delete; skipped ones stay. It also reads them all at the click and removes exactly what it showed. Removing failures releases the jobs held for a successful previous print, and the confirmation says so. Print history and the counters are not affected.
 
 ---
 
@@ -605,7 +631,7 @@ The confirmed list is one server transaction: the scheduler sees the whole block
 
 The live queue and the durable history are kept apart.
 
-- The **live queue** only shows unfinished items: `pending` and `printing`, plus failed / cancelled / skipped rows kept around so the "Issues" section retry / unskip / remove UI keeps working.
+- The **live queue** only shows unfinished items: `pending` and `printing`, plus failed / cancelled / skipped rows kept around below their printer's queue so retry / return / remove keep working.
 - Completed queue items **auto-delete** the moment the print ends — unless that printer's plate-clear gate arms, in which case the row waits for your **Clear Plate** or **Repeat print** answer and goes then. Two code paths can close a print (the live completion handler and the reconciliation sweep), and the clean-up sits where both of them reach it.
 - Past queue items live on as **archives** — every archive row carries `queue_id` (which queue dispatched it) and optional `batch_id` (which N-of-M batch it belongs to). External / direct-dispatch / Print-Now archives fall back to the printer's default queue id so they're attributable too.
 
@@ -633,7 +659,7 @@ The `print_queue.library_file_id` foreign key is `ON DELETE SET NULL` (migration
 | `pending` | The item is **cancelled**, with `waiting_reason` set to *"Source file deleted"*. |
 | Anything terminal | Untouched — it is history. |
 
-**The row is cancelled, not deleted.** A pending job that disappeared silently is indistinguishable from one that was never queued, so it stays in the Issues section saying what happened to it. (Trashing an **archive** does the same thing, with the reason *"Source archive deleted"*.)
+**The row is cancelled, not deleted.** A pending job that disappeared silently is indistinguishable from one that was never queued, so it stays below its printer's queue saying what happened to it. (Trashing an **archive** does the same thing, with the reason *"Source archive deleted"*.)
 
 Deleting a library file is itself a soft delete — the file goes to the trash and can be restored, but the queue items it backed are already cancelled by then.
 
@@ -694,11 +720,11 @@ The queue block on the printer card names the job the scheduler will start next 
 
 **View archive** in a queued job's menu opens the Archives page on the page that holds that archive and highlights it; when the current filters leave it out, the page says *The linked archive is not in the current list - try clearing filters*.
 
-Pending jobs show their selected captured plate's **slicer estimate**, not a completion time. Missing estimates are shown as **—**. A collapsed batch in either queue shows the time of one print only when every copy has the same known estimate; otherwise expand it to see individual estimates. Long names shorten with an ellipsis so the time and actions remain visible. On printer queue cards, **More** contains reorder, edit and cancel actions; source and batch markers sit below the name.
+Pending jobs show their selected captured plate's **slicer estimate**, not a completion time. Missing estimates are shown as **—**. A collapsed batch in either queue shows the time of one print only when every copy has the same known estimate; otherwise expand it to see individual estimates. Long names shorten with an ellipsis so the time and actions remain visible. On the Queue page a row's **More** holds the reorder actions, with **Edit** and **Cancel** beside it; source and batch markers sit below the name.
 
 ### Move one job to the auto queue
 
-Expand a collapsed batch first, then use **Move to auto queue** on one pending copy in the printer queue card or list. It works for a job queued directly to a printer as well as one assigned by the distributor. The server requires a ready captured sliced source and proof that the job has never started. Legacy jobs without a captured source, previous dispatch attempts and calibration jobs cannot be moved this way.
+Expand a collapsed batch first, then use **Move to auto queue** on one pending copy in a printer's queue. It works for a job queued directly to a printer as well as one assigned by the distributor. The server requires a ready captured sliced source and proof that the job has never started. Legacy jobs without a captured source, previous dispatch attempts and calibration jobs cannot be moved this way.
 
 Review the proposal before confirming. The job keeps its source bytes, order line, author, schedule and one-copy quantity. Print options use the original creator's standard profile; the server lists changes. A manually staged job requires consent to automatic assignment and start. Physical filament pins require consent to automatic filament selection. Macros and physical mappings are resolved again when a printer is chosen.
 

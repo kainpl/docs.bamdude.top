@@ -48,7 +48,7 @@ ORDER BY target_model,
 
 The `been_jumped` sticky bit prevents starvation: every time SJF promotes a shorter print *past* a longer one, the longer one gets `been_jumped=True` and floats to the top of the next round regardless of its print time. This way a 14 h print can't sit indefinitely behind a stream of 30-min jobs.
 
-Each printer model is its own contest, and a job whose print time is not known yet sorts after every known one rather than first. The Auto-Queue panel lists pending jobs in this same order while the toggle is on, so the row at the top of a model's group is the one placed next; drag handles are hidden, because a manual order would be ignored.
+Each printer model is its own contest, and a job whose print time is not known yet sorts after every known one rather than first. The Queue page lists the AutoQueue's pending jobs in this same order while the toggle is on, so the row at the top of a model's group is the one placed next; dragging is off, because a manual order would be ignored.
 
 When the toggle is off, items dispatch in FIFO order (by `position`).
 
@@ -101,9 +101,9 @@ Slicer "Send to Printer" → VP saves the file in the library → validates its 
 
 The router chooses the machine under the job's rules. Plate-clear confirmation and the other start gates still apply.
 
-### 3. Drag-and-drop on the Auto-Queue panel
+### 3. Drag-and-drop on the AutoQueue's section
 
-Drop **as many sliced files as you like** anywhere over the **Auto-Queue panel** at the top of the Queue page. Each is uploaded into the library root, and then the files that would be answered the same way are grouped — one Print Modal per group, with a `group 1 of 3 · 12 items` badge — locked to **Auto** mode (no specific/auto toggle, no printer picker, the Auto rules: model, location, filament source, and colors).
+Drop **as many sliced files as you like** anywhere over the **AutoQueue's section** on the Queue page (By printer). Each is uploaded into the library root, and then the files that would be answered the same way are grouped — one Print Modal per group, with a `group 1 of 3 · 12 items` badge — locked to **Auto** mode (no specific/auto toggle, no printer picker, the Auto rules: model, location, filament source, and colors).
 
 **Each item's target model is pinned to that file's own `sliced_for_model`, and cannot be changed.** Per file, not per run: two files sliced for two different machines keep two different targets in one drop. Setting it explicitly rather than leaving it blank matters — blank means "work it out from the 3MF", which usually lands on the same answer but shows nothing on screen where the constraint is, so a run of ten files would say nothing about what any of them is waiting for.
 
@@ -111,9 +111,9 @@ Drop **as many sliced files as you like** anywhere over the **Auto-Queue panel**
 
 The auto-mode form offers exact and Bambu Studio compatible targets. A known incompatible target is refused instead of creating a permanently waiting item.
 
-The **Load from library** button on the panel opens the same [file picker](/features/print-queue/#load-a-queue-from-the-library), with every printable file offered rather than one machine's worth.
+The **Load from library** button on the section opens the same [file picker](/features/print-queue/#load-a-queue-from-the-library), with every printable file offered rather than one machine's worth.
 
-Permission-gated on `queue:create`. The panel renders even when empty so the drop target is permanently available; an empty-state hint nudges first-time operators.
+Permission-gated on `queue:create`. The section is there even when empty, so the drop target is always available; an empty-state hint nudges first-time operators.
 
 Channel-specific choices belong to the file: after such an answer, the next file in the group opens for review.
 
@@ -139,24 +139,26 @@ An [order plan](/features/projects/) can send one row or the whole plan to Auto-
 
 ---
 
-## :material-monitor-dashboard: AutoQueuePanel on the Queue dashboard
+## :material-monitor-dashboard: The AutoQueue on the Queue page
 
-The Queue page has an **Auto-Queue panel** above the per-printer queue cards. **Always rendered** so the drop-zone is permanently available; when there are no pending auto items the panel collapses to a one-line hint inviting a drag-drop.
+On the [Queue page](/features/print-queue/#queue-page) the AutoQueue is always last: its own section in **By printer**, its rows at the end of the **List**, and, with **AutoQueue forecast** on, hatched bars on the **Timeline**. The section is there even when nothing waits, so the drop target is always available; empty, it shows a one-line hint inviting a drop. It says so while its list is still loading or could not be read, rather than looking empty. Its foot counts what it has done, failed and cancelled.
 
-The panel is a real queue, not just a pile:
+It is a real queue, not just a pile:
 
-- **Items list in true dispatch order.** Adjacent copies of one submission collapse into a compact **×N** row; the row expands into its individual copies.
-- **Everything drags.** A collapsed batch moves as a block, an expanded copy moves anywhere in the order — queue five copies of A, add two of B, pull one B to the front and leave the other at the end, and the list shows exactly that. With **Shortest job first** enabled the drag handles hide and a hint explains that the distributor owns the order.
+- **Items list in true dispatch order.** Adjacent copies of one submission are one row with their count, which expands into the individual copies (with the farm setting **Group batches** off, every copy is its own row).
+- **Everything drags.** A batch row moves as a block, a single copy moves anywhere in the order — queue five copies of A, add two of B, pull one B to the front and leave the other at the end, and the list shows exactly that. With **Shortest job first** enabled dragging is off and a hint explains that the distributor owns the order.
 - **Every copy edits in the full Schedule dialog** — the same one the per-printer queue uses: target model and location, schedule, print options, macros. Editing a batch applies the change to all of its copies at once; a single copy can also be edited, deleted or force-assigned on its own.
 - Each row shows thumbnail, name, plate, target model, estimated print time, filament types, exact colours for the channels the selected plate uses and the waiting reason when no printer is eligible.
 
-Once an item is assigned to a printer, it disappears from the panel and shows up in that printer's queue card with a small "auto-assigned" badge.
+Once an item is assigned to a printer, it leaves the AutoQueue and shows up in that printer's queue.
+
+A job [returned to the AutoQueue](#automatic-return-after-a-failed-print) links to its row: the link opens the Queue page with the AutoQueue unfolded, scrolled to that job.
 
 ---
 
 ## :material-filter-variant: Eligibility rules { #eligibility-rules }
 
-The printer must be active, unarchived, available to the router, and free to take new work. It must also be one the job's **author** reaches, when a group limits the author to printers ([Printer access](/features/authentication/#printer-access)): a team's job stays on the team's printers, and waits with *among the printers its author may use* in its reason when none of them fits. A job with no author — from a Virtual Printer, or a chat with no linked user — may go to any printer. The route icon on its queue card lets you opt it out of automatic assignment without stopping its ordinary queue.
+The printer must be active, unarchived, available to the router, and free to take new work. It must also be one the job's **author** reaches, when a group limits the author to printers ([Printer access](/features/authentication/#printer-access)): a team's job stays on the team's printers, and waits with *among the printers its author may use* in its reason when none of them fits. A job with no author — from a Virtual Printer, or a chat with no linked user — may go to any printer. The route icon in its section on the Queue page lets you opt it out of automatic assignment without stopping its ordinary queue.
 
 A printer whose queue you paused gets no new work, and neither does one whose queue stopped after a failed or cancelled print, until you press **Resume queue**. The job is not placed in a stopped queue to wait — any other printer that can take it gets it. When none can, it waits in the Auto-Queue, and its reason names each printer stopped after a failed or cancelled print: *The printer's queue is stopped after a failed or cancelled print; resume it to give it new work.*
 
@@ -230,11 +232,11 @@ Among several models that qualify, the earliest finish wins, then the least surp
 
 - **Automatically** — **Settings → Printing → Queue & Scheduling → Auto-Queue Routing → Rebalance across printer models** (off by default). The scheduler checks after every placement pass, moves at most one copy per idle printer per pass, and leaves a line alone for five minutes after a move. The pause is not a promise that the next move comes five minutes later: a pass only moves what the farm allows at that moment. The scheduled pass moves a copy only once — after that only the buttons move it again — and when one of a pass's moves cannot be made, the rest of that pass's moves wait for the next pass.
 - **Per line** — the **Rebalance** button on an order line's plan, shown while the line has pending auto-queue copies. It runs regardless of the setting and ignores the five-minute pause — nothing else: it never overrides a filament, colour or model rule.
-- **Per copy** — **Rebalance** on a pending row or a collapsed `×N` block of the auto-queue panel. A row that cannot move says why.
+- **Per copy** — **Rebalance** on a pending AutoQueue row or batch row on the Queue page. A row that cannot move says why.
 
 **What is never moved.** A copy that is already handed to a printer, scheduled for a time, staged for a manual start, pinned to specific filament slots, aimed at a location, queued from an archive rather than a library file, or not filed under an order line. Those either belong to a printer already or carry a decision of yours.
 
-**What you see.** A moved row carries a `← P1S` badge on the panel, naming the model it was queued for before; the copies created with it share its batch. Routing, dispatch and filament rules are untouched: a moved copy is written by the same writer every enqueue uses and passes the same file and filament checks.
+**What you see.** A moved row carries a `← P1S` badge, naming the model it was queued for before; the copies created with it share its batch. Routing, dispatch and filament rules are untouched: a moved copy is written by the same writer every enqueue uses and passes the same file and filament checks.
 
 :::note[Estimates decide]
 Rebalancing compares the same print-time estimates the ETA uses. A file without an estimate is never chosen as a target, and a copy without one stays where it is: its finish cannot be compared.
@@ -317,6 +319,6 @@ A failure recovered only by reconciliation after a disconnect or restart is not 
 
 ## Automatic return before sending
 
-When a printer refuses an upload or becomes unavailable before BamDude sends the start command, an unchanged AutoQueue job with portable settings can return immediately. It keeps its original place, file and options. The failed printer’s queue stops until **Resume queue**. The old row stays in **Issues** and links to the returned job. Its Retry, Repeat and Clone actions are unavailable.
+When a printer refuses an upload or becomes unavailable before BamDude sends the start command, an unchanged AutoQueue job with portable settings can return immediately. It keeps its original place, file and options. The failed printer’s queue stops until **Resume queue**. The old row stays below the printer's queue and links to the returned job in the AutoQueue. Its Retry, Repeat and Clone actions are unavailable.
 
 The Auto Queue badge names the refusing printer and shows the count out of two. This limit is separate from the setting and limit for [failed prints](#automatic-return-after-a-failed-print). When the proof is incomplete, the printer copy was edited, the order closed, or the limit was reached, the job stays in the printer’s queue for review. If another printer is ready and eligible, the returned job can go there on the next routing pass.
