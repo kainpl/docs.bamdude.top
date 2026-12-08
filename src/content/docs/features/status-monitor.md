@@ -16,6 +16,8 @@ If the browser blocks the window, select **Open in a new tab**. If full screen i
 
 The monitor is read-only. Select a tile for details; a signed-in user can follow a link to the corresponding printer or queue to work with it. **Show all** on that working page clears the temporary printer filter and restores its saved filters. Job details follow your normal permissions; a restricted job stays in its real queue position with its name hidden.
 
+The monitor speaks the farm's language, set in **Settings → General → Language and formats → Language**, the TV included. The **UK / EN** button picks the other language for this window or TV only; it is kept in the address and, signed in, in the browser. Picking the farm's language again returns the window to following it.
+
 ## Choose the view
 
 | View | What it helps you see |
