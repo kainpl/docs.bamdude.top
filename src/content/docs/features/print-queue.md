@@ -714,7 +714,7 @@ Combine scheduling with auto power-off for hands-free operation.
 
 ## Queue attention and pending estimates
 
-The printer card shows its **queue state** separately from the printer's physical state, including when the queue is empty or the printer is offline. In the sidebar, the existing job count remains; a separate dot at the right edge is yellow for a paused printer queue and red for a queue error. Error takes priority. A physical printer pause and an old failed job alone do not set this dot.
+The printer card shows its **queue state** separately from the printer's physical state, including when the queue is empty or the printer is offline: on M and L cards under the print's picture, on S cards and while the printer is offline or in maintenance at the card's foot. In the sidebar, the existing job count remains; a separate dot at the right edge is yellow for a paused printer queue and red for a queue error. Error takes priority. A physical printer pause and an old failed job alone do not set this dot.
 
 The queue block on the printer card names the job the scheduler will start next — the first waiting job that is neither staged nor scheduled for later — under **Next in queue**. When only scheduled or staged jobs wait, it names the one due first under **Scheduled for …**, or says **Staged — starts only by hand**. If the queue accepts AutoQueue work, the heading explains that it may print first. When the printer's last print failed, a note on the card says that jobs set to run only after a successful previous print are held, and offers **Acknowledge failure**; see [Only after a successful previous print](#previous-success).
 
