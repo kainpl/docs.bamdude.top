@@ -53,7 +53,7 @@ Next to **Print**, **Save as PNG** writes the same labels as pictures — for th
 - **The paper is not part of a picture.** A design chosen together with a sheet is saved label by label, and the starting position does not apply.
 - It works the same for local spools and for Spoolman's, and the dialog stays open afterwards — you may still want the PDF.
 
-An export is bounded — see [Limits](#limits). One that is too large is refused before anything is drawn, with a sentence that says what to change, for example *"One export takes at most 200 labels as pictures — select fewer."*
+An export is bounded — see [Limits](#limits). One that is too large is refused before anything is drawn, with a sentence that says what to change, for example *"One export takes at most 200 labels as pictures – select fewer."*
 
 :::tip[For a thermal printer, prefer the label-printer route or 300 / 600 dpi]
 A saved picture is the colour PDF page turned into dots, so the edges of type, QR modules and barcode bars are smoothed into grey. At 203 dpi — where a module is only a few dots wide — a one-bit thermal head has to turn that grey back into black and white, and the result may not scan. Sending the label [to a desk label printer](#a-printer-on-your-desk) draws it in crisp one-bit dots at the head's own resolution; if you need a picture, save it at 300 or 600 dpi.
@@ -149,7 +149,7 @@ A **sheet** is paper: page size, how many cells across and down, the margins and
 
 **Settings → Filament → Marking → Sheets of stickers** holds them. Two Avery layouts ship with BamDude; they are ordinary rows you can correct or delete, and you can draw your own, on A4, A5 or US Letter. **Delete** asks first; deleting a shipped sheet takes it out of the list, and an API call that asks for it by its shipped name goes back to the geometry BamDude ships.
 
-The editor checks the geometry while you type. When you pause, the draft is sent to the server (*Checking the grid…*), and every problem comes back as a sentence under the fields — *"The grid is 215.9mm wide but A4 is 210.0mm — reduce the columns, the cell width, the gap or the left margin."* **Save** is unavailable while a problem is listed, and a save is checked by the same rules. A sheet takes at most 50 cells across and 100 down, a cell is at least 5 mm on each side, and the grid — margin, cells and the gaps between them — has to fit its page, give or take 0.5 mm; the full list is under [Limits](#limits).
+The editor checks the geometry while you type. When you pause, the draft is sent to the server (*Checking the grid…*), and every problem comes back as a sentence under the fields — *"The grid is 215.9mm wide but A4 is 210.0mm – reduce the columns, the cell width, the gap or the left margin."* **Save** is unavailable while a problem is listed, and a save is checked by the same rules. A sheet takes at most 50 cells across and 100 down, a cell is at least 5 mm on each side, and the grid — margin, cells and the gaps between them — has to fit its page, give or take 0.5 mm; the full list is under [Limits](#limits).
 
 **Preview the page** lays a design you already have into every cell, so *does the grid fit the paper* and *does the label fit a cell* are both answered before anything reaches adhesive stock. A grid that runs off its page is refused when you save it, and flagged in the list as **Does not fit the paper** — a geometry can stop fitting without anyone editing it, if the paper under it changes.
 
@@ -213,9 +213,9 @@ A label is small, and the limits are far beyond any real one. They exist so that
 | One saved picture | Up to 4000 dots on a side — about 169 mm at 600 dpi, 338 mm at 300 dpi |
 | One **Save as PNG** download | Up to 64 MB |
 
-Every measurement must be an ordinary number. Whatever is outside a limit is refused in words — when a design or a sheet is saved, previewed, printed or queued for a desk printer — and the sentence says which limit: *"A design takes at most 100 elements."*, *"At 600 dpi these 120 labels come to more than 500 megapixels — select fewer or choose a lower resolution."*
+Every measurement must be an ordinary number. Whatever is outside a limit is refused in words — when a design or a sheet is saved, previewed, printed or queued for a desk printer — and the sentence says which limit: *"A design takes at most 100 elements."*, *"At 600 dpi these 120 labels come to more than 500 megapixels – select fewer or choose a lower resolution."*
 
-Labels are drawn by workers of their own, apart from the rest of the server, so a large batch does not hold up printers, uploads or the pages you have open. When those workers stay busy and a request has not been drawn within two minutes, it is answered *"Label drawing is busy — try again in a moment"* — repeat it a little later.
+Labels are drawn by workers of their own, apart from the rest of the server, so a large batch does not hold up printers, uploads or the pages you have open. When those workers stay busy and a request has not been drawn within two minutes, it is answered *"Label drawing is busy – try again in a moment"* — repeat it a little later.
 
 ---
 
@@ -281,4 +281,4 @@ The same body plus `dpi` — `203`, `300` (the default) or `600`. One spool answ
 | `POST /api/v1/label-templates/preview` | An unsaved design as a PNG. `colour: true` answers the picture a driver makes — the PDF page, colour block included; without it, the one-bit raster of a thermal head at `dots_per_mm` (default 8). |
 | `POST /api/v1/label-templates/sheets/check` | `{"problems": [...]}` for a sheet that is still being typed — every problem as a sentence, always `200`, nothing drawn and nothing saved. |
 
-A draw that cannot be finished within two minutes answers `503` with *"Label drawing is busy — try again in a moment"*.
+A draw that cannot be finished within two minutes answers `503` with *"Label drawing is busy – try again in a moment"*.

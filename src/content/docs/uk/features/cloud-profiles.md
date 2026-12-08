@@ -153,7 +153,7 @@ BamDude перевіряє збережений токен **у самої Bambu
 | Filament-id → name resolution | `POST /api/v1/cloud/filament-info` | AMS tray tooltips, K-profile filament labels |
 | Офіційні назви філаментів | `GET /api/v1/cloud/builtin-filaments` | Віддається з вбудованого [каталогу сімей](/uk/features/filament-families/) |
 
-Custom (private) presets ідуть першими у списку, public (built-in) presets — після. Діалог нарізки показує їх двома групами — **Bambu Cloud — мої пресети** і **Bambu Cloud** — поруч із [Local Profiles](/uk/features/local-profiles/), Orca Cloud і стандартними пресетами слайсера. За назвою нічого не зливається: пресет, який під однією назвою є в кількох джерелах, стоїть у списку по разу на кожне джерело (див. [Slicer API → Списки профілів](/uk/features/slicer-api/#preset-lists)).
+Custom (private) presets ідуть першими у списку, public (built-in) presets — після. Діалог нарізки показує їх двома групами — **Bambu Cloud – мої пресети** і **Bambu Cloud** — поруч із [Local Profiles](/uk/features/local-profiles/), Orca Cloud і стандартними пресетами слайсера. За назвою нічого не зливається: пресет, який під однією назвою є в кількох джерелах, стоїть у списку по разу на кожне джерело (див. [Slicer API → Списки профілів](/uk/features/slicer-api/#preset-lists)).
 
 Сегмент **Джерело пресетів** у діалозі нарізки, [калібруванні філаменту](/uk/features/filament-calibration/) і [збиранні проєкту](/uk/features/assemble-project/) рахує пресети, які ти зберіг у Bambu Cloud, як **Мої пресети** — разом з імпортованими профілями й кожним профілем [Orca Cloud](/uk/features/orca-cloud/), бо в Orca Cloud лише твої власні, — а стокові хмарні пресети Bambu як **Вбудовані**. Те саме правило вирішує, які пресети ця сторінка дає редагувати.
 

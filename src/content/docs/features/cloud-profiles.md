@@ -152,7 +152,7 @@ Once connected, the slice modal and other consumers can read your Bambu Cloud da
 | Filament-id → name resolution | `POST /api/v1/cloud/filament-info` | AMS tray tooltips, K-profile filament labels |
 | Official filament names | `GET /api/v1/cloud/builtin-filaments` | Served from the built-in [family catalog](/features/filament-families/) |
 
-Custom (private) presets land first in the list, public (built-in) presets after. The Slice dialog lists them as two groups — **Bambu Cloud — my presets** and **Bambu Cloud** — beside [Local Profiles](/features/local-profiles/), Orca Cloud and the slicer's standard presets. Nothing is merged by name: a preset that exists under one name in several sources is listed once per source (see [Slicer API → Preset lists](/features/slicer-api/#preset-lists)).
+Custom (private) presets land first in the list, public (built-in) presets after. The Slice dialog lists them as two groups — **Bambu Cloud – my presets** and **Bambu Cloud** — beside [Local Profiles](/features/local-profiles/), Orca Cloud and the slicer's standard presets. Nothing is merged by name: a preset that exists under one name in several sources is listed once per source (see [Slicer API → Preset lists](/features/slicer-api/#preset-lists)).
 
 The **Preset source** segment of the Slice dialog, [filament calibration](/features/filament-calibration/) and [Assemble project](/features/assemble-project/) counts the presets you saved in Bambu Cloud as **My Presets** — with your imported profiles and every [Orca Cloud](/features/orca-cloud/) profile, since Orca Cloud holds only your own — and Bambu's stock cloud presets as **Built-in**. The same rule decides which presets this page lets you edit.
 

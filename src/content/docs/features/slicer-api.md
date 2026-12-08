@@ -210,7 +210,7 @@ Each preset dropdown is grouped by **source**, your own first:
 
 1. **Imported** — the profiles imported into BamDude ([Local Profiles](/features/local-profiles/)).
 2. **Orca Cloud** — your [Orca Cloud](/features/orca-cloud/) profiles.
-3. **Bambu Cloud — my presets** — the presets you saved in your [Bambu Cloud](/features/cloud-profiles/) account.
+3. **Bambu Cloud – my presets** — the presets you saved in your [Bambu Cloud](/features/cloud-profiles/) account.
 4. **Bambu Cloud** — Bambu's stock presets, as your account lists them.
 5. **Standard** — the presets bundled with the slicer in the sidecar.
 

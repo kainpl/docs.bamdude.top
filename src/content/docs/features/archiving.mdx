@@ -149,7 +149,7 @@ The Archives page renders a small status pill on each card. The common case (a f
 The edit dialog's **Status** field offers the finished statuses under their own names — **Completed**, **Failed**, **Aborted** and **Cancelled** — and opens on the print's real one (a print stored as **Stopped** shows as that). Statistics count **Failed** and **Aborted** as failures and keep **Cancelled** and **Stopped** in their own [Cancelled bucket](/features/stats/#cancelled-prints-have-their-own-bucket), so pick the one that says what happened.
 
 - **Printing is never set by hand.** It belongs to the print that is running: the field does not offer it, and the API refuses it.
-- **A running print's status is locked.** The field is shown disabled with the note *This print is still running — its status follows the printer and cannot be changed here.* The printer's own report closes the print.
+- **A running print's status is locked.** The field is shown disabled with the note *This print is still running – its status follows the printer and cannot be changed here.* The printer's own report closes the print.
 - **Changing to Completed clears the failure reason** and the error details — a completed print does not keep "cancelled by user".
 - **Free stock follows the change.** For a print filed under no order, leaving **Completed** takes the print's parts back off the product's shelf, and entering it counts the good ones in — see [Prints without an order](/features/projects/#prints-without-an-order). When those parts were already used, the status still changes and the editor says the stock needs correcting by hand on the product page.
 

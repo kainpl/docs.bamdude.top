@@ -54,7 +54,7 @@ Triggering an archive (`POST /api/v1/printers/{id}/archive`) runs, in one transa
 From that moment the printer is invisible to every availability query in the app.
 
 :::caution[Can't re-add the same serial]
-An archived printer keeps its serial number. If you try to *add* a new printer with a serial that belongs to an archived one, BamDude refuses with **`409 — This serial belongs to an archived printer — unarchive it instead of re-adding`**. Restore it instead.
+An archived printer keeps its serial number. If you try to *add* a new printer with a serial that belongs to an archived one, BamDude refuses with **`409 — This serial belongs to an archived printer – unarchive it instead of re-adding`**. Restore it instead.
 :::
 
 ---

@@ -209,7 +209,7 @@ BamDude спершу перевіряє власний список сумісн
 
 1. **Імпортовані** — профілі, імпортовані в BamDude ([Local Profiles](/uk/features/local-profiles/)).
 2. **Orca Cloud** — твої профілі з [Orca Cloud](/uk/features/orca-cloud/).
-3. **Bambu Cloud — мої пресети** — пресети, які ти зберіг у своєму акаунті [Bambu Cloud](/uk/features/cloud-profiles/).
+3. **Bambu Cloud – мої пресети** — пресети, які ти зберіг у своєму акаунті [Bambu Cloud](/uk/features/cloud-profiles/).
 4. **Bambu Cloud** — стокові пресети Bambu, як їх перелічує твій акаунт.
 5. **Стандартні** — пресети, що йдуть разом зі слайсером у sidecar'і.
 
