@@ -125,7 +125,8 @@ When it isn't set to **Off**, an optional **Chamber target override** field lets
 ## :material-alert-circle-outline: Caveats
 
 - **No bed temperature, no preheat.** The bed target comes from the print file's metadata. A file with no bed temperature (rare) skips the stage entirely.
-- **Best-effort throughout.** A dropped printer, a refused `M141`, or a missing sensor reading logs and continues — the normal upload + start path always runs afterward. Preheat never blocks a print from starting; it only delays it.
+- **A printer that refuses to heat the chamber fails the print.** With PLA, PETG or TPU loaded anywhere on the printer — an AMS slot the print does not use or the external spool counts too — the printer refuses the chamber setpoint and never heats; it would refuse the print's own chamber command the same way. BamDude does not wait out the timeout and start into a cold chamber: the dispatch fails at once with the reason («refused to heat the chamber … low-temperature filament (PLA/PETG/TPU) is loaded»), and the heaters it switched on go off. Unload that filament or mark the slot empty, then send the print again.
+- **Otherwise best-effort.** A dropped printer or a missing sensor reading logs and continues — the normal upload + start path runs afterward. Apart from the refusal above, preheat never blocks a print from starting; it only delays it.
 - **The soak eats into throughput.** A 15-minute radiant warm-up plus a 5-minute soak is 20 minutes the printer isn't printing. That's the point for engineering filaments, but keep the max-wait sane on a busy farm.
 - **An external spool counts only when the print's filament mapping names it.** A print without a filament mapping derives its target from the AMS alone, so an external-spool print of that kind derives `0` and skips preheat — use the per-print chamber override if you need a chamber soak there.
 
