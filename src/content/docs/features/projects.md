@@ -320,7 +320,7 @@ For orders without printer restrictions, **Rebalance across printer models** (Se
 
 ### Sending the plan to the queue
 
-A single row goes to the auto-queue on its own, the whole plan goes at once, or **To printer…** opens the usual print dialog for one machine. That dialog opens at one copy — set the number there.
+A single row goes to the auto-queue on its own, the whole plan goes at once, or **To printer…** opens the usual print dialog. It opens on the row's copies — on a split row, that file's share — counted as a total: tick several printers of the file's model and the copies are dealt between them, 40 over four printers being 10 each. The number and its mode stay editable there. A row with alternative files asks for one machine first.
 
 Both queue targets fill in the **print options you saved as a preference** (swap macros, calibration and the rest) — the same profile the print dialog reads. The preference is looked up by the chosen printer's model, or, for the auto-queue, by the model the file was sliced for, so one plan spanning two machines reads two profiles. Swap macros stay muted where they would fire twice: on a printer with swap mode off, or for a file that already carries them baked in.
 
