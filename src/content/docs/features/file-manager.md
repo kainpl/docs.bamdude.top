@@ -930,14 +930,13 @@ External folder scanning discovers: `.3mf`, `.gcode`, `.stl`, `.obj`, `.step`, `
 
 **Add to order…** in a file's menu or plate gallery opens the order-line dialog with the one-off-from-a-file tab and source already selected. From the gallery, the current plate is preselected too. Choose an active order; the action requires permission to update orders and read that library file. A file moved to Trash meanwhile is refused rather than attached silently.
 
-Right-click a folder (or use its three-dot menu) → **Link to products** to attach it to any number of [products](/features/projects/#products); the picker is a chip multi-select, so several products are chosen in one go. Every file row offers the same thing for a single file.
+Right-click a folder (or use its three-dot menu) → **Link to products** to attach it to any number of [products](/features/projects/#products). Every file row offers the same thing for a single file. The dialog lists the catalog with a checkbox per product, so several products are chosen in one go. The search field finds a product by its name, product code or SKU across the whole catalog, every word of the search counting; when the catalog has categories, a list beside it narrows the products to one category. **Selected** shows only the checked products, wherever the search left them. The dialog's foot says how many links will be added and how many removed, and **Save** stays unavailable until something changes. A product taken out of the catalog stays on offer while the file or folder is still linked to it, marked «not in catalog», so the link can be seen and removed.
 
 | Action | Where |
 |---|---|
 | **Link a folder** | Right-click on folder → "Link to products" |
-| **Add / drop a product** | Open the link dialog, toggle chips on/off, save |
-| **Remove one product** | Click the `×` on the relevant chip in the dialog |
-| **Remove all products** | Clear every chip in the dialog and save |
+| **Add / drop a product** | Open the link dialog, tick or untick the product, save |
+| **Remove all products** | Untick every product; the button becomes **Unlink from all products** and asks once more before it removes them |
 
 Linking a **folder** *merges* its list into the files inside: what the folder imposed before is taken away, what it imposes now is added, and a file's own direct link to some **other** product survives. Moving a **file** into a folder is a different statement and *replaces* that file's product list with the folder's — including clearing it when the destination is the root or belongs to no product.
 

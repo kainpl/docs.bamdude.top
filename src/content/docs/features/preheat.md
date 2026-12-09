@@ -59,6 +59,7 @@ The chamber target for a print is derived from the filaments that print uses. Th
 - **A spool the print does not use does not count.** Which slots a print uses comes from its filament mapping, so an ASA spool parked in slot 3 does not make a PLA-only print wait for a 45 °C chamber. An external spool the print feeds from counts like any slot. A print without a filament mapping falls back to every loaded AMS slot.
 - **A filled or foamed type without a row of its own uses its base material's.** A slot loaded with ASA-GF or ASA Aero gets ASA's 45 °C, ABS-GF gets ABS's. A type listed on its own still wins — PETG-CF keeps its 40 °C rather than PETG's 0. Only a type whose base isn't in the map either falls to **Other / unmapped**.
 - Each value is capped at 60 °C in the editor. Reset the whole map to the shipped defaults with one click.
+- **A material outside this list keeps a row of its own.** A target stored for another material (PE, for example, set through the API) shows in the editor as its own row above **Other / unmapped**, where it can be seen and changed.
 
 :::note[Where the defaults come from]
 These are the chamber-temperature recommendations Bambu Studio ships for the matching filament profile. They're a sensible starting point, not a hard rule — tune them for your enclosure, ambient temperature, and part geometry.
