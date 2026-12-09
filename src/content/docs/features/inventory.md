@@ -273,10 +273,11 @@ Behind the scenes, this is the `spool_assignment` table — one row per `(printe
 
 The reverse holds as well: **a spool sits in one slot only**. Assigning a spool that is still recorded in another slot — on the same printer or on another one — takes it out of that slot. The assignment is refused when that other slot is feeding a running print: finish or stop the print, or pick another spool.
 
-Two things do **not** remove an assignment:
+Three things do **not** remove an assignment:
 
 - **A single "empty" report from an idle AMS.** A slot that reports no spool while nothing prints loses its assignment only when it still reports empty about 25 seconds later. One stray status message therefore leaves the assignments alone, while a reel you really took out is unlinked shortly afterwards.
 - **Unplugging an AMS.** The unit leaves the printer card, and its spools stay assigned for when it is plugged back in.
+- **Configuring the slot by hand.** **Configure AMS Slot**, or a slicer's Device tab, describes the spool already in the slot, so the spool stays assigned whatever profile or colour you choose there, and its own record does not change. The dialog names the spool and offers its colour when another one is picked. If a different spool is in the slot now, assign that spool instead. On a printer with **AMS Backup compatibility emulation** on, the dialog also says that configuring the slot by hand takes it out of its backup group until the spool is assigned again or **Apply to assigned slots** is pressed.
 
 A few extra niceties:
 
