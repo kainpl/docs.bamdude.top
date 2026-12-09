@@ -20,7 +20,7 @@ The maintenance tracker helps you:
 
 The Maintenance page renders all printers in a 3-column responsive grid (1 column on mobile, 2 on tablet, 3 on desktop). The in-header toolbar carries search-by-name, **Status** filter (All / Overdue / Due Soon / OK), **Location** filter (auto-populated from the `storage_location` field on each printer), **Hide offline** toggle, and a sort selector (Name / Status / Hours / Location). When a Location filter is active, printer cards are grouped under that location header — the same `storage_location` value is the grouping key everywhere across BamDude (Stats, Inventory).
 
-The page has three tabs: **Status** (the printer cards with their due/warning counts and per-task progress bars), **History** (every logged reset, see [Maintenance History](#maintenance-history)) and **Settings** (the reset confirmation switch, the maintenance types, which printers carry them and per-printer interval overrides). The search, filters and sort of the Status tab are remembered in the browser.
+The page has three tabs: **Status** (the printer cards with their due/warning counts and per-task progress bars), **History** (every logged reset, see [Maintenance History](#maintenance-history)) and **Settings** (the reset confirmation switch, the [Extended maintenance](#extended-maintenance) switch, the maintenance types, which printers carry them and per-printer interval overrides). The search, filters and sort of the Status tab are remembered in the browser.
 
 ---
 
@@ -166,6 +166,14 @@ Export the history to **Excel (.xlsx)** or **CSV**, for the printer the tab is f
 Get notified when maintenance is due via any configured notification provider. Enable **Maintenance Due** event in **Settings** > **Notifications**.
 
 Telegram bot users receive actionable notifications with a **Mark Done** inline button.
+
+---
+
+## :material-wrench-cog: Extended maintenance {#extended-maintenance}
+
+The **Extended maintenance** switch on the **Settings** tab (off by default, for the whole farm) adds two pages under **Maintenance** in the menu: [Downtime and repairs](/features/downtime/), a journal of every stretch a printer could not print — why it stopped, what was done, which parts went in — and [Spare parts](/features/spare-parts/), the farm's catalog of parts and the printers each one fits. This page becomes the menu's **Overview** and works as before.
+
+A downtime record can mark this printer's tasks done: each resets exactly as **Reset** here does, and its history entry belongs to the record.
 
 ---
 

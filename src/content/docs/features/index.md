@@ -200,6 +200,20 @@ Schedule and track maintenance tasks with interval reminders and detailed histor
 
 <div class="feature-card">
 
+### [:material-wrench-clock: Downtime and Repairs](/features/downtime/)
+A journal of every stretch a printer could not print: the cause, the events, the work done and the parts used.
+
+</div>
+
+<div class="feature-card">
+
+### [:material-package-variant: Spare Parts](/features/spare-parts/)
+The farm's catalog of spare parts and the printer models each one fits.
+
+</div>
+
+<div class="feature-card">
+
 ### [:material-lock: Authentication](/features/authentication/)
 Always-on authentication with role-based access control, 130+ granular permissions, MFA (TOTP / email OTP / backup codes), OIDC SSO, and LDAP.
 

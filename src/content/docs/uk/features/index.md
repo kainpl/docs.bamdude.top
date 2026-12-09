@@ -200,6 +200,20 @@ G-code макроси, що активуються подіями друку, з
 
 <div class="feature-card">
 
+### [:material-wrench-clock: Простої та ремонти](/uk/features/downtime/)
+Журнал кожного проміжку, коли принтер не міг друкувати: причина, події, виконана робота й використані запчастини.
+
+</div>
+
+<div class="feature-card">
+
+### [:material-package-variant: Склад запчастин](/uk/features/spare-parts/)
+Каталог запчастин ферми і моделей принтерів, до яких підходить кожна.
+
+</div>
+
+<div class="feature-card">
+
 ### [:material-lock: Автентифікація](/uk/features/authentication/)
 Завжди-увімкнена автентифікація з рольовим контролем доступу, 130+ гранульованими дозволами, MFA (TOTP / email OTP / backup-коди), OIDC SSO та LDAP.
 

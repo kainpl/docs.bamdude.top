@@ -480,6 +480,12 @@ export default [
 						"translations": {
 							"uk": "Трекер обслуговування"
 						}
+					},
+					{
+						"slug": "features/downtime"
+					},
+					{
+						"slug": "features/spare-parts"
 					}
 				]
 			},

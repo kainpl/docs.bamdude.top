@@ -1,0 +1,154 @@
+---
+title: "Downtime and Repairs"
+description: "A journal of every stretch a printer could not print: why it stopped, what was done and which parts went in"
+---
+
+With **Extended maintenance** switched on, BamDude keeps a journal of printer downtime. A record covers one stretch a printer could not print, from the moment it stopped to the moment it printed again, and holds the cause, a description, the events that opened it, the maintenance tasks done during it, the [spare parts](/features/spare-parts/) used and photos.
+
+---
+
+## :material-toggle-switch: Turning it on {#turning-it-on}
+
+On the **Maintenance** page, **Settings** tab, switch on **Extended maintenance**. The switch applies to the whole farm; changing it needs the `settings:update` permission. It is off on a new farm.
+
+With it on, **Maintenance** in the menu opens a second level:
+
+| Entry | What it is | Shown to |
+|---|---|---|
+| **Overview** | The [Maintenance Tracker](/features/maintenance/) as before | `maintenance:read` |
+| **Downtime and repairs** | This journal. Its badge counts the closed records still without a cause | `maintenance:read` |
+| **Spare parts** | The [spare-parts catalog](/features/spare-parts/) | `spare_parts:read` |
+
+Switching it off hides both pages, and the triggers below stop writing. The records and the catalog stay, and show again when the switch goes back on.
+
+---
+
+## :material-alert-octagon: What opens a record {#what-opens-a-record}
+
+A record opens by itself when one of these happens:
+
+| Event | When |
+|---|---|
+| **HMS** | The printer raises an HMS error while it is not printing — a printer that keeps printing is not down. A code on the farm's list of [HMS codes that open no record](#hms-codes) opens nothing. When the HMS notification takes a camera snapshot, the snapshot becomes a photo of the record. |
+| **Print failed** | A print ends failed. A print a person stopped — from BamDude or on the printer's screen — and a calibration print open nothing. |
+| **AI detection** | [Obico](/features/obico/) or [OctoEverywhere](/features/octoeverywhere/) detects a failure and its action pauses the print. A detection that only notifies opens nothing. The frame the detector judged becomes a photo of the record. |
+| **Maintenance mode** | The printer is put into Maintenance Mode on the **Printers** page. |
+| **Offline** | The printer drops off the network mid-print and stays off as long as the offline notification waits. The record starts at the moment it dropped. |
+
+A printer has at most one open record. Whatever happens while it is open joins it as another event, so a nozzle clog that raises three HMS errors and fails the print is one record with four events.
+
+The record closes by itself when the printer prints again: a print starts or a paused print resumes, or the printer comes back online still printing. Leaving Maintenance Mode closes it as well.
+
+A record never takes a printer out of the queue. Only Maintenance Mode does that, as it always has.
+
+When you put a printer into Maintenance Mode on the **Printers** page and hold `maintenance:update`, BamDude asks **Why is … stopped?** Pick a cause, or **Skip** and give it later in the journal.
+
+---
+
+## :material-format-list-bulleted: The journal {#the-journal}
+
+**Maintenance → Downtime and repairs**, tab **Journal**, lists the records, newest first, 50 to a page:
+
+| Column | |
+|---|---|
+| **Printer** | The printer, by the name it had when the record opened |
+| **Start** / **End** | An open record shows **ongoing** |
+| **Duration** | Of an open record, up to now |
+| **Cause** | Or **without cause** |
+| **Who** | The person who last handled the record, or **System** for one the triggers opened and nobody touched |
+
+The filters: **State** (All / Open / Closed), **Printer**, **Without cause only**, **From** / **To** (whole days, both included) and **Show «not downtime»**. Click a row to open the record.
+
+### A record by hand {#a-record-by-hand}
+
+**New record** opens a record yourself — for a stop the triggers could not see, or one in the past. Choose the **Printer**, the **Start**, the **End** (leave it empty for a downtime still going on), a **Cause** and a **Description**, then **Create**. The end may equal the start but not come before it.
+
+A printer has one open record at most: when you open a second one for a printer that already has one, BamDude takes you to the open record instead.
+
+### One cause for several records {#bulk-cause}
+
+Tick the records (the box in the header ticks the whole page), then **Assign cause**: choose the cause and, if you like, a description. A description you fill in replaces the description of every selected record.
+
+---
+
+## :material-file-document-edit: A record {#a-record}
+
+| Part | What you can do |
+|---|---|
+| **Times** | Change **Start** and **End** and **Save times**. Under each, BamDude shows when the triggers saw it, so a corrected time can be checked against the observed one. An open record has no end to edit: **Close** ends it now. |
+| **Cause** | **Set cause** or **Change cause**. |
+| **Description** | Free text, plus the quick texts below it (**Scheduled maintenance**, **Clogged nozzle**, **Hotend replacement**, …), each of which adds itself to the text. **Save description** saves it. |
+| **Events** | What the triggers saw: the event, its time, an HMS code and its text, the print (a link to it in the archive), the detector, the frame. |
+| **Maintenance done** | The printer's maintenance tasks. Tick the ones done during this downtime and **Mark done**: each resets its counter exactly as **Reset** on the Maintenance page does, and its history entry belongs to this record. A closed record resets them at the print hours of its end. A task marked done here cannot be taken back. |
+| **Parts used** | A [catalog](/features/spare-parts/) item, a **Quantity** and a **Note**, then **Add part**. Needs `spare_parts:update` as well. |
+| **Photos** | **Add photos** — PNG, JPEG or WebP, up to 20 MB each and 30 to a record — with a **Caption** each. |
+
+The record also shows its duration, the printer's print hours at the start, who opened it and who handled it last.
+
+### Not a downtime {#not-downtime}
+
+**Not downtime** takes a record out of the journal: a test, a false alarm, a stop that was part of the day. When the record holds an HMS event with a code, the dialog offers **And never open a record for this code again**, which puts the code on the farm's [list](#hms-codes). The **Show «not downtime»** filter brings such records back into view, and **It is a downtime** returns one to the journal.
+
+### Deleting a record {#deleting-a-record}
+
+**Delete record** needs the `maintenance:delete` permission. The record goes with its events, parts used and photos. The maintenance done in it stays in the maintenance history.
+
+---
+
+## :material-tag-multiple: Causes and HMS codes {#causes-and-hms-codes}
+
+The tab **Causes and HMS codes** holds the farm's two lists.
+
+### Causes {#causes}
+
+A cause is what a downtime is put down to. Ten come with BamDude, each in a category:
+
+| Category | Causes |
+|---|---|
+| Hotend and nozzle | Nozzle clog, Hotend replacement |
+| Extruder | Extruder grinding filament |
+| Motion | Belt or rod problem |
+| Bed and adhesion | Bed adhesion |
+| AMS and feed | AMS feed problem |
+| Electrics and board | Electrical fault |
+| Firmware and connection | Firmware or network |
+| Operator | Operator error |
+| Planned maintenance | Planned maintenance |
+
+There is also the category **Other**. **Add cause** needs `maintenance:create`; renaming a cause, its **Category**, **Planned** (a planned stop such as scheduled maintenance, counted apart from failures) and **Archive** need `maintenance:update`. A cause is archived, never deleted: the records that name it keep it. **Show archived** lists the archived ones, and **Restore** brings one back.
+
+### HMS codes that open no record {#hms-codes}
+
+A filament runout or a «device is busy» notice is part of a working day, not a stop. An HMS error whose code is on this list opens no record. A code is the full one — 16 hexadecimal digits for an HMS message, 8 for a print error — and `?` stands for any one digit, so `12??2?0000020001` is the filament runout of any AMS lite slot. Separators you type (`1200_2000_0002_0001`) are dropped.
+
+The list starts with the routine codes, marked **built in**: the filament runouts and empty slots of the AMS, AMS lite, AMS-HT and AMS 3H, «device is busy» and «MQTT command verification failed». A runout that also reports a fault (purging went wrong, say) is not on it and still opens a record. You can remove any code, built in or not; an update never brings a removed one back.
+
+Adding a code needs `maintenance:update`, removing one `maintenance:delete`.
+
+---
+
+## :material-send: From Telegram {#telegram}
+
+The [Telegram](/features/telegram-bot/) alert of a printer error, a failed print, an AI detection or a printer that went offline carries a row of buttons while the printer has an open record:
+
+- **Cause** — pick a category, then the cause.
+- **Description** — your next text message becomes the record's description, replacing the one it had; **Cancel** leaves it.
+- **Close downtime** — closes the record now.
+
+The row is shown to chats whose group holds `maintenance:update`, and every tap checks again that the journal is on, the record still exists and its printer is inside the chat's printers. Parts used and photos are added on the web.
+
+---
+
+## :material-shield-account: Permissions {#permissions}
+
+| Action | Permission |
+|---|---|
+| See the journal, a record and its photos | `maintenance:read` |
+| Open, edit, close and dismiss a record; assign a cause; mark tasks done; add and delete photos; edit causes; add an HMS code | `maintenance:update` |
+| Add a cause | `maintenance:create` |
+| Delete a record; remove an HMS code | `maintenance:delete` |
+| Add or remove a part used | `maintenance:update` and `spare_parts:update` |
+
+A user whose groups are limited to some printers sees only those printers' records. A record outlives its printer: deleting a printer closes its open record, and its records stay under the name it had, visible to users without a printer limit — as in the [maintenance history](/features/maintenance/#maintenance-history).
+
+The journal and its photos are part of the [backup](/features/backup/).
