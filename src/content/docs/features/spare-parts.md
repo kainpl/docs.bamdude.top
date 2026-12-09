@@ -30,7 +30,7 @@ An item is its group, its **Manufacturer** and its values of the group's charact
 
 **New item** asks for the **Group**, the **Manufacturer**, the values (the catalog suggests the ones already used) and the printer models the item fits, then **Find or add**:
 
-- when the catalog already has that item, it opens with **Already in the catalog: …**;
+- when the catalog already has that item, it opens with **Already in the catalog: …** — and when that item is archived, the notice says so and **Restore item** brings it back;
 - otherwise the item is added.
 
 An item with no models is **universal** — PTFE, grease, alcohol — and fits every printer. Once the item exists, its dialog edits the manufacturer, the values and the models, and adds:

@@ -19,7 +19,7 @@ With it on, **Maintenance** in the menu opens a second level:
 | **Downtime and repairs** | This journal. Its badge counts the closed records still without a cause | `maintenance:read` |
 | **Spare parts** | The [spare-parts catalog](/features/spare-parts/) | `spare_parts:read` |
 
-Switching it off hides both pages, and the triggers below stop writing. The records and the catalog stay, and show again when the switch goes back on.
+Switching it off hides both pages, and the triggers below open nothing. A record left open still closes when its printer prints again. The records and the catalog stay, and show again when the switch goes back on.
 
 ---
 
@@ -29,7 +29,7 @@ A record opens by itself when one of these happens:
 
 | Event | When |
 |---|---|
-| **HMS** | The printer raises an HMS error while it is not printing — a printer that keeps printing is not down. A code on the farm's list of [HMS codes that open no record](#hms-codes) opens nothing. When the HMS notification takes a camera snapshot, the snapshot becomes a photo of the record. |
+| **HMS** | The printer raises a serious HMS error while it is not printing — a printer that keeps printing is not down. A serious error raised while the printer was still printing opens the record when the printer pauses. A code on the farm's list of [HMS codes that open no record](#hms-codes) opens nothing. When the HMS notification takes a camera snapshot, the snapshot becomes a photo of the record. |
 | **Print failed** | A print ends failed. A print a person stopped — from BamDude or on the printer's screen — and a calibration print open nothing. |
 | **AI detection** | [Obico](/features/obico/) or [OctoEverywhere](/features/octoeverywhere/) detects a failure and its action pauses the print. A detection that only notifies opens nothing. The frame the detector judged becomes a photo of the record. |
 | **Maintenance mode** | The printer is put into Maintenance Mode on the **Printers** page. |
@@ -37,7 +37,7 @@ A record opens by itself when one of these happens:
 
 A printer has at most one open record. Whatever happens while it is open joins it as another event, so a nozzle clog that raises three HMS errors and fails the print is one record with four events.
 
-The record closes by itself when the printer prints again: a print starts or a paused print resumes, or the printer comes back online still printing. Leaving Maintenance Mode closes it as well.
+The record closes by itself when the printer prints again: a print starts or a paused print resumes, or the printer comes back online still printing. Leaving Maintenance Mode closes it as well. While the printer is in Maintenance Mode, a print started from its screen does not close the record.
 
 A record never takes a printer out of the queue. Only Maintenance Mode does that, as it always has.
 
@@ -79,15 +79,15 @@ Tick the records (the box in the header ticks the whole page), then **Assign cau
 | **Cause** | **Set cause** or **Change cause**. |
 | **Description** | Free text, plus the quick texts below it (**Scheduled maintenance**, **Clogged nozzle**, **Hotend replacement**, …), each of which adds itself to the text. **Save description** saves it. |
 | **Events** | What the triggers saw: the event, its time, an HMS code and its text, the print (a link to it in the archive), the detector, the frame. |
-| **Maintenance done** | The printer's maintenance tasks. Tick the ones done during this downtime and **Mark done**: each resets its counter exactly as **Reset** on the Maintenance page does, and its history entry belongs to this record. A closed record resets them at the print hours of its end. A task marked done here cannot be taken back. |
+| **Maintenance done** | The printer's maintenance tasks. Tick the ones done during this downtime and **Mark done**: each resets its counter exactly as **Reset** on the Maintenance page does, and its history entry belongs to this record. A closed record dates them at its end, with the print hours of its end; a task reset since then keeps its later reset, and the record still gets its history entry. A task already marked done in the record is not recorded again, and a task marked done here cannot be taken back. |
 | **Parts used** | A [catalog](/features/spare-parts/) item, a **Quantity** and a **Note**, then **Add part**. Needs `spare_parts:update` as well. |
-| **Photos** | **Add photos** — PNG, JPEG or WebP, up to 20 MB each and 30 to a record — with a **Caption** each. |
+| **Photos** | **Add photos** — PNG, JPEG or WebP, up to 20 MB each and 30 to a record — with a **Caption** each. The frames the triggers take stop at 10 to a record, so a record that keeps collecting errors leaves room for yours. |
 
 The record also shows its duration, the printer's print hours at the start, who opened it and who handled it last.
 
 ### Not a downtime {#not-downtime}
 
-**Not downtime** takes a record out of the journal: a test, a false alarm, a stop that was part of the day. When the record holds an HMS event with a code, the dialog offers **And never open a record for this code again**, which puts the code on the farm's [list](#hms-codes). The **Show «not downtime»** filter brings such records back into view, and **It is a downtime** returns one to the journal.
+**Not downtime** takes a record out of the journal: a test, a false alarm, a stop that was part of the day. An open record ends then, so the next stop opens a record of its own. When the record holds an HMS event with a code, the dialog offers **And never open a record for this code again**, which puts the code on the farm's [list](#hms-codes). The **Show «not downtime»** filter brings such records back into view, and **It is a downtime** returns one to the journal.
 
 ### Deleting a record {#deleting-a-record}
 
@@ -121,7 +121,7 @@ There is also the category **Other**. **Add cause** needs `maintenance:create`; 
 
 A filament runout or a «device is busy» notice is part of a working day, not a stop. An HMS error whose code is on this list opens no record. A code is the full one — 16 hexadecimal digits for an HMS message, 8 for a print error — and `?` stands for any one digit, so `12??2?0000020001` is the filament runout of any AMS lite slot. Separators you type (`1200_2000_0002_0001`) are dropped.
 
-The list starts with the routine codes, marked **built in**: the filament runouts and empty slots of the AMS, AMS lite, AMS-HT and AMS 3H, «device is busy» and «MQTT command verification failed». A runout that also reports a fault (purging went wrong, say) is not on it and still opens a record. You can remove any code, built in or not; an update never brings a removed one back.
+The list starts with the routine codes, marked **built in**: the filament runouts and empty slots of the AMS, AMS lite, AMS-HT and AMS 3H, «device is busy» and «MQTT command verification failed». A runout that also reports a fault (purging went wrong, say) is not on it and still opens a record. A code without a note shows the HMS catalogue's text of a code it matches — for a code with `?`, as an example. You can remove any code, built in or not; an update never brings a removed one back.
 
 Adding a code needs `maintenance:update`, removing one `maintenance:delete`.
 

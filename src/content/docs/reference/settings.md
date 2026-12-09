@@ -58,7 +58,7 @@ The source of truth is `backend/app/schemas/settings.py::AppSettings`. If a sett
 | Key | Default | Effect |
 |---|---|---|
 | `maintenance_confirm_reset` | `true` | A maintenance reset asks first and takes an optional comment. Off: **Reset** resets the task at once and the history entry has no comment. Set on the Maintenance page's **Settings** tab. |
-| `extended_maintenance_enabled` | `false` | **Extended maintenance**: the [downtime journal](/features/downtime/) and the [spare-parts catalog](/features/spare-parts/), under **Maintenance** in the menu. Off: both pages are hidden and nothing new is written to the journal; what it holds stays. Set on the Maintenance page's **Settings** tab. |
+| `extended_maintenance_enabled` | `false` | **Extended maintenance**: the [downtime journal](/features/downtime/) and the [spare-parts catalog](/features/spare-parts/), under **Maintenance** in the menu. Off: both pages are hidden and no record opens; one left open still closes when its printer prints again, and what the journal holds stays. Set on the Maintenance page's **Settings** tab. |
 
 ## :material-clock-outline: Print queue & dispatch
 

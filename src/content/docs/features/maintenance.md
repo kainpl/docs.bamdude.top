@@ -153,6 +153,8 @@ The **History** tab lists every reset, per printer or for all printers:
 | **Performed by** | The user, or the Telegram chat, at the reset |
 | **Notes** | The comment given with the reset |
 
+With [Extended maintenance](#extended-maintenance) on, a reset done in a downtime record carries a **Downtime record** link under its task.
+
 The history outlives what it records: deleting a printer, removing a task from a printer or deleting a custom type keeps its entries, with the names as they were. Renaming a printer or a task later does not rewrite them. Entries of a deleted printer appear under **All printers**; a user whose groups are limited to some printers sees only those printers' entries.
 
 **Cleaning up** needs the `maintenance:delete` permission. **Clear** deletes the entries older than a number of days (at least 1) — of the printer the tab is filtered to, or of every printer you can see — and the bin on a row deletes that one entry, each after a confirmation. The tasks stay as they are: their last reset does not change.
