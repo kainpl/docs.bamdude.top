@@ -696,10 +696,10 @@ Single-plate files don't render the gallery — one plate has nothing to page th
 ## :material-link-variant: Product & folder links
 
 - **Per-folder link** — linking a folder to one or more [products](/features/projects/#products) attaches every file inside to those products, and any file moved into that folder later inherits the same list.
-- **Per-file link** — each file row has its own link button that opens the same chip multi-select, independently of its folder.
+- **Per-file link** — each file row opens the same product picker for its own links.
 - **Many-to-many** — a file or folder can belong to several products at once, and a product can hold many files and folders. Linking is a *copy*, never a move: a file already linked to somebody else's product stays linked there too.
 - **What the link actually does** — the product gains a plate row for every plate of the file, and every object name on those plates resolves to a printed part of that product. Unlink the file and its plates go; the parts stay, because quantities belong to the product rather than to the file.
-- **Per-chip unlink** — the `×` on a chip removes that one association and leaves the rest alone.
+- **Unlink one product** — clear its checkbox and save.
 
 Files do not link to a project. An order names its **products**, and a print is filed under an order when it is started or queued — see [Filing a print under its order](/features/projects/#filing-a-print-under-its-order).
 
@@ -930,14 +930,14 @@ External folder scanning discovers: `.3mf`, `.gcode`, `.stl`, `.obj`, `.step`, `
 
 **Add to order…** in a file's menu or plate gallery opens the order-line dialog with the one-off-from-a-file tab and source already selected. From the gallery, the current plate is preselected too. Choose an active order; the action requires permission to update orders and read that library file. A file moved to Trash meanwhile is refused rather than attached silently.
 
-Right-click a folder (or use its three-dot menu) → **Link to products** to attach it to any number of [products](/features/projects/#products); the picker is a chip multi-select, so several products are chosen in one go. Every file row offers the same thing for a single file.
+Open **Link to products** from the folder or file menu to link it to one or more [products](/features/projects/#products). Use **Search by name, code or SKU** to search the whole catalog, and use the category filter when the catalog has categories. **Selected** shows every checked product regardless of the search and filters. The footer shows how many links will be added or removed.
 
 | Action | Where |
 |---|---|
 | **Link a folder** | Right-click on folder → "Link to products" |
-| **Add / drop a product** | Open the link dialog, toggle chips on/off, save |
-| **Remove one product** | Click the `×` on the relevant chip in the dialog |
-| **Remove all products** | Clear every chip in the dialog and save |
+| **Add / drop a product** | Open the link dialog, tick or clear checkboxes and select **Save** |
+| **Remove one product** | Clear its checkbox in **Selected** and select **Save** |
+| **Remove all products** | Clear every checkbox, select **Unlink from all products** and confirm |
 
 Linking a **folder** *merges* its list into the files inside: what the folder imposed before is taken away, what it imposes now is added, and a file's own direct link to some **other** product survives. Moving a **file** into a folder is a different statement and *replaces* that file's product list with the folder's — including clearing it when the destination is the root or belongs to no product.
 
