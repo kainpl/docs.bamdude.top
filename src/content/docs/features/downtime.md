@@ -107,7 +107,7 @@ The tab **Waits** lists them, newest first, 50 to a page:
 | **Reason** | With the HMS code and its text when a code named it |
 | **Start** | |
 | **Duration** | Of an open wait, up to now |
-| **Print** | The print that waited — a link to it in the archive |
+| **Print** | The print that waited — a link to it in the archive; a calibration print, which the archive does not list, shows its name only |
 | **Note** | |
 
 A `~` before a time means BamDude was not watching then — it started while the printer stood paused, or the printer left the pause while it was disconnected — and the time is when BamDude saw it.
