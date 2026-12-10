@@ -19,7 +19,7 @@ With it on, **Maintenance** in the menu opens a second level:
 | **Downtime and repairs** | This journal. Its badge counts the closed records still without a cause | `maintenance:read` |
 | **Spare parts** | The [spare-parts stock](/features/spare-parts/): what is on the shelf, its acts, its parts' service life and the catalog | `spare_parts:read` |
 
-Switching it off hides both pages, and the triggers below open nothing. A record left open still closes when its printer prints again. The records and the stock stay, and show again when the switch goes back on.
+Switching it off hides both pages, and the triggers below open nothing — no record and no [wait](#waits). A record left open still closes when its printer prints again. The records and the stock stay, and show again when the switch goes back on.
 
 ---
 
@@ -31,9 +31,11 @@ A record opens by itself when one of these happens:
 |---|---|
 | **HMS** | The printer raises a serious HMS error while it is not printing — a printer that keeps printing is not down. A serious error raised while the printer was still printing opens the record when the printer pauses. A code on the farm's list of [HMS codes that open no record](#hms-codes) opens nothing. When the HMS notification takes a camera snapshot, the snapshot becomes a photo of the record. |
 | **Print failed** | A print ends failed. A print a person stopped — from BamDude or on the printer's screen — and a calibration print open nothing. |
-| **AI detection** | [Obico](/features/obico/) or [OctoEverywhere](/features/octoeverywhere/) detects a failure and its action pauses the print. A detection that only notifies opens nothing. The frame the detector judged becomes a photo of the record. |
+| **AI detection** | [Obico](/features/obico/) or [OctoEverywhere](/features/octoeverywhere/) detects a failure and its action pauses the print. A detection that only notifies opens nothing. The frame the detector judged becomes a photo of the record. The printer's own detection opens a record too when it pauses the print — spaghetti, a first-layer defect, a foreign object on the plate — with the detector **The printer itself**, the code and its text; the list of [HMS codes that open no record](#hms-codes) does not apply to it. |
 | **Maintenance mode** | The printer is put into Maintenance Mode on the **Printers** page. |
 | **Offline** | The printer drops off the network mid-print and stays off as long as the offline notification waits. The record starts at the moment it dropped. |
+
+A pause that is no fault — the filament ran out, the door opened, a person paused the print — opens no record: it is a [wait](#waits).
 
 A printer has at most one open record. Whatever happens while it is open joins it as another event, so a nozzle clog that raises three HMS errors and fails the print is one record with four events.
 
@@ -73,6 +75,49 @@ Tick the records (the box in the header ticks the whole page), then **Assign cau
 
 ---
 
+## :material-timer-sand: Waits {#waits}
+
+A printer that has work but waits for a person stands too, though nothing is broken: the filament ran out mid-print, the door opened, someone paused the print, or a job waits for the plate to be cleared. BamDude writes such a stop down as a wait, apart from the records, so the time the farm stood has a reason even when it was no fault.
+
+A wait opens by itself when:
+
+- a print pauses and the printer has no open record;
+- a job in the printer's queue waits for the **Clear Plate** confirmation after the previous print. A plate left uncleared with no job waiting for it — a printer left for the night — is no wait.
+
+It closes when the print goes on or ends, when the plate is cleared or no job waits for it any more, and when a record opens: an incident that starts during a wait ends the wait at that moment, so a stretch is counted as one or the other, never both. A pause over a serious HMS error opens a record, not a wait. A wait shorter than a minute is dropped when it closes. A printer has at most one open wait.
+
+| Reason | When |
+|---|---|
+| **Filament ran out** | The pause came with a filament runout — of an AMS slot or of the external spool |
+| **Door open** | The printer paused because its door was opened |
+| **Pause in the file** | The sliced file pauses at this layer |
+| **Paused by a person** | Someone paused the print, from BamDude or on the printer's screen — the printer does not tell the two apart |
+| **Plate check** | The printer's check of the plate before the print stopped it |
+| **Printer message** | An HMS code BamDude has no reason for; the list shows the code and its text |
+| **Unknown** | The printer gave nothing BamDude can read |
+| **Plate not cleared** | A job waits for the plate to be cleared |
+
+The reason is what BamDude saw when the wait opened, and it stays.
+
+The tab **Waits** lists them, newest first, 50 to a page:
+
+| Column | |
+|---|---|
+| **Printer** | The printer, by the name it had when the wait opened |
+| **Reason** | With the HMS code and its text when a code named it |
+| **Start** | |
+| **Duration** | Of an open wait, up to now |
+| **Print** | The print that waited — a link to it in the archive |
+| **Note** | |
+
+A `~` before a time means BamDude was not watching then — it started while the printer stood paused, or the printer left the pause while it was disconnected — and the time is when BamDude saw it.
+
+The filters: **Printer**, **Reason**, **From** / **To** (whole days, both included) and **Show «not counted»**.
+
+With `maintenance:update`, the pencil on a row opens the wait. **Not counted** keeps it in the list and counts it in no figure — a test, a pause that was part of the job; a **Note** says why. The start, the end and the reason are what BamDude saw and are not edited, and a wait is never deleted.
+
+---
+
 ## :material-chart-bar: Statistics {#statistics}
 
 The tab **Statistics** sums the journal up for a period. **From** / **To** are whole days, both included; left empty, the period is all time up to now. **Group by** lays the rows out **By printer**, **By model** or **By cause**, the longest downtime first, and the row **Farm** under them is the whole farm of the printers you can see.
@@ -88,6 +133,18 @@ The tab **Statistics** sums the journal up for a period. **From** / **To** are w
 | **Repair cost** | What the [acts](/features/spare-parts/#acts) **For a repair** and **Installation** dated in the period cost: by the act's printer, or by cause by the cause of the act's record. A reversed act is not counted. Shown only to someone who holds `spare_parts:read` as well |
 
 Records marked [not downtime](#not-downtime) count nowhere. **By cause**, a stop whose overlapping records name two causes counts under each. A figure that cannot be known shows **–**: a cause has no print hours of its own, so its **Between failures** takes the farm's print hours over its failures, and a deleted printer's records stay under the name it had (**By model**, in the row **Deleted printers**), without print hours. **Farm** is counted on its own, not added up from the rows above it: an act of no printer, or by cause of no record, adds to it alone. A user whose groups are limited to some printers sees the figures of those printers only, **Farm** included: no deleted printer's records or prints.
+
+### The waits block {#wait-statistics}
+
+Below the records, the block **Waits** counts the [waits](#waits) of the same period, grouped the same way — **By cause** lays them out by reason:
+
+| Column | What it counts |
+|---|---|
+| **Waits** | The waits that started in the period |
+| **Wait, h** | The time inside the period the waits cover. An open wait counts up to now |
+| **Stood in all, h** | The records and the waits together, an overlap counted once: the whole time the printer stood. A reason row leaves it empty; **Farm** always has it |
+
+Waits marked **Not counted** and records marked not downtime count nowhere. Failures, mean repair, between failures and the journal's «without cause» never see a wait.
 
 ---
 
@@ -163,13 +220,13 @@ The row is shown to chats whose group holds `maintenance:update`, and every tap 
 
 | Action | Permission |
 |---|---|
-| See the journal, its statistics, a record and its photos | `maintenance:read` |
+| See the journal, the waits, the statistics, a record and its photos | `maintenance:read` |
 | See the repair cost in the statistics | `maintenance:read` and `spare_parts:read` |
-| Open, edit, close and dismiss a record; assign a cause; mark tasks done; add and delete photos; edit causes; add an HMS code | `maintenance:update` |
+| Open, edit, close and dismiss a record; assign a cause; mark tasks done; add and delete photos; edit causes; add an HMS code; mark a wait not counted and write its note | `maintenance:update` |
 | Add a cause | `maintenance:create` |
 | Delete a record; remove an HMS code | `maintenance:delete` |
 | Write off for a repair or install a part from a record; remove a part noted before the stock | `maintenance:update` and `spare_parts:update` |
 
-A user whose groups are limited to some printers sees only those printers' records. A record outlives its printer: deleting a printer closes its open record, and its records stay under the name it had, visible to users without a printer limit — as in the [maintenance history](/features/maintenance/#maintenance-history).
+A user whose groups are limited to some printers sees only those printers' records and waits. A record outlives its printer: deleting a printer closes its open record and its open wait, and its records and waits stay under the name it had, visible to users without a printer limit — as in the [maintenance history](/features/maintenance/#maintenance-history).
 
-The journal and its photos are part of the [backup](/features/backup/).
+The journal, its waits and its photos are part of the [backup](/features/backup/).
