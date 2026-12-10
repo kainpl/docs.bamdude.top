@@ -84,7 +84,7 @@ A wait opens by itself when:
 - a print pauses and the printer has no open record;
 - a job in the printer's queue waits for the **Clear Plate** confirmation after the previous print. A plate left uncleared with no job waiting for it — a printer left for the night — is no wait.
 
-It closes when the print goes on or ends, when the plate is cleared or no job waits for it any more, and when a record opens: an incident that starts during a wait ends the wait at that moment, so a stretch is counted as one or the other, never both. A pause over a serious HMS error opens a record, not a wait. A wait shorter than a minute is dropped when it closes. A printer has at most one open wait.
+It closes when the print goes on or ends, when the plate is cleared or no job waits for it any more, and when a record opens: an incident that starts during a wait ends the wait at that moment, so a stretch is counted as one or the other, never both. A pause over a serious HMS error opens a record, not a wait. A record a person closes, or marks [not downtime](#not-downtime), while the printer still stands paused — a false alarm of the printer's own detection, say — leaves the rest of the pause a wait: it starts where the record ends and goes on until the print does. A wait shorter than a minute is dropped when it closes. A printer has at most one open wait.
 
 | Reason | When |
 |---|---|
@@ -164,7 +164,7 @@ The record also shows its duration, the printer's print hours at the start, who 
 
 ### Not a downtime {#not-downtime}
 
-**Not downtime** takes a record out of the journal: a test, a false alarm, a stop that was part of the day. An open record ends then, so the next stop opens a record of its own. When the record holds an HMS event with a code, the dialog offers **And never open a record for this code again**, which puts the code on the farm's [list](#hms-codes). The **Show «not downtime»** filter brings such records back into view, and **It is a downtime** returns one to the journal.
+**Not downtime** takes a record out of the journal: a test, a false alarm, a stop that was part of the day. An open record ends then, so the next stop opens a record of its own; if the printer still stands paused, the rest of the pause is a [wait](#waits). When the record holds an HMS event with a code, the dialog offers **And never open a record for this code again**, which puts the code on the farm's [list](#hms-codes). The **Show «not downtime»** filter brings such records back into view, and **It is a downtime** returns one to the journal.
 
 ### Deleting a record {#deleting-a-record}
 
