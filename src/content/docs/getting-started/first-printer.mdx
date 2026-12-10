@@ -69,14 +69,21 @@ You can add a printer two ways: let BamDude **auto-discover** it on the LAN
    up. Pick **Custom subnet…** to reveal a **CIDR** field, enter the
    printer's subnet (e.g. `10.1.1.0/24`), and BamDude runs an active
    **unicast scan** of that range instead of SSDP. The last custom subnet
-   you entered is remembered for next time.
+   you entered is remembered for next time. The scan covers the whole
+   range, up to a `/20` (4094 addresses, a couple of minutes); a wider
+   range is refused with the reason, so enter the part of the network
+   the printers are in.
 
     :::caution[Ports must be reachable across the boundary]
     A cross-subnet scan only finds a printer if the **FTP (990)** and
     **MQTT (8883)** ports are routable from the server to the printer's
     segment. Open them on any firewall / router ACL between the two
     networks first — otherwise the printer stays invisible even with
-    the correct CIDR.
+    the correct CIDR. With **UDP 2021** open as well, the scan reads the
+    printer's name and serial; without it the printer is listed by its
+    address and the serial is typed by hand. Once the printer is added,
+    file transfers and the camera need more — see
+    [Network requirements](/getting-started/installation/#network-requirements).
     :::
 
 4. Click your printer in the result list. BamDude pre-fills **IP** and

@@ -381,9 +381,11 @@ The TLS handshake with the printer's file-transfer server failed after the print
 
 The control connection (MQTT 8883) repeatedly disconnects and reconnects — usually a weak network path or a partially blocked port. Check the Wi-Fi signal at the printer, prefer a wired connection, and make sure port 8883 is reliably reachable.
 
-### Camera RTSPS port 322
+### Camera port 322 or 6000 { #camera-rtsps-port-322 }
 
-The live camera could not be reached on port RTSPS 322. The port is blocked, or the camera / LAN liveview is off on the printer. Enable the camera and LAN liveview on the printer and make sure port 322 is not blocked. This does not affect printing.
+The live camera could not be reached on its port: RTSPS 322 on the X1, X2, H2, H3, P2 and P3, port 6000 on the A1 and P1. The port is blocked, or the camera / LAN liveview is off on the printer. Enable the camera and LAN liveview on the printer and make sure the port is not blocked. This does not affect printing.
+
+Before a printer is saved, the **Connection Diagnostic** probes the port of the model picked in the form. With no model picked it tries both ports and names the one that answered.
 
 ### Store sent files on external storage
 

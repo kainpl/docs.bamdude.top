@@ -399,7 +399,19 @@ sudo systemctl start bamdude
 | Port | Protocol | Purpose |
 |------|----------|---------|
 | 8883 | MQTT/TLS | Live state, control commands |
-| 990 | FTPS | 3MF upload, archive download |
+| 990 | FTPS | 3MF upload, archive download (the session) |
+| chosen by the printer | FTPS data | The data connection of each file transfer |
+| 322 | RTSPS | Camera of the X1, X2, H2, H3, P2 and P3 |
+| 6000 | TCP/TLS | Camera of the A1 and P1 |
+| 2021 | UDP | Subnet scan: asks a printer it found for its name and serial |
+
+File transfers run in passive mode: for each one the printer names the port of its data connection, inside the encrypted session, so a firewall cannot learn it. Where a firewall or router ACL stands between BamDude and the printers, allow all TCP from the BamDude host to the printers, not the listed ports alone. Devices on one Wi-Fi network reach each other only when the access point does not isolate its clients (*AP isolation*, *client isolation*, a guest network): with isolation on, BamDude finds no printer and every port above reads as unreachable.
+
+**Inbound to BamDude from your printers:**
+
+| Port | Protocol | Purpose |
+|------|----------|---------|
+| 2021 | UDP (broadcast, multicast) | Printers announce themselves (SSDP); **Discover Printers on Network** listens for it. It reaches BamDude only from its own network segment. |
 
 **Inbound to BamDude** (browser / slicer / Telegram → BamDude):
 
