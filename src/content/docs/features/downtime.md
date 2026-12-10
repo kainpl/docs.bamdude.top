@@ -65,7 +65,7 @@ The filters: **State** (All / Open / Closed), **Printer**, **Without cause only*
 
 A printer has one open record at most: when you open a second one for a printer that already has one, BamDude takes you to the open record instead.
 
-When a printer itself asks for maintenance on its screen, **Record the maintenance** on the [Maintenance page](/features/maintenance/#printer-reminders) opens this form with the printer fixed, the cause **Planned maintenance** and the reminder's text as the description, and takes you to the record once it is created. The reminder becomes the record's first event, **The printer asked for maintenance**. Once the printer no longer shows the reminder, the record is refused: **The printer does not ask for this maintenance now**.
+When a printer itself asks for maintenance on its screen, **Record the maintenance** on the [Maintenance page](/features/maintenance/#printer-reminders) opens this form with the printer fixed, the cause **Planned maintenance** and the reminder's text as the description, and takes you to the record once it is created. The reminder becomes the record's first event, **The printer asked for maintenance**; if the printer has an open record already, the reminder is added to that one and you are taken there. Once the printer no longer shows the reminder, the record is refused: **The printer does not ask for this maintenance now**.
 
 ### One cause for several records {#bulk-cause}
 
@@ -75,7 +75,7 @@ Tick the records (the box in the header ticks the whole page), then **Assign cau
 
 ## :material-chart-bar: Statistics {#statistics}
 
-The tab **Statistics** sums the journal up for a period. **From** / **To** are whole days, both included; left empty, the period is all time up to now. **Group by** lays the rows out **By printer**, **By model** or **By cause**, the longest downtime first, and the row **Farm** under them is the whole farm.
+The tab **Statistics** sums the journal up for a period. **From** / **To** are whole days, both included; left empty, the period is all time up to now. **Group by** lays the rows out **By printer**, **By model** or **By cause**, the longest downtime first, and the row **Farm** under them is the whole farm of the printers you can see.
 
 | Column | What it counts |
 |---|---|
@@ -87,7 +87,7 @@ The tab **Statistics** sums the journal up for a period. **From** / **To** are w
 | **Between failures, h** | MTBF: print hours per failure. Empty with no failure or no printing |
 | **Repair cost** | What the [acts](/features/spare-parts/#acts) **For a repair** and **Installation** dated in the period cost: by the act's printer, or by cause by the cause of the act's record. A reversed act is not counted. Shown only to someone who holds `spare_parts:read` as well |
 
-Records marked [not downtime](#not-downtime) count nowhere. **By cause**, a stop whose overlapping records name two causes counts under each. A figure that cannot be known shows **–**: a cause has no print hours of its own, so its **Between failures** takes the farm's print hours over its failures, and a deleted printer's records stay under the name it had, without print hours. **Farm** is counted on its own, not added up from the rows above it: an act of no printer, or by cause of no record, adds to it alone. A user whose groups are limited to some printers sees the figures of those printers only, **Farm** included.
+Records marked [not downtime](#not-downtime) count nowhere. **By cause**, a stop whose overlapping records name two causes counts under each. A figure that cannot be known shows **–**: a cause has no print hours of its own, so its **Between failures** takes the farm's print hours over its failures, and a deleted printer's records stay under the name it had (**By model**, in the row **Deleted printers**), without print hours. **Farm** is counted on its own, not added up from the rows above it: an act of no printer, or by cause of no record, adds to it alone. A user whose groups are limited to some printers sees the figures of those printers only, **Farm** included: no deleted printer's records or prints.
 
 ---
 
