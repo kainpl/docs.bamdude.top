@@ -141,7 +141,7 @@ There is also the category **Other**. **Add cause** needs `maintenance:create`; 
 
 A filament runout or a «device is busy» notice is part of a working day, not a stop. An HMS error whose code is on this list opens no record. A code is the full one — 16 hexadecimal digits for an HMS message, 8 for a print error — and `?` stands for any one digit, so `12??2?0000020001` is the filament runout of any AMS lite slot. Separators you type (`1200_2000_0002_0001`) are dropped.
 
-The list starts with the routine codes, marked **built in**: the filament runouts and empty slots of the AMS, AMS lite, AMS-HT and AMS 3H, «device is busy» and «MQTT command verification failed». A runout that also reports a fault (purging went wrong, say) is not on it and still opens a record. A code without a note shows the HMS catalogue's text of a code it matches — for a code with `?`, as an example. You can remove any code, built in or not; an update never brings a removed one back.
+The list starts with the routine codes, marked **built in**: the filament runouts and empty slots of the AMS, AMS lite, AMS-HT and AMS 3H, an external spool that has run out, is empty or is reported as tangled or jammed (an A1 reports the end of its reel that way), «device is busy» and «MQTT command verification failed». A runout that also reports a fault (purging went wrong, say) and a failed feed from the AMS are not on it and still open a record. A code without a note shows the HMS catalogue's text of a code it matches — for a code with `?`, as an example. You can remove any code, built in or not; an update never brings a removed one back.
 
 Adding a code needs `maintenance:update`, removing one `maintenance:delete`.
 
