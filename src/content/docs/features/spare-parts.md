@@ -54,6 +54,8 @@ Every change of the stock is an act with its own code, `SA-0042`. An act is neve
 
 The **Acts** tab lists them newest first, with the item names under each code. **Kind**, **From**, **To** and **Find an act by its code** narrow the list. Click a code to open the act: its date, who made it, the printer, the downtime record, the supplier or the person the parts went to, the amount, the note, and a line per item with its part, its batch, the quantity and the amount. An act that reverses another, or was reversed, links to it.
 
+An installation that took a part straight from another printer reads **Move**, and its act names the printer under **From printer**. A printer outside your printers is not named there: it reads **A printer outside your printers**. The **Kind** filter lists moves under **Installation**.
+
 ### Receipt {#receipt}
 
 **Receipt** on the Stock tab records what came in: the **Date**, the **Supplier**, a **Note**, and a row per item with a **Quantity** and a **Unit price**. Each row becomes a batch at its own price. A price is required in every row — 0 is a price too — and cannot be negative. **New item** on an empty row adds an item to the catalog without leaving the receipt; **Add a row** adds the next one.
@@ -81,13 +83,17 @@ A part that is used up is written off by **Quantity**, taken from the oldest bat
 
 An item can be left out of the count with the button on its row. What was found needs a **Unit price of what was found**, filled in with the item's last receipt price. **Record the count** writes the difference as one Inventory act: a shortage leaves the oldest batches first, a missing part is retired, a surplus comes in as a new batch.
 
-If the stock changed while the count was open, the count is refused: the rows show what is there now, and you count again.
+**Counted** starts at exactly what the stock holds, so a row you leave as it is records no difference. The count keeps the stock each row showed when it was opened, even while the stock is read again in the background.
+
+If the stock of some rows changed while the count was open, the count is refused: those rows are read again, show what is there now with the mark **Changed since it was shown**, and are counted again. The other rows keep what you entered.
 
 ### Reversing an act {#reversal}
 
-A **Receipt**, **Installation**, **For a repair**, **Issue**, **Loss** or **Inventory** act has **Reverse** for those who hold `spare_parts:manage`. Give **Why the act is reversed** and **Reverse the act**: a Reversal act undoes it, and the act itself stays, marked as reversed.
+A **Receipt**, **Installation**, **For a repair**, **Issue**, **Loss** or **Inventory** act has **Reverse** for those who hold `spare_parts:manage`; an act of a downtime record needs `maintenance:update` as well. Give **Why the act is reversed** and **Reverse the act**: a Reversal act undoes it, and the act itself stays, marked as reversed.
 
-An act is reversed once, and only while what it did is still in the stock. A receipt or an inventory whose parts have been used since, or an installation whose part has been moved since or came from no stock, is refused — correct it with a new act. **Return to stock**, **Retired**, **Installed before tracking** and a **Reversal** are not reversed.
+An act is reversed once, and only while what it did is still in the stock; **Reverse** is offered only then. A receipt or an inventory whose parts have been used since, or an installation whose part has been moved since or came from no stock, cannot be reversed — correct it with a new act. An inventory that found the stock as it was changed nothing and is not reversed. **Return to stock**, **Retired**, **Installed before tracking** and a **Reversal** are not reversed.
+
+Reversing an installation that replaced another part undoes the replacement too: the new part goes back to the stock, and the replaced part goes back to its place, as if it had never been taken off — off the shelf, off the other printer it was sent to, or out of retirement. That holds while nothing has touched the replaced part since; once it has been moved, installed or written off, the reversal is refused.
 
 ---
 
@@ -95,7 +101,7 @@ An act is reversed once, and only while what it did is still in the stock. A rec
 
 A part of a group marked **Installed in a printer** — a hotend, a nozzle — is tracked one by one: each has its code and a state, **new**, **installed**, **used** or **retired**.
 
-On the [Maintenance](/features/maintenance/) page, a printer's card, opened, lists **Parts on the printer**: each part with its place, the day it went on, and its hours — **… h here · … h in total**. The hours are the printer's print hours: here, since the part went on; in total, the hours it had before plus every printer it has worked on.
+On the [Maintenance](/features/maintenance/) page, a printer's card, opened, lists **Parts on the printer**: each part with its place, the day it went on, and its hours — **… h here · … h in total**. The hours are the printer's print hours: here, since the part went on; in total, the hours it had before plus every printer it has worked on. Correcting a printer's total hours — on the Maintenance page or in the bot — leaves its parts' hours as they are: a part counts only the hours the printer printed while it was on.
 
 ### Install {#install}
 
@@ -196,8 +202,8 @@ When you pick a part for a printer whose model the item does not list, and you h
 |---|---|
 | `spare_parts:read` | See the stock, the acts, the catalog, an item's page, the parts on a printer and the **Spare parts** menu entry |
 | `spare_parts:update` | Receipt, write-off, inventory; install, remove and record a part installed before tracking; edit a part's label; add an item through **Find or add**. An act that names a downtime record needs `maintenance:update` as well |
-| `spare_parts:manage` | Create and edit groups and their characteristics; edit and archive items; reverse an act |
+| `spare_parts:manage` | Create and edit groups and their characteristics; edit and archive items; reverse an act — one of a downtime record needs `maintenance:update` as well |
 
 On a new farm, **Administrators** hold all three, **Operators** read and update, **Viewers** read. On an existing farm, the update gives every group that holds `maintenance:update` read and update, and every group that holds `maintenance:read` read; Administrators get all three.
 
-A user whose groups are limited to some printers sees the acts and parts of those printers, and the acts of no printer — a receipt, an inventory. A part on another printer shows on its item's page as **on a printer outside your printers**.
+A user whose groups are limited to some printers sees the acts and parts of those printers, and the acts of no printer — a receipt, an inventory. The acts of a deleted printer are not shown to them. A part on another printer shows on its item's page as **on a printer outside your printers**, and an act whose reversal would reach such a printer cannot be reversed by them.
