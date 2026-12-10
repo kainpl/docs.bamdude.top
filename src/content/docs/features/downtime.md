@@ -79,15 +79,15 @@ The tab **Statistics** sums the journal up for a period. **From** / **To** are w
 
 | Column | What it counts |
 |---|---|
-| **Failures** | The records that started in the period and are not planned. A cause marked **Planned** makes its records planned; a record without a cause counts as a failure |
-| **Downtime, h** | Each record's time inside the period, planned or not. An open record counts up to now |
+| **Failures** | The stops that started in the period and are not planned. A cause marked **Planned** makes its records planned; a record without a cause counts as a failure. Records of one printer that overlap — a record backdated beside the one BamDude opened — are one stop |
+| **Downtime, h** | The time inside the period the printer's records cover, planned or not, an overlap counted once. An open record counts up to now |
 | **Planned, h** | The planned records' part of that time |
-| **Mean repair, h** | MTTR: the mean full duration of the period's failures that are closed |
+| **Mean repair, h** | MTTR: the mean full duration of the period's failures whose records are all closed |
 | **Print hours** | The hours printed in the period, counted as the [Stats](/features/stats/) page counts them |
 | **Between failures, h** | MTBF: print hours per failure. Empty with no failure or no printing |
 | **Repair cost** | What the [acts](/features/spare-parts/#acts) **For a repair** and **Installation** dated in the period cost: by the act's printer, or by cause by the cause of the act's record. A reversed act is not counted. Shown only to someone who holds `spare_parts:read` as well |
 
-Records marked [not downtime](#not-downtime) count nowhere. A figure that cannot be known shows **–**: a cause has no print hours of its own, so its **Between failures** takes the farm's print hours over its failures, and a deleted printer's records stay under the name it had, without print hours. **Farm** is counted on its own, not added up from the rows above it: an act of no printer, or by cause of no record, adds to it alone. A user whose groups are limited to some printers sees the figures of those printers only, **Farm** included.
+Records marked [not downtime](#not-downtime) count nowhere. **By cause**, a stop whose overlapping records name two causes counts under each. A figure that cannot be known shows **–**: a cause has no print hours of its own, so its **Between failures** takes the farm's print hours over its failures, and a deleted printer's records stay under the name it had, without print hours. **Farm** is counted on its own, not added up from the rows above it: an act of no printer, or by cause of no record, adds to it alone. A user whose groups are limited to some printers sees the figures of those printers only, **Farm** included.
 
 ---
 
