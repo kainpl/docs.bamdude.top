@@ -3,12 +3,13 @@ title: "Spare Parts"
 description: "The farm's spare-parts stock: what came in and at what price, what went where, the parts on each printer and their hours"
 ---
 
-With **Extended maintenance** switched on (see [Turning it on](/features/downtime/#turning-it-on)), **Maintenance → Spare parts** keeps the farm's stock of spare parts: nozzles, hotends, belts, PTFE tube, grease. It has three tabs:
+With **Extended maintenance** switched on (see [Turning it on](/features/downtime/#turning-it-on)), **Maintenance → Spare parts** keeps the farm's stock of spare parts: nozzles, hotends, belts, PTFE tube, grease. It has four tabs:
 
 | Tab | What it holds |
 |---|---|
 | **Stock** | What is on the shelf, its value, and what has fallen below its minimum |
 | **Acts** | Every change of the stock, one act at a time |
+| **Service life** | How long the parts of each item that goes on a printer last |
 | **Catalog** | The [groups](#groups) and [items](#items): what parts exist and which printers they fit |
 
 Nothing changes the stock except an [act](#acts). A [downtime record](/features/downtime/) takes the parts of a repair through acts as well, and shows what they cost.
@@ -103,6 +104,8 @@ A part of a group marked **Installed in a printer** — a hotend, a nozzle — i
 
 On the [Maintenance](/features/maintenance/) page, a printer's card, opened, lists **Parts on the printer**: each part with its place, the day it went on, and its hours — **… h here · … h in total**. The hours are the printer's print hours: here, since the part went on; in total, the hours it had before plus every printer it has worked on. Correcting a printer's total hours — on the Maintenance page or in the bot — leaves its parts' hours as they are: a part counts only the hours the printer printed while it was on.
 
+Under them, **Last replaced** names, for each group of parts that are used up — a belt, grease — the last [write-off for a repair](#write-off) on this printer: the group, the item, the day, the quantity, and the act, which opens on a click. A reversed act does not count.
+
 ### Install {#install}
 
 **Install** asks for the part — the items that fit the printer are listed first — and **Which part**: a new one, the oldest in stock, or a used one with its hours. **Place** says where on the printer it goes, suggesting the places already used there.
@@ -127,17 +130,34 @@ A deleted printer's parts return to the stock, used, through a Return act.
 
 ---
 
+## :material-timer-sand: Service life {#service-life}
+
+The tab **Service life** lists each item of a group marked **Installed in a printer**, the longest-lived first:
+
+| Column | |
+|---|---|
+| **Retired** | Its parts that wore out: taken off a printer with **Retired** as where they went — through [Remove](#remove) or as a replaced part |
+| **Mean life, h** | The mean of those parts' hours in total: before tracking plus every printer they worked on. Empty while none has worn out |
+| **On printers now** | Its parts installed now |
+
+A part lost or issued from the shelf, or missing at an inventory, did not wear out on a printer and is not counted. Two manufacturers' nozzles of one group, side by side, show which lasts longer. **Search the items** and the **Group** filter narrow the list; click an item to open [its page](#item-page). The tab counts the parts of every printer, for a user limited to some printers too: it names no printer.
+
+---
+
 ## :material-file-cabinet: An item's page {#item-page}
 
 Click an item in the stock to open its page:
 
 | Part | What it shows |
 |---|---|
+| **Service life** | Under the name, for a part installed in a printer: **Mean life: … h, … retired**, or **No part of it has worn out yet** — as on the [Service life](#service-life) tab |
 | **Batches** | Each receipt of the item: **Received**, **Came**, **Left**, **Unit price** and its **Act** |
 | **Parts** | For a part installed in a printer: each **Part** with its **Label**, **State**, **Hours** and **Where** — a printer and place, or **on a printer outside your printers** |
 | **Acts of the item** | The acts journal of this item alone |
 
 A label is edited on the part's row and saved with Enter. **Write off** opens the [write-off](#write-off).
+
+A part's code opens **History of …**: each printer the part has been on, newest first, with its **Place**, **Installed**, **Removed** — or **On it now** — its **Hours** there and **Why it came off**. What BamDude wrote reads **Replaced**, **Printer deleted** or **Installation reversed**; a reason a person gave is shown as typed. A printer outside your printers is left out.
 
 ---
 
@@ -200,7 +220,7 @@ When you pick a part for a printer whose model the item does not list, and you h
 
 | Permission | Allows |
 |---|---|
-| `spare_parts:read` | See the stock, the acts, the catalog, an item's page, the parts on a printer and the **Spare parts** menu entry |
+| `spare_parts:read` | See the stock, the acts, the service life, the catalog, an item's page and a part's history, the parts on a printer and the **Spare parts** menu entry |
 | `spare_parts:update` | Receipt, write-off, inventory; install, remove and record a part installed before tracking; edit a part's label; add an item through **Find or add**. An act that names a downtime record needs `maintenance:update` as well |
 | `spare_parts:manage` | Create and edit groups and their characteristics; edit and archive items; reverse an act — one of a downtime record needs `maintenance:update` as well |
 

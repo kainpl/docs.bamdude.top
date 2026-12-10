@@ -177,7 +177,13 @@ The **Extended maintenance** switch on the **Settings** tab (off by default, for
 
 A downtime record can mark this printer's tasks done: each resets exactly as **Reset** here does, and its history entry belongs to the record.
 
-With `spare_parts:read`, a printer's card on the **Status** tab, opened, also lists the [parts on the printer](/features/spare-parts/#installed) with their hours, and **Install**, **Remove** and **Installed before tracking** with `spare_parts:update`.
+With `spare_parts:read`, a printer's card on the **Status** tab, opened, also lists the [parts on the printer](/features/spare-parts/#installed) with their hours and the last replacement of each part that is used up, and **Install**, **Remove** and **Installed before tracking** with `spare_parts:update`.
+
+### The printer asks {#printer-reminders}
+
+Some printers remind you of their own maintenance on their screen — «Carbon rods need cleaning now», «Linear rods need cleaning and lubrication now». With **Extended maintenance** on, BamDude shows such a reminder where it belongs: the task it concerns is marked **The printer asks**, with the printer's text in the hint, and the printer's card, opened, lists **The printer asks for maintenance** — each reminder with the tasks it concerns, or **No task of this printer is about it**.
+
+**Record the maintenance**, with `maintenance:update`, opens a [downtime record](/features/downtime/#a-record-by-hand) for the printer, prefilled with the cause **Planned maintenance** and the reminder's text, and takes you to it; mark the tasks done there. The printer clears its reminder only when the maintenance is confirmed on its own screen, so BamDude leaves a task's due state as it is: resetting the task here does not take the reminder away, and the reminder does not make the task due.
 
 ---
 

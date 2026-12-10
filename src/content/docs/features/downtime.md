@@ -17,7 +17,7 @@ With it on, **Maintenance** in the menu opens a second level:
 |---|---|---|
 | **Overview** | The [Maintenance Tracker](/features/maintenance/) as before | `maintenance:read` |
 | **Downtime and repairs** | This journal. Its badge counts the closed records still without a cause | `maintenance:read` |
-| **Spare parts** | The [spare-parts stock](/features/spare-parts/): what is on the shelf, its acts and the catalog | `spare_parts:read` |
+| **Spare parts** | The [spare-parts stock](/features/spare-parts/): what is on the shelf, its acts, its parts' service life and the catalog | `spare_parts:read` |
 
 Switching it off hides both pages, and the triggers below open nothing. A record left open still closes when its printer prints again. The records and the stock stay, and show again when the switch goes back on.
 
@@ -65,9 +65,29 @@ The filters: **State** (All / Open / Closed), **Printer**, **Without cause only*
 
 A printer has one open record at most: when you open a second one for a printer that already has one, BamDude takes you to the open record instead.
 
+When a printer itself asks for maintenance on its screen, **Record the maintenance** on the [Maintenance page](/features/maintenance/#printer-reminders) opens this form with the printer fixed, the cause **Planned maintenance** and the reminder's text as the description, and takes you to the record once it is created. The reminder becomes the record's first event, **The printer asked for maintenance**. Once the printer no longer shows the reminder, the record is refused: **The printer does not ask for this maintenance now**.
+
 ### One cause for several records {#bulk-cause}
 
 Tick the records (the box in the header ticks the whole page), then **Assign cause**: choose the cause and, if you like, a description. A description you fill in replaces the description of every selected record.
+
+---
+
+## :material-chart-bar: Statistics {#statistics}
+
+The tab **Statistics** sums the journal up for a period. **From** / **To** are whole days, both included; left empty, the period is all time up to now. **Group by** lays the rows out **By printer**, **By model** or **By cause**, the longest downtime first, and the row **Farm** under them is the whole farm.
+
+| Column | What it counts |
+|---|---|
+| **Failures** | The records that started in the period and are not planned. A cause marked **Planned** makes its records planned; a record without a cause counts as a failure |
+| **Downtime, h** | Each record's time inside the period, planned or not. An open record counts up to now |
+| **Planned, h** | The planned records' part of that time |
+| **Mean repair, h** | MTTR: the mean full duration of the period's failures that are closed |
+| **Print hours** | The hours printed in the period, counted as the [Stats](/features/stats/) page counts them |
+| **Between failures, h** | MTBF: print hours per failure. Empty with no failure or no printing |
+| **Repair cost** | What the [acts](/features/spare-parts/#acts) **For a repair** and **Installation** dated in the period cost: by the act's printer, or by cause by the cause of the act's record. A reversed act is not counted. Shown only to someone who holds `spare_parts:read` as well |
+
+Records marked [not downtime](#not-downtime) count nowhere. A figure that cannot be known shows **–**: a cause has no print hours of its own, so its **Between failures** takes the farm's print hours over its failures, and a deleted printer's records stay under the name it had, without print hours. **Farm** is counted on its own, not added up from the rows above it: an act of no printer, or by cause of no record, adds to it alone. A user whose groups are limited to some printers sees the figures of those printers only, **Farm** included.
 
 ---
 
@@ -78,7 +98,7 @@ Tick the records (the box in the header ticks the whole page), then **Assign cau
 | **Times** | Change **Start** and **End** and **Save times**. Under each, BamDude shows when the triggers saw it, so a corrected time can be checked against the observed one. An open record has no end to edit: **Close** ends it now. |
 | **Cause** | **Set cause** or **Change cause**. |
 | **Description** | Free text, plus the quick texts below it (**Scheduled maintenance**, **Clogged nozzle**, **Hotend replacement**, …), each of which adds itself to the text. **Save description** saves it. |
-| **Events** | What the triggers saw: the event, its time, an HMS code and its text, the print (a link to it in the archive), the detector, the frame. |
+| **Events** | What the triggers saw: the event, its time, an HMS code and its text, the print (a link to it in the archive), the detector, the frame. A record made from the printer's reminder starts with that reminder. |
 | **Maintenance done** | The printer's maintenance tasks. Tick the ones done during this downtime and **Mark done**: each resets its counter exactly as **Reset** on the Maintenance page does, and its history entry belongs to this record. A closed record dates them at its end, with the print hours of its end; a task reset since then keeps its later reset, and the record still gets its history entry. A task already marked done in the record is not recorded again, and a task marked done here cannot be taken back. |
 | **Parts used** | What the repair took from the [stock](/features/spare-parts/#parts-used): **Write off for a repair** and **Install** write acts on the record's printer, and **Parts cost** adds them up. Needs `spare_parts:update` as well. |
 | **Photos** | **Add photos** — PNG, JPEG or WebP, up to 20 MB each and 30 to a record — with a **Caption** each. The frames the triggers take stop at 10 to a record, so a record that keeps collecting errors leaves room for yours. |
@@ -143,7 +163,8 @@ The row is shown to chats whose group holds `maintenance:update`, and every tap 
 
 | Action | Permission |
 |---|---|
-| See the journal, a record and its photos | `maintenance:read` |
+| See the journal, its statistics, a record and its photos | `maintenance:read` |
+| See the repair cost in the statistics | `maintenance:read` and `spare_parts:read` |
 | Open, edit, close and dismiss a record; assign a cause; mark tasks done; add and delete photos; edit causes; add an HMS code | `maintenance:update` |
 | Add a cause | `maintenance:create` |
 | Delete a record; remove an HMS code | `maintenance:delete` |
