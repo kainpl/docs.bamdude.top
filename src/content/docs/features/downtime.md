@@ -17,9 +17,9 @@ With it on, **Maintenance** in the menu opens a second level:
 |---|---|---|
 | **Overview** | The [Maintenance Tracker](/features/maintenance/) as before | `maintenance:read` |
 | **Downtime and repairs** | This journal. Its badge counts the closed records still without a cause | `maintenance:read` |
-| **Spare parts** | The [spare-parts catalog](/features/spare-parts/) | `spare_parts:read` |
+| **Spare parts** | The [spare-parts stock](/features/spare-parts/): what is on the shelf, its acts and the catalog | `spare_parts:read` |
 
-Switching it off hides both pages, and the triggers below open nothing. A record left open still closes when its printer prints again. The records and the catalog stay, and show again when the switch goes back on.
+Switching it off hides both pages, and the triggers below open nothing. A record left open still closes when its printer prints again. The records and the stock stay, and show again when the switch goes back on.
 
 ---
 
@@ -80,7 +80,7 @@ Tick the records (the box in the header ticks the whole page), then **Assign cau
 | **Description** | Free text, plus the quick texts below it (**Scheduled maintenance**, **Clogged nozzle**, **Hotend replacement**, …), each of which adds itself to the text. **Save description** saves it. |
 | **Events** | What the triggers saw: the event, its time, an HMS code and its text, the print (a link to it in the archive), the detector, the frame. |
 | **Maintenance done** | The printer's maintenance tasks. Tick the ones done during this downtime and **Mark done**: each resets its counter exactly as **Reset** on the Maintenance page does, and its history entry belongs to this record. A closed record dates them at its end, with the print hours of its end; a task reset since then keeps its later reset, and the record still gets its history entry. A task already marked done in the record is not recorded again, and a task marked done here cannot be taken back. |
-| **Parts used** | A [catalog](/features/spare-parts/) item, a **Quantity** and a **Note**, then **Add part**. Needs `spare_parts:update` as well. |
+| **Parts used** | What the repair took from the [stock](/features/spare-parts/#parts-used): **Write off for a repair** and **Install** write acts on the record's printer, and **Parts cost** adds them up. Needs `spare_parts:update` as well. |
 | **Photos** | **Add photos** — PNG, JPEG or WebP, up to 20 MB each and 30 to a record — with a **Caption** each. The frames the triggers take stop at 10 to a record, so a record that keeps collecting errors leaves room for yours. |
 
 The record also shows its duration, the printer's print hours at the start, who opened it and who handled it last.
@@ -91,7 +91,7 @@ The record also shows its duration, the printer's print hours at the start, who 
 
 ### Deleting a record {#deleting-a-record}
 
-**Delete record** needs the `maintenance:delete` permission. The record goes with its events, parts used and photos. The maintenance done in it stays in the maintenance history.
+**Delete record** needs the `maintenance:delete` permission. The record goes with its events, its photos and the parts noted in it before the stock was kept. The maintenance done in it stays in the maintenance history, and the stock's acts and installations stay without the link to the record.
 
 ---
 
@@ -147,7 +147,7 @@ The row is shown to chats whose group holds `maintenance:update`, and every tap 
 | Open, edit, close and dismiss a record; assign a cause; mark tasks done; add and delete photos; edit causes; add an HMS code | `maintenance:update` |
 | Add a cause | `maintenance:create` |
 | Delete a record; remove an HMS code | `maintenance:delete` |
-| Add or remove a part used | `maintenance:update` and `spare_parts:update` |
+| Write off for a repair or install a part from a record; remove a part noted before the stock | `maintenance:update` and `spare_parts:update` |
 
 A user whose groups are limited to some printers sees only those printers' records. A record outlives its printer: deleting a printer closes its open record, and its records stay under the name it had, visible to users without a printer limit — as in the [maintenance history](/features/maintenance/#maintenance-history).
 

@@ -173,9 +173,11 @@ Telegram bot users receive actionable notifications with a **Mark Done** inline 
 
 ## :material-wrench-cog: Extended maintenance {#extended-maintenance}
 
-The **Extended maintenance** switch on the **Settings** tab (off by default, for the whole farm) adds two pages under **Maintenance** in the menu: [Downtime and repairs](/features/downtime/), a journal of every stretch a printer could not print — why it stopped, what was done, which parts went in — and [Spare parts](/features/spare-parts/), the farm's catalog of parts and the printers each one fits. This page becomes the menu's **Overview** and works as before.
+The **Extended maintenance** switch on the **Settings** tab (off by default, for the whole farm) adds two pages under **Maintenance** in the menu: [Downtime and repairs](/features/downtime/), a journal of every stretch a printer could not print — why it stopped, what was done, which parts went in — and [Spare parts](/features/spare-parts/), the farm's stock of spare parts — what came in and at what price, what went where — with its catalog. This page becomes the menu's **Overview** and works as before.
 
 A downtime record can mark this printer's tasks done: each resets exactly as **Reset** here does, and its history entry belongs to the record.
+
+With `spare_parts:read`, a printer's card on the **Status** tab, opened, also lists the [parts on the printer](/features/spare-parts/#installed) with their hours, and **Install**, **Remove** and **Installed before tracking** with `spare_parts:update`.
 
 ---
 

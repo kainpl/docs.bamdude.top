@@ -390,8 +390,9 @@ On a single-printer setup the two are equivalent. On a **multi-printer farm** th
 |-------|------------|
 | `stock_reorder_alert` | A filament has reached its reorder point in the stock forecast. |
 | `stock_break_alert` | A filament will run out before a replenishment could arrive. |
+| `spare_parts_low` | **Spare Part Below Minimum** — an act of the [spare-parts stock](/features/spare-parts/#minimum) took an item below its **Minimum stock**. Sent once per fall: the item is announced again only after its stock has come back up to the minimum. Off by default. |
 
-Both are off by default on providers and Telegram chats. The message names the filament in full — material, subtype and **colour** — in its title and body, so Black and White of one product are two different messages. A filament is in one state or the other, and a break is the more urgent news: a recipient subscribed to both events gets the break message only, while a recipient subscribed to **reorder alerts only** gets the reorder message for a filament that is already in break. Nobody receives both for the same filament.
+The two filament alerts are off by default on providers and Telegram chats. The message names the filament in full — material, subtype and **colour** — in its title and body, so Black and White of one product are two different messages. A filament is in one state or the other, and a break is the more urgent news: a recipient subscribed to both events gets the break message only, while a recipient subscribed to **reorder alerts only** gets the reorder message for a filament that is already in break. Nobody receives both for the same filament.
 
 A filament whose every spool is archived is not running out — it ran out. Its row stays in the forecast for 90 days, but the alerts treat it differently:
 
@@ -690,6 +691,15 @@ Templates substitute `{variable}` placeholders. The schema is locked per event, 
 | `{rate_g_day}` | Consumption rate, grams per day |
 | `{days_left}` | Days of stock left |
 | `{lead_time_days}` | Lead time in days (`stock_break_alert` and `stock_depleted_alert`) |
+
+**Spare parts** (`spare_parts_low`):
+
+| Variable | Meaning |
+|---|---|
+| `{item}` | The item: its group, manufacturer and values |
+| `{remaining}` | What is left in stock, new and used together |
+| `{unit}` | The group's unit |
+| `{min}` | The item's **Minimum stock** |
 
 **External apps** (`external_app_message`):
 

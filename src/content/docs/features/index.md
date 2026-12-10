@@ -208,7 +208,7 @@ A journal of every stretch a printer could not print: the cause, the events, the
 <div class="feature-card">
 
 ### [:material-package-variant: Spare Parts](/features/spare-parts/)
-The farm's catalog of spare parts and the printer models each one fits.
+The farm's spare-parts stock: receipts at their prices, write-offs and inventory as acts, the parts on each printer with their hours, and the catalog of what fits which model.
 
 </div>
 
