@@ -439,7 +439,7 @@ A printer's file service handles one session at a time, and BamDude sends it one
 
 The **Save to Library** path also auto-promotes bare `.3mf` filenames to `.gcode.3mf` when the bytes are sliced (probes the zip for `Metadata/plate_*.gcode`), so the Library's tag/parser pipeline classifies it correctly.
 
-Click a file's checkbox to select it. **Shift**-click selects every file shown between the last file you clicked and this one, in the order and under the filter on screen; files the filter hides are never included. **Select All** and **Deselect All** do the same without a keyboard.
+Click a file's checkbox to select it. **Shift**-click selects every file shown between the last file you clicked and this one, in the order and under the filter on screen; files the filter hides are never included. **Select all** and **Deselect all** do the same without a keyboard.
 
 A selection follows what the printer says. A file leaves the selection when a complete listing no longer has it. While the printer has not answered — the list on screen is then the last complete one — the selection is kept and marked **list not confirmed**, and **Download** asks for a fresh listing first instead of acting on the old one.
 

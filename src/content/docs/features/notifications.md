@@ -51,9 +51,9 @@ Topic-based, free, no account needed. The simplest channel to bring online.
 
 | Field | Value |
 |---|---|
-| **Server** | `https://ntfy.sh` (default) or your self-hosted instance URL |
+| **Server URL** | `https://ntfy.sh` (default) or your self-hosted instance URL |
 | **Topic** | A unique string — anyone who knows it can publish, so use something unguessable |
-| **Bearer token** | Optional; required for self-hosted ACL-protected topics |
+| **Auth token** | Optional; required for self-hosted ACL-protected topics |
 
 Subscribe on your phone with the [ntfy Android](https://play.google.com/store/apps/details?id=io.heckel.ntfy) or [iOS](https://apps.apple.com/app/ntfy/id1625396347) app. ntfy supports **5 priority levels** that BamDude maps per event:
 
@@ -98,7 +98,7 @@ Per-user push service with native iOS/Android apps and on-device priority escala
 | Field | Value |
 |---|---|
 | **User key** | From your Pushover account page |
-| **API token** | From the Application you just created |
+| **App token** | From the Application you just created |
 
 Pushover has one **Priority** per provider (`-2…+2`, `0` = normal), applied to everything that provider sends. Per-event priority is ntfy's and Gotify's (see below).
 
@@ -120,7 +120,7 @@ They're only sent at priority 2 — Pushover ignores them at every other level.
 | Field | Value |
 |---|---|
 | **Device Key** | The key the Bark app shows on its first screen — **required** |
-| **Server** | `https://api.day.app` (default) or your own `bark-server` |
+| **Server URL** | `https://api.day.app` (default) or your own `bark-server` |
 | **Group** | Optional — puts BamDude's notifications in their own group in the app |
 | **Sound** | Optional — one of the sound names the Bark app lists |
 | **Interruption Level** | `Default` / `Active` / `Time Sensitive` / `Critical` |
@@ -149,7 +149,7 @@ A self-hosted `bark-server` is subject to the same address rules as a self-hoste
 | Field | Value |
 |---|---|
 | **Server URL** | Your Gotify server, e.g. `http://192.168.1.50:8080` — **required**. Pasting the full `/message` endpoint from Gotify's docs is tolerated — BamDude strips it back to the base. |
-| **App Token** | The token of the Gotify application BamDude posts as — **required**. It travels in the `X-Gotify-Key` header, never in the URL. |
+| **App token** | The token of the Gotify application BamDude posts as — **required**. It travels in the `X-Gotify-Key` header, never in the URL. |
 
 Gotify priorities run from 0 to 10. Pick a level per event in the **Event priority (Gotify)** section (see [Per-event priority](#per-event-priority) below): Min, Low, Default, High and Urgent go to Gotify as `0`, `2`, `5`, `8` and `10`. An event left at Default goes out at `5`. In the Gotify Android app, Default and above play a sound, and High and Urgent pop up.
 
@@ -179,13 +179,13 @@ Plain SMTP — works with any provider that exposes username + password auth.
 
 | Field | Example |
 |---|---|
-| **SMTP host** | `smtp.gmail.com` |
-| **Port** | `587` (STARTTLS) or `465` (SSL) |
+| **SMTP server** | `smtp.gmail.com` |
+| **SMTP port** | `587` (STARTTLS) or `465` (SSL) |
 | **Security** | `STARTTLS` / `SSL` / `plain` |
 | **Username** | Your full email address |
 | **Password** | App password (not the account password — Gmail rejects the latter) |
-| **From address** | The sender address recipients see |
-| **To address** | Per-provider; lets different team members get different bodies |
+| **From email** | The sender address recipients see |
+| **To email** | Per-provider; lets different team members get different bodies |
 
 For Gmail: enable 2FA, then generate an [App Password](https://myaccount.google.com/apppasswords) and use that here.
 
@@ -195,7 +195,7 @@ Zero-config when HA is already wired up under **Settings** → **Network** → *
 
 | Field | Value |
 |---|---|
-| **Service** | Optional — any HA service, e.g. `notify.mobile_app_myphone`. Accepted as `notify.x`, `notify/x` or `api/services/notify/x`. Empty = `persistent_notification.create` |
+| **Home Assistant service** | Optional — any HA service, e.g. `notify.mobile_app_myphone`. Accepted as `notify.x`, `notify/x` or `api/services/notify/x`. Empty = `persistent_notification.create` |
 | **Data (JSON)** | Optional — a JSON **object** forwarded as HA's nested `data`, the same place an automation puts it |
 
 The **Data** field is what makes an Android push behave. HA's mobile-app integration takes its options there, not in the title and message:
@@ -223,7 +223,7 @@ Signal messages through a [signal-cli-rest-api](https://github.com/bbernhard/sig
 | Field | Value |
 |---|---|
 | **Signal API URL** | The base URL of your signal-cli-rest-api, e.g. `http://192.168.1.50:8080`. Pasting the full `/v2/send` endpoint from its docs is tolerated — BamDude strips it back to the base. |
-| **Sender Number** | The number registered with signal-cli, in E.164 form (`+15551234567`) |
+| **Sender number** | The number registered with signal-cli, in E.164 form (`+15551234567`) |
 | **Recipient Type** | **Phone Numbers** — one or more recipients, added row by row — or **Group ID** — a single Signal group. signal-cli-rest-api cannot mix the two in one request, so a provider is one or the other; add a second provider if you want both. |
 | **Group ID** | The group's id as signal-cli lists it; a bare id gets the `group.` prefix for you |
 | **Authorization** | Optional — the `Authorization` header value when the API sits behind an authenticating reverse proxy (`Bearer …`, or just the token) |
@@ -240,9 +240,9 @@ For everything else — n8n, Node-RED, custom HTTP endpoints, Slack-format integ
 
 | Field | Value |
 |---|---|
-| **URL** | Your endpoint (HTTPS recommended) |
-| **Headers** | Optional — use for `Authorization: Bearer …` and similar |
-| **Format** | `generic` (structured BamDude JSON) or `slack` (`{"text": "..."}` only) |
+| **Webhook URL** | Your endpoint (HTTPS recommended) |
+| **Authorization** | Optional — the `Authorization` header value, e.g. `Bearer …` |
+| **Payload format** | `generic` (structured BamDude JSON) or `slack` (`{"text": "..."}` only) |
 
 See **Webhook Payload Schema** below for the structured-JSON shape.
 
