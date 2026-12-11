@@ -82,9 +82,10 @@ A printer that has work but waits for a person stands too, though nothing is bro
 A wait opens by itself when:
 
 - a print pauses and the printer has no open record;
-- a job in the printer's queue waits for the **Clear Plate** confirmation after the previous print. A plate left uncleared with no job waiting for it — a printer left for the night — is no wait.
+- a job in the printer's queue waits for the **Clear Plate** confirmation after the previous print. A plate left uncleared with no job waiting for it — a printer left for the night — is no wait. When that print ended while BamDude was stopped, the wait starts at the end the print's time estimate gives;
+- BamDude started with [new automatic starts paused](/features/farm-startup/), and a connected printer that is not printing has a job of its own queue it could take — not one set to start later or by hand. A plate to clear still comes first: that printer waits for its plate.
 
-It closes when the print goes on or ends, when the plate is cleared or no job waits for it any more, and when a record opens: an incident that starts during a wait ends the wait at that moment, so a stretch is counted as one or the other, never both. A pause over a serious HMS error opens a record, not a wait. A record a person closes, or marks [not downtime](#not-downtime), while the printer still stands paused — a false alarm of the printer's own detection, say — leaves the rest of the pause a wait: it starts where the record ends and goes on until the print does. A wait shorter than a minute is dropped when it closes. A plate wait BamDude lost for a moment — after its restart or a short drop of the connection the printer counts as offline — and finds again for the same print within five minutes goes on as the same wait; longer, it ends where the printer was lost. A printer has at most one open wait.
+It closes when the print goes on or ends, when the plate is cleared or no job waits for it any more, when new starts are allowed again, and when a record opens: an incident that starts during a wait ends the wait at that moment, so a stretch is counted as one or the other, never both. A pause over a serious HMS error opens a record, not a wait. A record a person closes, or marks [not downtime](#not-downtime), while the printer still stands paused — a false alarm of the printer's own detection, say — leaves the rest of the pause a wait: it starts where the record ends and goes on until the print does. A wait shorter than a minute is dropped when it closes. A plate wait BamDude lost for a moment — after its restart or a short drop of the connection the printer counts as offline — and finds again for the same print within five minutes goes on as the same wait; longer, it ends where the printer was lost. A printer has at most one open wait.
 
 | Reason | When |
 |---|---|
@@ -96,6 +97,7 @@ It closes when the print goes on or ends, when the plate is cleared or no job wa
 | **Printer message** | An HMS code BamDude has no reason for; the list shows the code and its text |
 | **Unknown** | The printer gave nothing BamDude can read |
 | **Plate not cleared** | A job waits for the plate to be cleared |
+| **New starts paused after restart** | The printer had a job it could take while new automatic starts stood paused after a restart |
 
 The reason is what BamDude saw when the wait opened, and it stays.
 
@@ -110,7 +112,7 @@ The tab **Waits** lists them, newest first, 50 to a page:
 | **Print** | The print that waited — a link to it in the archive; a calibration print, which the archive does not list, shows its name only |
 | **Note** | |
 
-A `~` before a time means BamDude was not watching then — it started while the printer stood paused, or the printer left the pause while it was disconnected — and the time is when BamDude saw it.
+A `~` before a time means BamDude was not watching then — it started while the printer stood paused, the printer left the pause while it was disconnected, or a print ended while BamDude was stopped — and the time is when BamDude saw it, or, for that print's end, the end its time estimate gives.
 
 The filters: **Printer**, **Reason**, **From** / **To** (whole days, both included) and **Show «not counted»**.
 
