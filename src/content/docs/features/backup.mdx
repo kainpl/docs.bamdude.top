@@ -65,6 +65,8 @@ Set under **Settings → Backup → Scheduled Local Backups**. The scheduler tic
 
 The settings page shows last-run timestamp + outcome (`success` / `failed`), the next scheduled run, and a list of currently retained backups with file sizes. Manual "Create Backup" runs are stored in the same directory and counted toward retention.
 
+**When the next backup runs.** The next run follows the newest backup in the output folder: an interval (an hour, a day, a week) after it, at the time picked. When a backup is overdue – the first one, or the server was down at its time – it runs at the next such time. A restart does not move it, and after one the card shows the last backup again. **Run backup now** moves the next run as a scheduled backup does, and changing the frequency, the time or the folder plans it again at once.
+
 Legacy filenames from older BamDude backups remain supported. This does not provide migration from the separate upstream Bambuddy application.
 
 ### When the output folder is not writable
