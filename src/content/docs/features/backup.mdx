@@ -47,7 +47,7 @@ The database snapshot does not freeze the accompanying directories. For a comple
 
 The server streams the ZIP from a temporary file, so even multi-gigabyte backups use bounded memory. It closes and removes that file when delivery ends, including if the download is cancelled or the connection drops.
 
-**Download** is unavailable while a scheduled local backup runs. A download asked for while another backup or a restore runs is refused with a message saying so (HTTP 409); try again once it has finished.
+**Download** is unavailable while a local backup runs, scheduled or started with **Run backup now**. A download asked for while another backup or a restore runs is refused with a message saying so (HTTP 409); try again once it has finished.
 
 API: `GET /api/v1/settings/backup` (requires `settings:backup`).
 
@@ -69,7 +69,7 @@ The settings page shows last-run timestamp + outcome (`success` / `failed`), the
 
 **When the next backup runs.** The next run follows the newest backup in the output folder: an interval (an hour, a day, a week) after it, at the time picked. When a backup is overdue – the first one, or the server was down at its time – it runs at the next such time. A restart does not move it, and after one the card shows the last backup again. **Run backup now** moves the next run as a scheduled backup does, and changing the frequency, the time or the folder plans it again within a minute.
 
-**A folder on a network share.** BamDude works with the output folder beside the server: a NAS share that stops answering holds only what needs the folder – the list of backups, their download, deletion and restore, and the backup itself – until it answers, while pages and printers carry on. Restoring from the folder reads the backup from its file rather than loading it into memory. A backup is written under a hidden temporary name (`.bamdude-backup-….zip.….tmp`) and renamed once it is whole; one cut short by a crash or a power cut is removed when the next local backup prunes old ones.
+**A folder on a network share.** BamDude works with the output folder beside the server: a NAS share that stops answering no longer stops pages and printers. What needs the folder – the list of backups, their download, deletion and restore, the check of the folder and the backup itself – waits until the share answers. A local backup that waits for the share has not finished: until it has, **Download** is unavailable and **Run backup now** answers that a backup is already running, and while it writes its ZIP to the share a restore from an uploaded file and a Git backup or restore are refused as busy too. Restoring from the folder reads the backup from its file rather than loading it into memory. A backup is written under a hidden temporary name (`.bamdude-backup-….zip.….tmp`) and renamed once it is whole; one cut short by a crash or a power cut is removed when the next local backup prunes old ones.
 
 Legacy filenames from older BamDude backups remain supported. This does not provide migration from the separate upstream Bambuddy application.
 
