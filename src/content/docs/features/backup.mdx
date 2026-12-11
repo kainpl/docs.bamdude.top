@@ -16,7 +16,7 @@ The on-demand and scheduled local backups produce the same ZIP layout. Top-level
 | Entry | Contents |
 |-------|----------|
 | `bamdude.db` | Full database in portable SQLite format, including migration history. Works for restore onto SQLite or PostgreSQL. |
-| `archive/` | Print files and thumbnails, one folder per run, plus the 3MF download staging. |
+| `archive/` | Print files and thumbnails, one folder per run. The `archive/temp` folder – 3MF files being fetched at a print's start and for a printer card – is not backed up. |
 | `library/` | File Manager storage: files, thumbnails, the [photos attached to files](/features/file-manager/#file-photos), MakerWorld covers. |
 | `virtual_printer/` | Virtual-printer working files. |
 | `queue-sources/` | Verified immutable copies owned by ready queued jobs. The ZIP includes exactly the files named by its database snapshot; unfinished `staging/` files are excluded. |
@@ -47,6 +47,8 @@ The database snapshot does not freeze the accompanying directories. For a comple
 
 The server streams the ZIP from a temporary file, so even multi-gigabyte backups use bounded memory. It closes and removes that file when delivery ends, including if the download is cancelled or the connection drops.
 
+**Download** is unavailable while a scheduled local backup runs. A download asked for while another backup or a restore runs is refused with a message saying so (HTTP 409); try again once it has finished.
+
 API: `GET /api/v1/settings/backup` (requires `settings:backup`).
 
 ---
@@ -63,9 +65,11 @@ Set under **Settings → Backup → Scheduled Local Backups**. The scheduler tic
 | `local_backup_retention` | `5` | Keep the most recent N backups; older ones auto-prune. Range 1–100. |
 | `local_backup_path` | empty | Output directory. Empty = `data/backups/`. |
 
-The settings page shows last-run timestamp + outcome (`success` / `failed`), the next scheduled run, and a list of currently retained backups with file sizes. Manual "Create Backup" runs are stored in the same directory and counted toward retention.
+The settings page shows last-run timestamp + outcome (`success` / `failed`), the next scheduled run, and a list of currently retained backups with file sizes. **Run backup now** stores its backup in the same directory, counted toward retention.
 
 **When the next backup runs.** The next run follows the newest backup in the output folder: an interval (an hour, a day, a week) after it, at the time picked. When a backup is overdue – the first one, or the server was down at its time – it runs at the next such time. A restart does not move it, and after one the card shows the last backup again. **Run backup now** moves the next run as a scheduled backup does, and changing the frequency, the time or the folder plans it again within a minute.
+
+**A folder on a network share.** BamDude works with the output folder beside the server: a NAS share that stops answering holds only what needs the folder – the list of backups, their download, deletion and restore, and the backup itself – until it answers, while pages and printers carry on. Restoring from the folder reads the backup from its file rather than loading it into memory. A backup is written under a hidden temporary name (`.bamdude-backup-….zip.….tmp`) and renamed once it is whole; one cut short by a crash or a power cut is removed when the next local backup prunes old ones.
 
 Legacy filenames from older BamDude backups remain supported. This does not provide migration from the separate upstream Bambuddy application.
 
