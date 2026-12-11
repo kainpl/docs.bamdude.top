@@ -65,7 +65,7 @@ Set under **Settings → Backup → Scheduled Local Backups**. The scheduler tic
 | `local_backup_retention` | `5` | Keep the most recent N backups; older ones auto-prune. Range 1–100. |
 | `local_backup_path` | empty | Output directory. Empty = `data/backups/`. |
 
-The settings page shows last-run timestamp + outcome (`success` / `failed`), the next scheduled run, and a list of currently retained backups with file sizes. **Run backup now** stores its backup in the same directory, counted toward retention.
+The settings page shows when the last backup ran and how it ended, the next scheduled run, and a list of currently retained backups with file sizes. When a backup fails – a scheduled one or **Run backup now** – the card says why: what is wrong with the output folder, in the same words as the folder check below, with the error itself under it, or the error that stopped the backup. **Run backup now** stores its backup in the same directory, counted toward retention.
 
 **When the next backup runs.** The next run follows the newest backup in the output folder: an interval (an hour, a day, a week) after it, at the time picked. When a backup is overdue – the first one, or the server was down at its time – it runs at the next such time. A restart does not move it, and after one the card shows the last backup again. **Run backup now** moves the next run as a scheduled backup does, and changing the frequency, the time or the folder plans it again within a minute.
 
@@ -75,7 +75,7 @@ Legacy filenames from older BamDude backups remain supported. This does not prov
 
 ### When the output folder is not writable
 
-BamDude probes the folder with a real write when you save the path and when the backup card opens, so an unusable path is caught there rather than at 03:00 for a week. The card then names the cause and gives you the fix with your own path already filled in.
+BamDude probes the folder with a real write when you save the path and when the backup card opens, so an unusable path is caught there rather than at 03:00 for a week. The card then names the cause, shows the error itself and gives you the fix with your own path already filled in.
 
 The one that catches people out is the **systemd sandbox**. The service unit ships `ProtectSystem=strict`, which mounts everything outside `ReadWritePaths=<install> <data> <logs>` read-only *inside the service's own mount namespace*. A NAS share you mounted yourself and can write to from your shell is not one of those three, so the write fails with `EROFS` ("Read-only file system") — which looks like a permission problem and is not one. Reads are unaffected, so the UI happily lists existing backups from the share while being unable to write a new one.
 
