@@ -205,6 +205,6 @@ Follow intervals rather than waiting for problems. Preventive maintenance avoids
 
 ### Sidebar attention
 
-The sidebar shows a dot without a number: yellow when maintenance is due soon, red when any maintenance is overdue. Overdue takes priority. The scope is active, non-archived printers, further restricted by an API key's printer list. A printer in Maintenance Mode is inactive and does not contribute; an offline active printer still does.
+The sidebar shows a dot without a number on the corner of the **Maintenance** icon: yellow when maintenance is due soon, red when any maintenance is overdue. Overdue takes priority. Hovering it says which. With [Extended maintenance](#extended-maintenance) on, the dot stays on the icon whether the section is open or folded; the yellow counts of **Downtime and repairs** and **Spare parts** show only beside those entries, and **Overview** counts the tasks overdue and due soon in the dot's colour. The scope is active, non-archived printers, further restricted by an API key's printer list. A printer in Maintenance Mode is inactive and does not contribute; an offline active printer still does.
 
 The menu reads a compact summary without creating maintenance assignments or default types. A new release's default type appears after the existing detail, overview or background workflow seeds it. The summary refreshes periodically, and maintenance actions refresh it immediately.

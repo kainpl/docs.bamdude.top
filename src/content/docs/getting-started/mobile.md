@@ -54,6 +54,8 @@ The app launches fullscreen with no browser chrome.
 
 Look for the install icon (small computer with down-arrow) in the address bar, or use **Menu → Install BamDude…**. The installed app behaves like any other desktop app — pinnable, alt-tab-able, and with its own window.
 
+Whenever the browser offers the install, the foot of BamDude's sidebar shows an **Install app** button (a down-arrow) that does the same, on Android and on the desktop – on the desktop in the open sidebar, not on its collapsed icon rail. It goes once the app is installed.
+
 ---
 
 ## :material-lock: HTTPS prerequisite

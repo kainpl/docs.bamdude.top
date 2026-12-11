@@ -820,7 +820,7 @@ The tab appears only when Advanced Authentication is on, the **User Notification
 
 ### The unread badge
 
-The sidebar Bell carries a live unread count. It updates over the WebSocket connection the rest of the interface already uses, so a new event lands on the bell without a page refresh and without polling for it. On narrow screens the compact header carries the same bell and the same badge.
+The sidebar **Notifications** entry carries a live count of what you have not read, in the colour of the worst of it: red when an unread notification is an error, yellow when one is a warning, green when the rest is only information. It disappears once everything is read, and on hover it says how many errors and warnings are among them. On the collapsed sidebar the entry shows a dot of the same colour on its icon instead of the number. The count updates over the WebSocket connection the rest of the interface already uses, so a new event lands on it without a page refresh and without polling for it. On narrow screens the compact header carries the same bell with the count in the same colour.
 
 ### Permission
 

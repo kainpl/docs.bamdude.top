@@ -30,7 +30,7 @@ The table lists each item with **In stock** — for a part installed in a printe
 
 ### Minimum {#minimum}
 
-An item is below its minimum when what it has in stock — new and used together — is under its **Minimum stock**; a minimum of 0 is no minimum. The **Spare parts** entry in the menu carries a badge with the number of such items.
+An item is below its minimum when what it has in stock — new and used together — is under its **Minimum stock**; a minimum of 0 is no minimum. The **Spare parts** entry in the menu carries a yellow badge with the number of such items.
 
 The act that takes an item below its minimum sends the **Spare Part Below Minimum** [notification](/features/notifications/) (`spare_parts_low`, off by default). It is sent once per fall: the item is announced again only after its stock has come back up to the minimum and fallen once more. An archived item is never announced.
 

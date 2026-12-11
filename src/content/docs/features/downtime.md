@@ -15,8 +15,8 @@ With it on, **Maintenance** in the menu opens a second level:
 
 | Entry | What it is | Shown to |
 |---|---|---|
-| **Overview** | The [Maintenance Tracker](/features/maintenance/) as before | `maintenance:read` |
-| **Downtime and repairs** | This journal. Its badge counts the closed records still without a cause | `maintenance:read` |
+| **Overview** | The [Maintenance Tracker](/features/maintenance/) as before. Its badge counts the tasks overdue and due soon: red when one is overdue, yellow otherwise | `maintenance:read` |
+| **Downtime and repairs** | This journal. Its yellow badge counts the closed records still without a cause | `maintenance:read` |
 | **Spare parts** | The [spare-parts stock](/features/spare-parts/): what is on the shelf, its acts, its parts' service life and the catalog | `spare_parts:read` |
 
 Switching it off hides both pages, and the triggers below open nothing — no record and no [wait](#waits). A record left open still closes when its printer prints again. The records and the stock stay, and show again when the switch goes back on.
