@@ -1,6 +1,6 @@
 ---
 title: "Appearance"
-description: "Dark / Light / System theme, per-mode style, background, and accent colour — all client-side and per-device"
+description: "Dark / Light / System theme, per-mode style, background, accent colour and the interface language — all client-side and per-device"
 ---
 
 BamDude's look is fully customisable per device from **Settings → Appearance**. Every choice is stored in the browser (`localStorage`), so each device / browser you use can look different — the theme is a display preference, never pushed to the server or shared between users.
@@ -46,6 +46,17 @@ Your dark and light selections are remembered separately and re-applied whenever
 A browser window parked on another screen then tells you how the farm is doing without switching to it — useful on a wall display, less so on the laptop you actually work in. That is why it is a **per-browser** preference rather than a per-account one, like everything else on this page.
 
 Turning it off hands the tab back exactly as it was.
+
+---
+
+## :material-translate: Interface language {#interface-language}
+
+The globe button in the sidebar's footer opens **Language**. It needs no permission and changes this browser only:
+
+- **As the system (…)** — the interface follows the system language, which an administrator sets in **Settings → General → Language and formats → System language**. Every browser starts here.
+- **English** / **Українська** — this browser keeps that language, whatever the system language is.
+
+The system language also writes notifications, the Telegram bot's messages and everything else the server sends; a language chosen here does not change them. What does follow your choice is the server's answer when it refuses something: the toast that says why an action was not done comes in the language you chose. The [status monitor](/features/status-monitor/) follows your choice too, unless its own **UK / EN** button picked another language for that window.
 
 ---
 
