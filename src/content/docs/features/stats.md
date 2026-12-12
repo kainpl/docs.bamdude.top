@@ -145,7 +145,7 @@ The layout is kept **in the browser**: another browser or device starts from the
 | **Success Rate** | A ring gauge with the **Successful**, **Failed** and **Cancelled** counts beside it, and dispatch errors on their own line. At half width or wider it also lists the prints per printer. See the note below on how cancelled prints are counted. |
 | **Time Accuracy** | A gauge of how close actual print times were to the estimates (100 % is a perfect estimate), with the per-printer averages at half width or wider. Prints that BamDude had to recover after a disconnect are excluded: their end time is reconstructed from the estimate, so they'd score a perfect 100% nobody measured. |
 | **Failure Analysis** | The failure rate for the range and the top failure reasons — see [Failure Analysis](/features/failure-analysis/). |
-| **Print Activity** | A calendar heatmap of prints per day; for a range of a week or less, an hour-by-hour heatmap instead. |
+| **Print Activity** | A calendar heatmap of prints per day over the selected dates (scrolling sideways when the range is long; **All Time** shows the months before today, more of them on a wider widget); for a range of a week or less, an hour-by-hour heatmap instead. |
 | **Records** | The extremes of the range — see [Records](#records). |
 | **Printer Stats** | **Prints by Printer** (a bar per printer, switchable between **Weight**, **Prints** and **Time**), **Print Duration**, **Print Habits**, **Print Time of Day** and **Defects by Printer**. |
 | **Filament Trends** | **Usage Over Time**, **By Material** and **Color Distribution**, with the [By material number](#by-material-number) table below them. |
