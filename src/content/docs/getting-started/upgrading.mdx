@@ -136,7 +136,7 @@ On an install made by `install.sh`, run the shipped updater, as root:
 sudo /opt/bamdude/install/update.sh
 ```
 
-It brings the install to the newest commit of the branch it is on (`main` = the latest stable release), and asks before it changes anything. In order: it checks the install's owner, Python and the owner's Node.js, fetches, asks *Install now?* (and, if the tree has local edits, whether to overwrite them), stops the service, backs up the data directory, resets the code, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, builds the web interface with `npm ci`, and starts the service again. If a step after the stop fails, the code goes back to the commit it ran before.
+It brings the install to the newest commit of the branch it is on (`main` = the latest stable release), and asks before it changes anything. In order: it checks the install's owner, its files and the owner's npm and Node.js, then Python, fetches, asks *Install now?* (and, if the tree has local edits, whether to overwrite them), installs Node.js 22 when the owner's is older than 22.22.0, stops the service, backs up the data directory, resets the code, installs `requirements.lock`, refreshes the pinned Node.js for part thumbnails and an enabled STEP component, builds the web interface with `npm ci`, and starts the service again. If a step after the stop fails, the code goes back to the commit it ran before.
 
 :::note[The backup it takes]
 With the service stopped, the script packs the whole data directory (the database — SQLite or the bundled PostgreSQL — the archive, the library and the key files) and `.env` into `/opt/bamdude/backups/bamdude-data-<timestamp>.tar.gz`, leaving out only the regenerable worker cache, and keeps the newest three. Before it stops anything it checks that the copy fits on that disk. A database on a PostgreSQL server of its own is not in the data directory: back it up there (`pg_dump`). The log ends the step with the two commands that restore the copy.
@@ -182,10 +182,11 @@ While the service is stopped, the script also checks that the unit starts uvicor
 - **something outside `data/`, `logs/`, `backups/` and `runtime/` belongs to someone else** — files an earlier update run as root left behind; the first such file is named, and `sudo chown -R bamdude: /opt/bamdude` hands them back;
 - **the owner of the install, or the unit's `User=`, cannot be read** — the update stops rather than guess;
 - **`npm` runs for root but not for the owner** — one from nvm or asdf, say: the frontend is built as the owner, through `sudo`'s own `PATH`, so install Node.js system-wide (from the distribution or NodeSource);
-- **the owner's Node.js is older than 22.22.0**, does not run, or prints no plain version — the web interface is built with it, and an older one would fail the build only after the service has stopped; install Node.js 22 system-wide (from NodeSource or the distribution), then run the update again;
 - **the state of the working tree cannot be read** (`git status` fails as the owner) — the question about local edits is never skipped on a failed read.
 
 An install reached through a symlink is checked through the link: the owner and the files are the tree's.
+
+The owner's Node.js is handled as `install.sh` handles its own. The web interface is built with Node.js 22.22.0 or newer, so when the owner's is older, does not run or prints no plain version, `update.sh` installs Node.js 22 — from NodeSource on apt, dnf and yum, the distribution's package on pacman and zypper — after you confirm the update and before the service stops, then checks again. Only if it still falls short does the update stop, with BamDude untouched and still running; install Node.js 22.22.0 or newer by hand ([nodejs.org](https://nodejs.org/)), then run the update again. An install without `npm` at all is not built: the release's committed web interface stays.
 
 The update never changes ownership on its own.
 
