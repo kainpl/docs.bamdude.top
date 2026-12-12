@@ -210,6 +210,34 @@ What belongs to no printer stays visible by permissions as before: a print of no
 
 ---
 
+## :material-printer-3d-nozzle: Filament access { #filament-access }
+
+A group can be limited to some filaments. In the group editor, **Filament access** → **Limit filaments** turns the limit on; choose **Block these filaments** or **Allow only these filaments** and add rules with **Add rule**:
+
+- a **Material** rule (`PETG`) matches a spool or a file the way [routing matches a material](/features/filament-routing/#material): PETG is not PETG-CF, and PA-CF, PA12-CF and PAHT-CF are one material;
+- a **Filament ID** rule (`GFG03`) names the slicer preset ID a tray reports and a sliced file records; letter case does not matter.
+
+An allow list with no rules blocks every filament. Switching **Limit filaments** off lifts the limit and keeps the rules for the next time.
+
+A member may print with a filament that any of their limited groups allows. A group that is not limited limits nothing, so a person in no limited group — and every administrator — prints with any filament. **Administrators** is never limited.
+
+The rule holds for every job and every spool, for whoever the job is for:
+
+- an **API key** follows its owner; a slicer connector and every other way of adding a job follow whoever adds it;
+- a **Telegram chat** follows its group and its linked user: a filament both allow ([Telegram permissions](/features/telegram-auth/));
+- a queued or **Auto Queue** job follows its **author**, asked again at every decision and just before the start. A job with no author — from a Virtual Printer, or a chat with no linked user — may use any filament. When a limited person is deleted, their waiting jobs wait for an administrator to start them; whoever presses **Release to auto-start** on such a job becomes its author, and that person's groups judge its filaments. Such an **Auto Queue** job placed with *Assign now*, or taken off manual start, keeps no author and may use any filament.
+
+What is judged:
+
+- **The job's filaments**, after its overrides. Adding a job that asks for a filament its author may not use is refused, naming it — *The job's author is not allowed to print with this filament. Filament: PLA.* — at every door: the queue, the Auto Queue, a batch of copies, an order plan (one refused plate writes nothing), a copy of a job, **Print now** and Telegram. Changing what a job asks for — its filament overrides or its plate — is judged by your own groups; rescheduling or reordering a job is not.
+- **The spool on the printer** — its own material and filament ID, never the profile BamDude shows the printer for it. A spool the author may not use is passed over; a job that only such a spool could feed waits, naming it: *The spool that would fit is not allowed for the job's author. … Not allowed: PLA (GFL99).* Loading a spool the author may use releases it. The rules are read again at every decision, so a job already queued waits once a group stops allowing its filament.
+- **A file that names no filament** (plain G-code) is accepted, and waits while the printer could feed it from a spool its author may not use.
+- **Calibration prints** are outside the rule.
+
+In the print dialog, a filament its author may not use disables the button with no **Queue anyway**, and the trays the person may not use are greyed out in the slot picker — *Your groups do not allow this filament* ([the compatibility preview](/features/filament-routing/#preview)).
+
+---
+
 ## :material-email-fast: Advanced Auth via Email
 
 Optional SMTP layer that enables passwordless onboarding, admin-triggered password resets, and per-user print notifications. Toggle independently of basic auth.
