@@ -120,7 +120,7 @@ Each line expands into a row per printed part:
 
 In the expanded parts table, choose **Recount actual parts**. By default, count only loose printed parts for this line. Leave out goods already received and surplus moved to free stock.
 
-If identical pieces are stored together, choose **Whole box**. This option appears when the order holds stock for a single part or a product made of one printed piece without extras. Count the loose pieces and the pieces held for this line together. Leave out issued goods, free stock and unfinished prints.
+If identical pieces are stored together, choose **Whole box**. This option appears when the order holds stock for a single part or a product made of one printed piece without extras. Count the loose pieces and the pieces held for this line together. Leave out issued goods, free stock and unfinished prints. If pieces are reserved for this line from free stock, the dialog says how many. Leave them out too.
 
 For example, you have 222 pieces held in stock and 69 loose. Enter **288** for the whole box. The review shows 222 still held and 66 loose. If you count fewer than 222, check issues first. Use **Stock & issue** for any confirmed stock shortage, then recount the box.
 
