@@ -110,7 +110,20 @@ The same authenticated `/api/v1/metrics` endpoint also exports the following **g
 | `bamdude_print_cost_window_amount` | Recorded costs in your configured currency by `window` and `component`. |
 | `bamdude_print_cost_window_prints` | Ended print attempts by `window`. |
 | `bamdude_print_cost_window_known_prints` | Attempts with a recorded amount by `window` and `component`, including an explicit zero. |
+| `bamdude_print_output_window_prints` | Completed plates by `window` and `review` (`checked` or `unchecked`). |
+| `bamdude_print_output_window_known_prints` | Plates with a known estimate by `window` and `review`. A fully rejected plate counts with an estimate of 0 g. |
+| `bamdude_print_output_window_estimated_grams` | Estimated usable filament by `window` and `review`. Each item gets an equal share of the plate's filament, including supports. Recorded defects reduce that share. Unchecked output is provisional. |
 | `bamdude_production_snapshot_timestamp_seconds` | UTC collection time. Multiple SQL reads are not an immutable production snapshot. |
+| `bamdude_print_loss_window_prints` | Number of affected plates per `window`, `reason` and `basis`. Each plate counts once. Dispatch errors are excluded. |
+| `bamdude_print_loss_window_known_prints` | Plates with known weight (`component="grams"`) or cost (`component="cost"`) by `window`, `reason` and `basis`. Explicit zeros count. |
+| `bamdude_print_loss_window_grams` | Estimated filament lost. On completed plates, `reason="defect"` uses the recorded share of rejected items (`basis="item_share"`), including supports, even before review. Interrupted runs use the entire archive weight. |
+| `bamdude_print_loss_window_cost` | The corresponding share of the archived filament charge in your currency. Excludes electricity and wear. |
+
+Output and loss totals sum only known values. An empty group returns 0. A group with plates returns `NaN` only when none has a value for that measure. Compare `…_known_prints` with `…_prints` for the same group. A plate with no price can still have a known weight.
+
+For a failed or stopped print (`reason="failure"` or `reason="stopped"`), `basis="recorded"` means that the archive has a stop percentage, a weight counted by the printer or a spool ledger entry. A stop at 0% counts as zero grams. Without any of that evidence, the archive may still show the whole plate from the slicer. These estimates have `basis="unverified"`. Keep them separate when summing losses.
+
+For kilograms lost over the last 30 days, use `sum(bamdude_print_loss_window_grams{window="30d",basis!="unverified"} >= 0) / 1000`. The `>= 0` filter drops groups with `NaN` before summing. The windows end at collection time and use the print's end time.
 
 Print costs cover the last 24 hours, 7 days and 30 days (`24h`, `7d`, `30d`) by recorded finish time. Failed and cancelled prints count. Trashed prints, calibrations and failed dispatches do not. Choose `total` or the breakdown (`filament`, `energy`, `wear`). Adding both counts costs twice. The total includes estimates and counts a print with at least one known cost. If no value is known, the amount is `NaN`. Compare the count for each component with the number of attempts to see what the archive covers.
 
