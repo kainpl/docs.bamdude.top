@@ -118,7 +118,13 @@ Each line expands into a row per printed part:
 
 ### Recounting actual loose parts
 
-In an order line's expanded parts table, **Recount actual parts** records how many loose printed parts you physically have. Enter the actual quantities and a reason, review the differences, then confirm. The correction changes what remains to print; it does not invent defects for a particular print, move free stock or alter queued and running jobs. Received goods and banked surplus are excluded. Later completed prints add their output normally.
+In the expanded parts table, choose **Recount actual parts**. By default, count only loose printed parts for this line. Leave out goods already received and surplus moved to free stock.
+
+If identical pieces are stored together, choose **Whole box**. This option appears when the order holds stock for a single part or a product made of one printed piece without extras. Count the loose pieces and the pieces held for this line together. Leave out issued goods, free stock and unfinished prints.
+
+For example, you have 222 pieces held in stock and 69 loose. Enter **288** for the whole box. The review shows 222 still held and 66 loose. If you count fewer than 222, check issues first. Use **Stock & issue** for any confirmed stock shortage, then recount the box.
+
+Enter a reason, review the difference and confirm. The correction changes the loose balance and what remains to print. It leaves stock, print defects and queued or running jobs unchanged. Later completed prints add their output normally.
 
 When several lines share printed output, including parts from a mixed-product print filed under another line, a recount may be refused because the physical share is ambiguous. An existing correction also blocks edits that would redistribute that output. Reverse the correction explicitly before making those edits; when shared output prevents an ordinary recount, **Review reversal of existing corrections** offers a full reversal with a reason and confirmation. The order journal preserves the change.
 
