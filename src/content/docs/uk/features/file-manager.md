@@ -303,7 +303,7 @@ Print-модалка підтримує **multi-printer dispatch** — обер�
 | **Plate** | Single-plate select для **Print Now**; multi-plate чекбокси для **Add to Queue** |
 | **Filament mapping** | Який завантажений AMS-слот задовольняє кожен потрібний філамент |
 | **Schedule** | ASAP, scheduled time або manual start (тільки queue) |
-| **Options** | Mesh fast-check, swap macros, gcode injection, plate-clear gating |
+| **Options** | Швидка перевірка вібрації, swap macros, gcode injection, plate-clear gating |
 
 Кожна вибрана плита стає окремим queue-елементом / архівом з індексом плити в рядку — див. [Auto-Queue](/uk/features/auto-queue/).
 

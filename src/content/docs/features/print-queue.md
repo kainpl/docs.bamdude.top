@@ -306,7 +306,7 @@ When adding to queue, expand **Print options**:
 | **Bed levelling** | `on` | Run the auto-bed-level cycle before the print. Off speeds up restarts on a known-stable bed. Three-position (off / auto / on) on firmware that supports it — see the note below. |
 | **Flow calibration** | `on` | Run extrusion-flow cal at print start. Print-quality first vs throughput trade-off. Three-position on supported models. |
 | **Nozzle-offset calibration** | `on` | Dual-nozzle machines only (H2D / H2D Pro / H2C / X2D); the MQTT layer forces "skip" on single-nozzle printers regardless of what is stored. Three-position on supported models. |
-| **Mesh-mode fast check** | `on` | Leave it on and the plate's `M970` vibration-probe G-code runs as sliced. Turn it **off** and the [3MF gcode patcher](/features/archiving/) comments those lines out on the way to the printer. The disk file stays unpatched; only the bytes shipped to the printer are modified. |
+| **Quick Vibration Check** | `on` | Leave it on and the plate's `M970` vibration-probe G-code runs as sliced. Turn it **off** and the [3MF gcode patcher](/features/archiving/) comments those lines out on the way to the printer. The disk file stays unpatched; only the bytes shipped to the printer are modified. |
 | **Layer inspection** | off | Per-layer first-layer inspection AI (X1 + H2 series). |
 | **Timelapse** | off | Record a built-in timelapse on the printer. |
 | **Record to** | whatever the machine does | Which medium keeps the recording, the same choice Bambu Studio offers. Shown only where the printer has **both** built-in storage and a healthy SD card; with one medium there is nothing to choose and BamDude leaves the printer's own default alone. Re-checked at dispatch — a card removed after queueing means the recording falls back to internal storage rather than the print failing. |
@@ -473,7 +473,7 @@ Every field is optional: leave one out and each row keeps what it had.
 | Scheduled time | Pins one fixed clock across the selection. There is no "shift everything forward by N hours" form. |
 | Manual start · Auto power-off · Require previous success | The three scheduling flags. |
 | Label | One [label](#job-label) on every row; sent empty or `null`, it removes it. |
-| Use AMS · Bed levelling · Flow · Nozzle offset · Layer inspect · Timelapse · Record to · Mesh-mode fast check · G-code injection · Preheat | Every print option, plus swap-macro and selected-macro choices. |
+| Use AMS · Bed levelling · Flow · Nozzle offset · Layer inspect · Timelapse · Record to · Quick Vibration Check · G-code injection · Preheat | Every print option, plus swap-macro and selected-macro choices. |
 
 Cancelling in bulk is a **separate action**, not a field on this edit — and batch-level cancel / skip / reorder have endpoints of their own that act on a batch's jobs in one printer queue at once (see [Group, collapse, and reorder batches](#group-collapse-and-reorder-batches)).
 

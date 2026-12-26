@@ -301,7 +301,7 @@ For multi-plate `.gcode.3mf` files (a single bundle exporting several plates), t
 | **Plate** | Single-plate select for **Print Now**; multi-plate checkboxes for **Add to Queue** |
 | **Filament mapping** | Which loaded AMS slot satisfies each required filament |
 | **Schedule** | ASAP, scheduled time, or manual start (queue only) |
-| **Options** | Mesh fast-check, swap macros, gcode injection, plate-clear gating |
+| **Options** | Quick Vibration Check, swap macros, gcode injection, plate-clear gating |
 
 Each selected plate becomes its own queue item / archive with the plate index recorded — see [Auto-Queue](/features/auto-queue/).
 
