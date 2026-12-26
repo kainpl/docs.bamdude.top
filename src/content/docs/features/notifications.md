@@ -3,7 +3,7 @@ title: "Notifications"
 description: "Multi-provider push notifications for print events"
 ---
 
-Twelve delivery channels, one editor, one routing config. Subscribe each provider to whichever events you actually want, set per-provider quiet hours and a daily digest, customise templates per language. And a thirteenth destination that never leaves the farm: the [notification centre](#the-notification-centre) behind the sidebar Bell, which fills for each person who logs in whether or not a single provider is configured.
+Twelve delivery channels, one editor, one routing config. Subscribe each provider to whichever events you actually want, set per-provider quiet hours and a daily digest, put the messages in your own words. And a thirteenth destination that never leaves the farm: the [notification centre](#the-notification-centre) behind the sidebar Bell, which fills for each person who logs in whether or not a single provider is configured.
 
 ---
 
@@ -544,8 +544,8 @@ See [Telegram Bot Setup](/features/telegram-bot/) for full configuration.
 Telegram notifications are not routed to a single hard-coded chat -- they are fanned out to every authorized chat whose `telegram_chats.notification_events` setting includes the firing event. So one chat can subscribe to "Print Complete" + "HMS Error" only, while another chat takes everything. Configure each chat's subscriptions under **Settings > Notifications > Telegram Chats**.
 :::
 
-:::tip[Localized templates per user]
-Notification bodies are rendered from `notification_templates_{en,uk}.json`. The template language is picked per-recipient -- Telegram uses the chat's owning user's `settings.language`, email uses the recipient user's language, etc. Adding a new template key means updating *both* `en` and `uk` JSON files (BamDude ships en + uk only).
+:::tip[The language of the messages]
+Every message goes out in the **system language** (Settings → General → System language), the same for every channel and recipient. Changing it rewrites the default templates at once; the ones you edited keep your text.
 :::
 
 ---
@@ -611,7 +611,7 @@ The mapping is metadata about which dispatch path consumes each template; it's n
 
 Variable substitution uses simple curly-brace placeholders (`{printer_name}`, `{filament_grams}`, `{eta}`, etc.); the schema is locked per-event so the editor warns when a placeholder doesn't resolve.
 
-Templates are picked **per recipient language**: a Telegram chat owned by an operator with `settings.language=uk` gets the Ukrainian body; an email to a different user with `settings.language=en` gets the English one. Add new keys to **both** JSON files — BamDude ships en + uk only.
+There is **one template per event**, for every recipient. As long as you have not edited it, it follows the system language and takes the new wording of an update. Once you save your own text it stays as you wrote it, through restarts, updates and a change of the language, until you reset it.
 
 ---
 
@@ -754,7 +754,7 @@ Templates substitute `{variable}` placeholders. The schema is locked per event, 
 
 **Common to every event:** `{timestamp}`, `{app_name}` (always `"BamDude"`).
 
-Click **Reset to default** in the editor to restore the original template from `notification_templates_{en,uk}.json`.
+Click **Reset to Default** in the editor to restore the original template, in the system language.
 
 ### Who sent the job { #submitter-email }
 

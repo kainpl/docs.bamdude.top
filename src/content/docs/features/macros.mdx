@@ -120,6 +120,10 @@ It also waits for the print to genuinely start. Some models — the P1S among
 them — tick the layer counter during the calibration they run beforehand,
 up to half an hour before the first layer goes down. Those ticks don't count.
 
+A layer reached while the printer is busy with something else, a filament
+change for one, keeps its macro: it runs at the next layer, and the log names
+the macro that waits and why.
+
 :::tip[`print_finished` covers all terminal states]
 Whether the print finished cleanly, failed, or was aborted from the
 printer's screen, `print_finished` fires once. Use it when you

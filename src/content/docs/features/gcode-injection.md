@@ -73,7 +73,7 @@ The PrintModal's **Inject G-code** checkbox is the per-job control. It defaults 
 
 With the toggle off, or with no snippet configured for the printer's model, the dispatcher takes a fast path that doesn't even open/repack the 3MF. Repacking is only done when there's something to inject — preserves the existing `mesh_mode_fast_check` no-op fast path.
 
-When both **Mesh-mode fast check** and **Inject G-code** are toggled on the same job, the dispatcher does **one** open / patch / repack cycle covering both transforms — large multi-plate 3MFs aren't unzipped twice.
+When a job has **Mesh-mode fast check** off and **Inject G-code** on, the dispatcher does **one** open / patch / repack cycle covering both transforms — large multi-plate 3MFs aren't unzipped twice. The file is repacked a little at a time, so a large one needs no more memory than a small one; until the upload ends, the copy takes about the size of the 3MF in the system's temporary folder.
 
 :::tip[Virtual printers can opt in automatically]
 Prints that arrive through a [virtual printer](/features/virtual-printer/) don't pass through PrintModal, so each Queue / Auto-queue VP card carries its own **G-code injection** toggle. Turn it on and every job that VP enqueues gets the per-model start/end snippets applied — off by default, a no-op unless snippets exist for the target model, and flipping it restarts the VP.
