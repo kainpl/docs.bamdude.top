@@ -77,7 +77,7 @@ The 10% threshold is a rule-of-thumb, not a statistical test. With 5 archives th
 
 ## :material-link-variant: Related features
 
-- **Chain-of-custody** — when archives differ only because BamDude patched the gcode (e.g. mesh-mode toggle), they share the same `source_content_hash` and the duplicate badge tags them as related. See [Archiving](/features/archiving/).
+- **Chain-of-custody** — when archives differ only because BamDude patched the gcode (e.g. **Quick Vibration Check** was off), they share the same `source_content_hash` and the duplicate badge tags them as related. See [Archiving](/features/archiving/).
 - **Aggregate trends** — for "average values across hundreds of archives" rather than 2–5, use [Stats](/features/stats/).
 - **Find similar archives** — `GET /api/v1/archives/{id}/similar` returns up to 10 archives that match by print name, file hash chain, or filament type. Use it to populate the compare modal with relevant siblings.
 

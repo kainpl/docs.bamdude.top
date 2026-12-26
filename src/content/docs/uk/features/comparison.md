@@ -77,7 +77,7 @@ Archive Comparison бере 2–5 архівів і викладає їх у в�
 
 ## :material-link-variant: Пов'язані фічі
 
-- **Chain-of-custody** — коли архіви відрізняються тільки тому, що BamDude пропатчив gcode (напр. mesh-mode toggle), вони ділять той самий `source_content_hash` і duplicate-бейдж теги́ть їх як споріднені. Див. [Archiving](/uk/features/archiving/).
+- **Chain-of-custody** — коли архіви відрізняються тільки тому, що BamDude пропатчив gcode (напр. вимкнено **Швидка перевірка вібрації**), вони ділять той самий `source_content_hash` і duplicate-бейдж теги́ть їх як споріднені. Див. [Archiving](/uk/features/archiving/).
 - **Aggregate-тренди** — для "середніх значень крізь сотні архівів" а не 2–5, використовуй [Stats](/uk/features/stats/).
 - **Find similar archives** — `GET /api/v1/archives/{id}/similar` повертає до 10 архівів, що матчать за print name, file hash chain або filament type. Використовуй це, щоб наповнити compare-модалку релевантними siblings.
 
