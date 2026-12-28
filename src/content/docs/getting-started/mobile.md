@@ -3,7 +3,7 @@ title: "Mobile & PWA"
 description: "Use BamDude on phones and tablets — install as a Progressive Web App, stream cameras, and manage prints from anywhere"
 ---
 
-BamDude's frontend is fully responsive and ships as an installable **Progressive Web App (PWA)**. There is no native iOS/Android app — the web app is the app, and on Chromium / iOS Safari it can be added to your home screen for a fullscreen, app-like experience.
+BamDude's frontend is fully responsive and ships as an installable **Progressive Web App (PWA)**. BamDude has no native iOS/Android app of its own — the web app is the app, and on Chromium / iOS Safari it can be added to your home screen for a fullscreen, app-like experience. For rounds along the racks there is also a community app, [BamDude Mobile](/addons/mobile-app/).
 
 This page covers what works on a phone, how to install the PWA, browser compatibility, and the gotchas around HTTPS, push, and remote access.
 

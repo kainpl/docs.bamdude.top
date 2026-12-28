@@ -675,6 +675,10 @@ export default [
 				"slug": "addons/orca-bamdude"
 			},
 			{
+				"label": "BamDude Mobile",
+				"slug": "addons/mobile-app"
+			},
+			{
 				"label": "Obico ML server",
 				"slug": "addons/obico-ml",
 				"translations": {

@@ -3,7 +3,7 @@ title: "Add-ons"
 description: "Companion apps that extend BamDude beyond what a container can reach"
 ---
 
-BamDude is a self-hosted server. Add-ons connect it to applications and hardware on your computer. OrcaBamDude sends plates from OrcaSlicer; BamDude Bridge handles slicer files and USB labels; AI assistant packages connect your chosen assistant to the server's optional read-only MCP endpoint.
+BamDude is a self-hosted server. Add-ons connect it to applications and hardware on your computer and to your phone. OrcaBamDude sends plates from OrcaSlicer; BamDude Bridge handles slicer files and USB labels; BamDude Mobile, a community app, goes round the racks with you; AI assistant packages connect your chosen assistant to the server's optional read-only MCP endpoint.
 
 <div class="grid cards">
 
@@ -22,6 +22,14 @@ BamDude is a self-hosted server. Add-ons connect it to applications and hardware
     An OrcaSlicer plugin: Print and Send put sliced plates into a farm printer's queue or the library over the HTTP API, and the farm's printers, camera and history appear in OrcaSlicer.
 
     [:octicons-arrow-right-24: Install, connect and use](/addons/orca-bamdude/)
+
+-   :material-cellphone:{ .lg .middle } **BamDude Mobile**
+
+    ---
+
+    A community app for Android, iPhone and iPad: rounds of the ready plates, defects, queues, cameras and what an order still lacks.
+
+    [:octicons-arrow-right-24: Install and use](/addons/mobile-app/)
 
 -   :material-brain:{ .lg .middle } **Obico ML**
 
