@@ -3,7 +3,7 @@ title: "Privacy & Telemetry"
 description: "What anonymized data BamDude sends, what it never sends, and how to opt out"
 ---
 
-BamDude is self-hosted: your prints, files, printer credentials and inventory never leave your server. The only data BamDude ever sends out is (1) **anonymized usage telemetry** to guide development, and (2) the contents of an **in-app bug report** when you explicitly file one. Both are described in full below. A service you connect yourself – a cloud account, [PrintArmy](/features/drukarmy/), a notification channel – is contacted only for what that connection is for.
+BamDude is self-hosted: your prints, files, printer credentials and inventory never leave your server. The only data BamDude ever sends out is (1) **anonymized usage telemetry** to guide development, and (2) the contents of an **in-app bug report** when you explicitly file one. Both are described in full below. A service you connect yourself – a cloud account, [PrintArmy](/features/drukarmy/), a notification channel – is contacted only for what that connection is for. Of a PrintArmy request you take, your server keeps its number, the product with its files and print parameters, and how many you took – never the recipient's address.
 
 ## :material-chart-box: Anonymized usage telemetry
 

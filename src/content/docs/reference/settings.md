@@ -259,7 +259,7 @@ Has no settings key: an administrator connects the installation on the **Kotushk
 
 ### PrintArmy
 
-Has no settings key: each person connects their own account on the **PrintArmy** card under *Settings → Network* – see [PrintArmy](/features/drukarmy/).
+Has no settings key: each person connects their own account on the **PrintArmy** card under *Settings → Network* and chooses there [where the files of the requests they take go](/features/drukarmy/#files) – see [PrintArmy](/features/drukarmy/).
 
 ### Manyfold
 

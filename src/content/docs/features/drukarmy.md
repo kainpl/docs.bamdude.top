@@ -1,11 +1,11 @@
 ---
 title: "PrintArmy"
-description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, and disconnect it on both sides"
+description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, take one as an order in the Workshop, and choose where its files go"
 ---
 
-[PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it and look through the print requests open to them without leaving BamDude.
+[PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it look through the print requests open to them and take one to print without leaving BamDude: it becomes an order in the Workshop, with its product and its files.
 
-BamDude reads the account's name and code and the print requests. It changes nothing at PrintArmy: a request is taken on PrintArmy's own site.
+BamDude reads the account's name and code, the print requests and what you have taken. The only thing it does at PrintArmy is take a request when you press **Take to print**; reports, shipping and changes of what you took stay on PrintArmy's own site.
 
 ---
 
@@ -39,13 +39,75 @@ Open **Libraries** in the sidebar and pick the **PrintArmy** tab. The list is Pr
 
 The list grows as you scroll it. A card shows the picture, the urgency, the priority PrintArmy gave the request (*Increased*, *High* or *Highest*, also the colour of the card's frame), the day it is needed around, how many pieces are needed and the minimum batch, with its weight. The day is a guide, not a limit: a request whose day has passed is still open. The bar shows how far the request is: shipped, printed, taken, and still free. Click the picture or the name for everything else: more pictures, the print parameters, the description and the instruction files. The files open on PrintArmy's site, so sign in there in the same browser first.
 
-To take a request, press **Open on PrintArmy**.
+To take a request, press **[Take to print](#taking)**. **Open on PrintArmy** shows it on the site.
 
 :::note[Not the newest second by second]
 PrintArmy refreshes its list every ten minutes and its counts every hour, so a request somebody has just taken may still be shown.
 :::
 
-The tab needs the same **Connect PrintArmy** permission as the card. Requests are read when you open the tab and are not stored in BamDude; the recipient's address is neither shown nor kept, only the town and region are shown.
+The tab needs the same **Connect PrintArmy** permission as the card. Requests are read when you open the tab. BamDude stores only what belongs to a request you took: its number and yours, the product, the files, their counts and print parameters. The recipient's address is neither shown nor kept, only the town and region are shown.
+
+---
+
+## :material-hand-extended: Taking a request { #taking }
+
+Open a request and press **Take to print**.
+
+1. **Quantity** starts at the request's minimum batch; less than that is refused. More than is left is allowed – curators often ask for more.
+2. **Material** offers what PrintArmy allows for this product, each with what is left of it in your inventory, the one you have most of first. **Colour** starts as the request says.
+3. Press **Take to print**. BamDude takes the request at PrintArmy in your name, makes an order in the [Workshop](/features/projects/) and opens it.
+
+:::caution[A taken request is a promise]
+From that moment the request is yours at PrintArmy. Changing the quantity, giving it up, reporting progress and shipping are done on PrintArmy's site: editing or deleting the order in BamDude tells PrintArmy nothing.
+:::
+
+If PrintArmy does not answer, or the connection breaks on the way, nobody knows yet whether the request is yours, and the window says so. **Retry** first looks through your takes and takes the request only if it is not there, so nothing is taken twice. If the request was taken and only the order failed, the window offers **Create an order**.
+
+Requests of the **International** section are taken on PrintArmy's site: press **Open on PrintArmy**.
+
+Taking needs **Connect PrintArmy** and the rights to create orders, to create and edit products and to upload to the library (`drukarmy:auth`, `orders:create`, `products:create`, `products:update`, `library:upload`). Operators and Administrators have them all.
+
+:::note[«This PrintArmy connection does not let BamDude take requests»]
+What a connection may do is fixed when it is approved. Disconnect the account on the card and connect it again.
+:::
+
+### Taken on PrintArmy's site { #taken-there }
+
+What you took on the site itself, or what was left without an order, stands above the list as **Taken by you: … without an order**. **Create an order** makes the order for what is not shipped yet; nothing is sent to PrintArmy.
+
+---
+
+## :material-clipboard-list-outline: The order and the product { #the-order }
+
+The **order** is for the customer *PrintArmy* and carries the product's code and name, the request's number, a link to it, its deadline and priority, and you as the responsible person. It has one line: the product, its variant and the quantity. If ready units are on the shelf and you may move the stock, the line takes them first.
+
+The **product** is made once, with PrintArmy's code as its SKU, the description and the pictures. Every model file becomes a printed part with its count per unit. PrintArmy's variants of one product become options of one variant group, each with its own files, and a part two variants need in different numbers has [a number for each](/features/projects/#composition-printed-and-purchased-parts). Under every part the **Composition** tab shows how PrintArmy says to print it – layer height, walls, infill, material – and the rest when you point at it. BamDude keeps them after the request is long closed.
+
+The next request for the same product uses the product you have. PrintArmy's new counts and parameters are taken over only where nobody changed the value here; otherwise yours stays, and the order says what differs. A product you made by hand is never touched, even under the same code: the new one is then left without the SKU.
+
+The **PrintArmy** block at the top of the order lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs, a file PrintArmy changed after you loaded it. In the list of orders such an order has PrintArmy's mark beside its code.
+
+Files come as models, so they still have to be sliced. What you slice or assemble in the product's folder joins the product by itself.
+
+---
+
+## :material-folder-outline: Where the files go { #files }
+
+Each person chooses it on the card, under **Where the files go**:
+
+| Choice | Who sees the files |
+|---|---|
+| **My folder "PrintArmy"** | You, and whoever may see the whole library. This is the choice to begin with. |
+| **Shared folder "PrintArmy"** | Everyone on the farm. |
+| **Another folder** | Everyone who reaches that folder; pick any you may write to. |
+
+In it BamDude makes a folder for every product, named by its code and name – *W12345 Initiator case* – and one inside it for each variant; a file several variants need lies in the product's folder. Rename or move these folders as you like: BamDude remembers the folder, not its name. A change of the setting applies to requests taken after it; what is already there stays.
+
+Files load in the background, one after another, up to 512 MB each, and always as files of their own, even when the library already has the same model. Files that are no model, such as a PDF, go to the same folder.
+
+:::caution[Not for sharing]
+PrintArmy forbids passing its files on. Keep them inside the farm.
+:::
 
 ---
 
@@ -69,4 +131,8 @@ You can also remove BamDude there at any time.
 
 ## :material-backup-restore: After restoring a backup { #after-a-restore }
 
-A backup carries the connection as it was on that day. PrintArmy closes a connection whose old key is used again, so after restoring an older backup, or starting a second copy of the same data, the card may say that the connection ended. Connect again.
+A backup carries the connection as it was on that day. PrintArmy closes a connection whose old key is used again, so after restoring an older backup the card may say that the connection ended. Connect again. Orders, products and files made of requests are restored with the rest of the backup; a file that was still loading is offered with **Retry**.
+
+:::caution[Two servers on copies of one database]
+Do not keep both running with PrintArmy connected. They renew the connection with the same key, and the second one to do so closes it for both.
+:::
