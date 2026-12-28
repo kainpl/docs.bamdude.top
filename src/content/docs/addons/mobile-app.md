@@ -71,7 +71,7 @@ A printer's page shows the job, temperatures, slots, queue and a camera snapshot
 **Queues** pauses and resumes a printer's queue and moves, starts, skips, copies or removes jobs, those of the AutoQueue too. **Files**, under **More**, adds a sliced plate from the library or the archive to one or several queues or to the AutoQueue. Jobs wait for a manual start unless you switch that off.
 
 :::note[Swap Mode]
-Jobs added from the app carry no swap macros, so on a printer in [Swap Mode](/features/swap-mode/) the plate is not changed after them unless the file holds its own change. Queue those jobs in BamDude's web interface.
+A job added from the app to a printer's own queue carries no swap macros, so on a printer in [Swap Mode](/features/swap-mode/) the plate is not changed after it unless the file holds its own change. Add those jobs to the AutoQueue, which takes the macros from your saved print options, or queue them in BamDude's web interface.
 :::
 
 ### Spools
