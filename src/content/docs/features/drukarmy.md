@@ -99,9 +99,11 @@ The first line of the block says what PrintArmy has: whether the request is in w
 
 The order changes only when you say so:
 
-- **The quantity was corrected on the site** – you took the minimum of 100 there and set 10. The block says both numbers and offers **Change to 10**. If the order asks for the product in several lines, it only says the numbers: you choose which line to change. PrintArmy also counts less when the recipient found some of a shipment defective; the block reminds you of it, and then the order is right as it is.
+- **The quantity was corrected on the site** – you took the minimum of 100 there and set 10. The block says both numbers and offers **Change to 10**. If the order asks for the product in several lines, it only says the numbers: you choose which line to change.
 - **More was taken after the order was completed** – the block says both numbers and offers **Reopen the order**.
 - **The request is over** – it was given back, or PrintArmy cancelled it for want of news. If you had shipped nothing, the block offers **Cancel order**; if you had shipped a part, it offers to change the order's quantity to that part. If you want to go on printing, restore the request on PrintArmy's site and check the quantity there: PrintArmy sets it to the minimum batch on top of what was shipped. The block sees it next time.
+
+What a recipient finds defective changes nothing in the order: PrintArmy takes it off its own numbers, and you need not print it again. So once a shipment has been rated, the block shows PrintArmy's smaller numbers but offers no smaller quantity.
 
 ### Giving a request back { #give-back }
 
