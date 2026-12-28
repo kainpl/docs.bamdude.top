@@ -261,6 +261,8 @@ Has no settings key: an administrator connects the installation on the **Kotushk
 
 Has no settings key: each person connects their own account on the **PrintArmy** card under *Settings → Network* and chooses there [where the files of the requests they take go](/features/drukarmy/#files) – see [PrintArmy](/features/drukarmy/).
 
+After a full restore the same card offers **Resume the sync** to whoever may change the settings: until it is pressed, BamDude asks PrintArmy nothing by itself – see [After restoring a backup](/features/drukarmy/#after-a-restore).
+
 ### Manyfold
 
 The connection to a self-hosted [Manyfold](/features/manyfold/) library. It is edited on its own card under *Settings → Network*, by an administrator only, and saved with **Save connection** — not with the rest of the settings.

@@ -399,6 +399,8 @@ Only a **counted printed part** — printed, with a per-unit quantity above zero
 
 **Bank the surplus** sits in the order header. One press moves each line's extra parts onto their products' shelves and tells you what moved. Only the **difference** moves, so pressing it again moves nothing and says so rather than pretending, and you can press it again later when more surplus has appeared. A cancelled order can bank too — the parts did not disappear when the order did.
 
+What you have banked no longer belongs to the line. If you raise its quantity afterwards, those parts do not cover the new units: take them back with **From stock**, or print more.
+
 It is deliberately not automatic. A surplus is sometimes shipped with the order and sometimes scrapped, and only the operator knows which.
 
 :::caution[Surplus is measured against the full quantity of a line]

@@ -5,7 +5,7 @@ description: "Connect your own PrintArmy account to BamDude with a code, search 
 
 [PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it, look through the print requests open to them and take one to print without leaving BamDude: it becomes an order in the Workshop, with its product and its files.
 
-BamDude reads the account's name and code, the print requests and what you have taken. It does two things at PrintArmy, each only when you press for it: it takes a request, and it gives one back. Correcting how many you took, reports and shipping stay on PrintArmy's own site.
+BamDude reads the account's name and code, the print requests and what you have taken. It takes a request and gives one back only when you press for it. While the order of a request is open, BamDude keeps the [quantity](#state) the same on both sides and tells PrintArmy how much is printed. Quality-check photos, shipping and the archive stay on PrintArmy's own site.
 
 ---
 
@@ -58,7 +58,7 @@ Open a request and press **Take to print**.
 3. Press **Take to print**. BamDude takes the request at PrintArmy in your name, makes an order in the [Workshop](/features/projects/) and opens it.
 
 :::caution[A taken request is a promise]
-From that moment the request is yours at PrintArmy. Editing, cancelling or deleting the order in BamDude tells PrintArmy nothing: if you cannot print it, [give the request back](#give-back). Correcting the quantity, reporting progress and shipping are done on PrintArmy's site.
+From that moment the request is yours at PrintArmy. Cancelling or deleting the order in BamDude tells PrintArmy nothing: if you cannot print it, [give the request back](#give-back). Shipping is done on PrintArmy's site.
 :::
 
 If PrintArmy does not answer, or the connection breaks on the way, nobody knows yet whether the request is yours, and the window says so. **Retry** first looks through your takes and takes the request only if it is not there. If the request was taken and only the order failed, the window offers **Create an order**.
@@ -89,21 +89,46 @@ The **product** is made once, with PrintArmy's code as its SKU, the description 
 
 The next request for the same product uses the product you have. PrintArmy's new counts and parameters are taken over only where nobody changed the value here; otherwise yours stays, and the order says what differs. A product you made by hand is never touched, even under the same code: the new one is then left without the SKU.
 
-The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs, a file PrintArmy changed after you loaded it. In the list of orders such an order has PrintArmy's mark beside its code.
+The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs. In the list of orders such an order has PrintArmy's mark beside its code.
 
 Files come as models, so they still have to be sliced. What you slice or assemble in the product's folder joins the product by itself.
 
+### Files PrintArmy has changed { #updated-files }
+
+Once a day BamDude compares the files of the requests in work with PrintArmy's. A file changed there is marked **PrintArmy has another version** in the block, and you are told of it once.
+
+**Load the new version** puts the new file in the place of the old one in the library: its name, its folder and its links to parts stay, for every order that uses it. Nothing is replaced until you press it, so a batch you have begun can be finished from the old file. What you had sliced from it stays as it was: slice the new version yourself.
+
+The version before is kept: open the file's details in the library and press **Return the previous version**. The mark then comes back.
+
+The button is for whoever took the request and needs the right to change that library file. When the new version cannot be loaded, the block says why beside the file: PrintArmy put a file of another type in its place, for example, or somebody changed the file in a network folder since its last scan.
+
 ### How the request stands { #state }
 
-The first line of the block says what PrintArmy has: whether the request is in work, done or cancelled, and how many are taken, printed and shipped. BamDude asks PrintArmy when whoever took the request opens the order or comes back to it from another tab or window; everyone else sees the last answer and when it was read.
+The first line of the block says what PrintArmy has: whether the request is in work, done or cancelled, and how many are taken, printed and shipped, with those found defective. BamDude asks PrintArmy every half an hour, and at once when whoever took the request opens the order or comes back to it from another tab or window.
 
-The order changes only when you say so:
+**The quantity is one number on both sides.** Change it in the order, and about a minute later it is at PrintArmy; the minute is there so that a line you are still editing is not sent halfway. Change it on PrintArmy's site, and the order's line follows, with an entry in the order's journal. The order's number is the sum of its lines of this product, in any variant; a line of single parts does not count.
 
-- **The quantity was corrected on the site** – you took the minimum of 100 there and set 10. The block says both numbers and offers **Change to 10**. If the order asks for the product in several lines, it only says the numbers: you choose which line to change.
-- **More was taken after the order was completed** – the block says both numbers and offers **Reopen the order**.
-- **The request is over** – it was given back, or PrintArmy cancelled it for want of news. If you had shipped nothing, the block offers **Cancel order**; if you had shipped a part, it offers to change the order's quantity to that part. If you want to go on printing, restore the request on PrintArmy's site and check the quantity there: PrintArmy sets it to the minimum batch on top of what was shipped. The block sees it next time.
+**BamDude asks when it cannot tell what is right.** The block then shows both numbers and a button for each side, for example **Keep 20 as here** and **Use 16 as at PrintArmy**:
 
-What a recipient finds defective changes nothing in the order: PrintArmy takes it off its own numbers, and you need not print it again. So once a shipment has been rated, the block shows PrintArmy's smaller numbers but offers no smaller quantity.
+- both sides changed since they last agreed, or it is not clear who changed the number;
+- your number would close the request at what is already shipped, or would add to one that is finished;
+- the line cannot take PrintArmy's number, for example because more units are already issued: the reason stands beside it;
+- the order has several lines of the product: PrintArmy's number is then yours to put into one of them.
+
+Whoever may change orders can answer. BamDude acts with the connection of whoever took the request, so a colleague needs no account at PrintArmy. When that connection no longer works, the block says whose it is.
+
+**What is printed is reported** once the curator has let the batch go: units whose every part is printed or taken from stock. If you type a larger number on the site, it stays.
+
+**The request does not lapse during a long print.** PrintArmy cancels a request nobody seems to work on. While the order is being printed or waits in the queue, BamDude tells PrintArmy once a day that it is in work; a queue from which nothing has been printed for three days no longer counts as work. When nothing goes on, the block says on which day, or the day after it, PrintArmy cancels the request, and **Keep it** puts that off.
+
+**When the request is over** – given back, or cancelled by PrintArmy – the order stays as it is. If you had shipped nothing, the block offers **Cancel order**; if you had shipped a part, it offers to change the order's quantity to that part. If you want to go on printing, restore the request on PrintArmy's site: PrintArmy sets the quantity to the minimum batch on top of what was shipped, so the block asks which number is right. When more is taken after the order was completed, the block offers **Reopen the order**.
+
+**Defective units change nothing in the order.** What you have shipped closes your promise: PrintArmy takes the defective ones off its own numbers, and you need not print them again. The block only says how many there were.
+
+### Being told { #news }
+
+Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the sample, the quantity or a file changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
 
 ### Giving a request back { #give-back }
 
@@ -155,6 +180,8 @@ You can also remove BamDude there at any time.
 
 A backup carries the connection as it was on that day. PrintArmy closes a connection whose old key is used again, so after restoring an older backup the card may say that the connection ended. Connect again. Orders, products and files made of requests are restored with the rest of the backup; a file that was still loading is offered with **Retry**.
 
-:::caution[Two servers on copies of one database]
-Do not keep both running with PrintArmy connected. They renew the connection with the same key, and the second one to do so closes it for both.
+After a full restore BamDude asks PrintArmy nothing by itself: if the old farm is still running, the restored one would close its connection. Every administrator is told in the inbox. If the old farm no longer runs, open **Settings → Network → PrintArmy** and press **Resume the sync**; it needs the `settings:update` permission. Until then the orders show the numbers of the backup. What you press yourself – taking a request, giving one back, answering which number is right – still goes to PrintArmy.
+
+:::caution[Two servers on copies of one data folder]
+Do not keep both running with PrintArmy connected. They renew the connection with the same key, and the second one to do so closes it for both. BamDude notices a restore, but not a folder or a database copied by hand: disconnect PrintArmy in the copy first.
 :::

@@ -618,7 +618,7 @@ Products follow the file: each product plate follows its plate's pair, and an ag
 
 ### The previous version {#previous-version}
 
-**Return the previous version** in the file's details brings back the bytes kept before the last version, through the same comparison. It is offered while those bytes are kept: a file of an [external folder](#external-folders) changed outside BamDude, or refreshed during a scan, keeps only the description of its previous version, not its bytes. A [MakerWorld](/features/makerworld/) refresh of an imported file records its previous version too.
+**Return the previous version** in the file's details brings back the bytes kept before the last version, through the same comparison. It is offered while those bytes are kept: a file of an [external folder](#external-folders) changed outside BamDude, or refreshed during a scan, keeps only the description of its previous version, not its bytes. A [MakerWorld](/features/makerworld/) refresh of an imported file records its previous version too, and so does a [PrintArmy](/features/drukarmy/#updated-files) model when its new version is loaded.
 
 ### Jobs on the previous version {#jobs-on-previous-version}
 
