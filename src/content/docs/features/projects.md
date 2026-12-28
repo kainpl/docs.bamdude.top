@@ -181,6 +181,8 @@ The catalog carries an **In catalog** flag. A product outside it is not offered 
 | **Printed** | Name, **per unit**, aliases (the object names on the plates that mean this part), and a *from file* badge while the row is still the seeded default. |
 | **Purchased** | Name, per unit, unit price, where to buy, remarks. |
 
+A part of a product with variant groups takes the options it belongs to under **Variant**: it joins the kit when the order picks a ticked option in every group with ticks; with nothing ticked it is in every kit. A number beside a ticked option is how many of the part one unit takes for that option alone – six screws for the round case, eight for the square one. Leave it empty for the general **Per unit**. The numbers go in one group only, from 1 to 9999, and not beside a **Per unit** of `0`. It stays one part with one balance on the shelf: an order, its reservation, the print plan and the kits count the number of the variant they are for, while the **Composition** tab and the stock pages show the general count with the others beside it. Changing such a number leaves the kits of saved orders and stock positions as they are.
+
 Purchased parts are tracked **per order**, not per product: the order's procurement checklist holds need / acquired / remaining, so *"printed, waiting on screws"* is a state the page can show. Each row shows the part's photo from its editor beside the name — a click or a tap opens it larger for anyone who can see the order, even without the right to change the counts.
 
 :::tip[Per unit `0` means «out of the kit»]
@@ -376,7 +378,7 @@ A print started from the printer's own screen is filed afterwards: the archive e
 
 A plate makes four lids and the order needed three. The fourth is not a rounding error, it is a thing on a shelf — and this is where it lives.
 
-Stock is a **ledger of movements**, never a counter. A part's balance is the sum of its movements; a product's **kits** are the whole units the shelf can already make — the minimum across counted parts of balance ÷ per unit, the same "scarcest part decides" rule that drives a line's progress. Each movement has a reason that decides its sign. Common examples:
+Stock is a **ledger of movements**, never a counter. A part's balance is the sum of its movements; a product's **kits** are the whole units the shelf can already make — the minimum across counted parts of balance ÷ per unit (a part's own number for the standard variant, when it has one), the same "scarcest part decides" rule that drives a line's progress. Each movement has a reason that decides its sign. Common examples:
 
 | Reason | Sign | When |
 |---|---|---|
