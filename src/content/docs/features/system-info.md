@@ -384,11 +384,11 @@ If the printer has stopped but its one proven job and archive still say *printin
 
 Check the printer and plate, then confirm the printer is idle. Choose the result yourself. Even FINISH does not select success for you.
 
-- **Completed successfully** records the job and archive as completed. This requires permission to update all archives. The parts count as they do after a manual archive correction.
+- **Completed successfully** records the job and archive as completed. This requires permission to update all archives. The parts count as they do after a manual archive correction, the print joins the printer's print and filament counters for maintenance, and an earlier failure no longer holds jobs set to start only after a successful print.
 - **Interrupted** marks the print failed.
 - **Result unknown** marks the print cancelled and keeps the uncertainty visible.
 
-Review and confirm the change. The close time records when you applied it. BamDude keeps the archive and action history, leaves the queue paused and preserves the plate-clear prompt. It sends no printer commands and does not repeat filament deductions or automatic plate swaps.
+Review and confirm the change. The close time records when you applied it. BamDude keeps the archive and action history, leaves the queue paused and preserves the plate-clear prompt. It sends no printer commands and runs no automatic plate swap. The filament is not deducted from the spool, whichever result you choose: correct the spool's weight by hand.
 
 Apply repeats the identity and telemetry checks. A newer print or changed evidence invalidates the preview; it cannot close a successor execution.
 
