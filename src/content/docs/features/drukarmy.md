@@ -3,9 +3,9 @@ title: "PrintArmy"
 description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, take one as an order in the Workshop, and choose where its files go"
 ---
 
-[PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it look through the print requests open to them and take one to print without leaving BamDude: it becomes an order in the Workshop, with its product and its files.
+[PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it, look through the print requests open to them and take one to print without leaving BamDude: it becomes an order in the Workshop, with its product and its files.
 
-BamDude reads the account's name and code, the print requests and what you have taken. The only thing it does at PrintArmy is take a request when you press **Take to print**; reports, shipping and changes of what you took stay on PrintArmy's own site.
+BamDude reads the account's name and code, the print requests and what you have taken. It does two things at PrintArmy, each only when you press for it: it takes a request, and it gives one back. Correcting how many you took, reports and shipping stay on PrintArmy's own site.
 
 ---
 
@@ -53,17 +53,19 @@ The tab needs the same **Connect PrintArmy** permission as the card. Requests ar
 
 Open a request and press **Take to print**.
 
-1. **Quantity** starts at the request's minimum batch; less than that is refused. More than is left is allowed – curators often ask for more.
+1. **Quantity** starts at the request's minimum batch. Less is possible when you agreed on it with the curator, and so is more than is left – curators often ask for more.
 2. **Material** offers what PrintArmy allows for this product, each with what is left of it in your inventory, the one you have most of first. **Colour** starts as the request says.
 3. Press **Take to print**. BamDude takes the request at PrintArmy in your name, makes an order in the [Workshop](/features/projects/) and opens it.
 
 :::caution[A taken request is a promise]
-From that moment the request is yours at PrintArmy. Changing the quantity, giving it up, reporting progress and shipping are done on PrintArmy's site: editing or deleting the order in BamDude tells PrintArmy nothing.
+From that moment the request is yours at PrintArmy. Editing, cancelling or deleting the order in BamDude tells PrintArmy nothing: if you cannot print it, [give the request back](#give-back). Correcting the quantity, reporting progress and shipping are done on PrintArmy's site.
 :::
 
 If PrintArmy does not answer, or the connection breaks on the way, nobody knows yet whether the request is yours, and the window says so. **Retry** first looks through your takes and takes the request only if it is not there. If the request was taken and only the order failed, the window offers **Create an order**.
 
-If you already have some of a request, whether from a lost answer, another device or PrintArmy's site, **Take to print** takes nothing yet. The window says how many you have taken and offers **Open order**, or **Create an order** when there is none. To take more on top of that, press **Take … more**: it becomes an order of its own. A take that is shipped in full or closed is not counted.
+If you already have some of a request, whether from a lost answer, another device or PrintArmy's site, **Take to print** takes nothing yet. The window says how many of it you still have to ship and offers **Open order**, or **Create an order** when there is none. To take more on top of that, press **Take … more**: it becomes an order of its own.
+
+What you have shipped in full does not count. While the request still needs makers, press **Take to print** again and it is a new take with a new order.
 
 Requests of the **International** section are taken on PrintArmy's site: press **Open on PrintArmy**.
 
@@ -75,7 +77,7 @@ What a connection may do is fixed when it is approved. Disconnect the account on
 
 ### Taken on PrintArmy's site { #taken-there }
 
-What you took on the site itself, or what was left without an order, stands above the list as **Taken by you: … without an order**. **Create an order** makes the order for what is not shipped yet; nothing is sent to PrintArmy.
+What you took on the site itself, or what was left without an order, stands above the list as **Taken by you: … without an order**. **Create an order** makes the order for what is not shipped yet; nothing is sent to PrintArmy. **Give the request back** refuses it instead.
 
 ---
 
@@ -87,9 +89,25 @@ The **product** is made once, with PrintArmy's code as its SKU, the description 
 
 The next request for the same product uses the product you have. PrintArmy's new counts and parameters are taken over only where nobody changed the value here; otherwise yours stays, and the order says what differs. A product you made by hand is never touched, even under the same code: the new one is then left without the SKU.
 
-The **PrintArmy** block at the top of the order lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs, a file PrintArmy changed after you loaded it. In the list of orders such an order has PrintArmy's mark beside its code.
+The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs, a file PrintArmy changed after you loaded it. In the list of orders such an order has PrintArmy's mark beside its code.
 
 Files come as models, so they still have to be sliced. What you slice or assemble in the product's folder joins the product by itself.
+
+### How the request stands { #state }
+
+The first line of the block says what PrintArmy has: whether the request is in work, done or cancelled, and how many are taken, printed and shipped. BamDude asks PrintArmy when whoever took the request opens the order or comes back to it from another tab or window; everyone else sees the last answer and when it was read.
+
+The order changes only when you say so:
+
+- **The quantity was corrected on the site** – you took the minimum of 100 there and set 10. The block says both numbers and offers **Change to 10**. If the order asks for the product in several lines, it only says the numbers: you choose which line to change. PrintArmy also counts less when the recipient found some of a shipment defective; the block reminds you of it, and then the order is right as it is.
+- **More was taken after the order was completed** – the block says both numbers and offers **Reopen the order**.
+- **The request is over** – it was given back, or PrintArmy cancelled it for want of news. If you had shipped nothing, the block offers **Cancel order**; if you had shipped a part, it offers to change the order's quantity to that part. If you want to go on printing, restore the request on PrintArmy's site and check the quantity there: PrintArmy sets it to the minimum batch on top of what was shipped. The block sees it next time.
+
+### Giving a request back { #give-back }
+
+When it did not work out, press **Give the request back** in the block or above the list of requests, and confirm. What you have not shipped returns to the request for other makers; what you have shipped stays yours. Only the person who took the request can do it, with the same PrintArmy account connected.
+
+The order stays, for its parts may be printed already: cancel it, or change its quantity to what was shipped. It works the other way round too: after you cancel an order, the request is still yours until you give it back. Moving a finished or refused request to the archive is done on PrintArmy's site.
 
 ---
 
