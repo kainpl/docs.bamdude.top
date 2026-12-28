@@ -61,7 +61,9 @@ Open a request and press **Take to print**.
 From that moment the request is yours at PrintArmy. Changing the quantity, giving it up, reporting progress and shipping are done on PrintArmy's site: editing or deleting the order in BamDude tells PrintArmy nothing.
 :::
 
-If PrintArmy does not answer, or the connection breaks on the way, nobody knows yet whether the request is yours, and the window says so. **Retry** first looks through your takes and takes the request only if it is not there, so nothing is taken twice. If the request was taken and only the order failed, the window offers **Create an order**.
+If PrintArmy does not answer, or the connection breaks on the way, nobody knows yet whether the request is yours, and the window says so. **Retry** first looks through your takes and takes the request only if it is not there. If the request was taken and only the order failed, the window offers **Create an order**.
+
+If you already have some of a request, whether from a lost answer, another device or PrintArmy's site, **Take to print** takes nothing yet. The window says how many you have taken and offers **Open order**, or **Create an order** when there is none. To take more on top of that, press **Take … more**: it becomes an order of its own. A take that is shipped in full or closed is not counted.
 
 Requests of the **International** section are taken on PrintArmy's site: press **Open on PrintArmy**.
 
