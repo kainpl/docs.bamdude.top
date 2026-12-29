@@ -160,7 +160,7 @@ To file many prints at once, select them on the [Archives](/features/archiving/)
 
 A product is a **catalog entity** reused across orders. The product *is* the template — there are no separate project templates.
 
-A product can have a SKU, version and category. It stays a **draft** until marked **ready to print**, which requires a part and a printable plate; if those disappear later, it is shown as incomplete. Variant groups let one product describe choices such as straight or angled parts. Each order line stores its chosen options and part counts, so changing the product's default later does not rewrite an existing order. A line may also request selected parts without ordering a whole kit.
+A product can have a SKU, version and category. It stays a **draft** until marked **ready to print**, which requires a part and a printable plate; if those disappear later, it is shown as incomplete. Variant groups let one product describe choices such as straight or angled parts. Each order line stores its chosen options and part counts, so changing the product's default later does not rewrite an existing order. Which combinations an order can take follows from the parts – see [Which combinations can be ordered](#combinations). A line may also request selected parts without ordering a whole kit.
 
 In the **Product variants** window, groups and their options are listed in the order you give them: drag one by its handle, or focus the handle and press Space, move it with the arrow keys and press Space again (Escape cancels). An option moves only within its group. The order is saved with the window and followed everywhere the variants are listed or offered — the product page, a line's configuration, the **SKUs** card and the stock. Moving an option that orders already use is allowed; it changes no order's configuration.
 
@@ -223,6 +223,90 @@ The part is still counted for the product and can be ordered separately, but it 
 :::
 
 Parts belong to a product, not to a global catalog: the same bracket in two products is two rows with two independent quantities. Within a product, merging one part into another moves its aliases across and the historical prints resolve to the survivor through the union — nothing is rewritten. Removing an alias makes that name its own part again on the next sync; renaming changes only the name.
+
+### Which combinations can be ordered { #combinations }
+
+Under the variants, the **Composition** tab lists every combination of the product's options on two tabs, **Available** and **Unavailable**, the second with the reason beside each. **Available** means one thing: an order can take it. It says nothing about stock.
+
+You do not keep this list, BamDude works it out from the parts. It asks two questions:
+
+1. **Is every printed part of the kit sliced?** Asked always. The product needs a sliced plate that gives the part; an STL, a project that is not sliced or a file in the trash is not enough. A purchased part needs no file.
+2. **Does every chosen option have a part?** Asked only in a group where you ticked **Every value needs its own part**.
+
+The second question has to be switched on because only you know the answer. An option without a part can mean «not made yet» or «needs nothing», and in the product the two look the same.
+
+:::caution[«Available», though there is no file for it yet]
+This is what an option without a part looks like while the box is not ticked. The kit then holds only the parts common to all options. Those are sliced, nothing is missing as far as BamDude can see, and the combination is available. Tick the box in that group, or add the missing part.
+:::
+
+#### Where to tick it
+
+On the **Composition** tab press **Manage variants…**, tick **Every value needs its own part** under the group and save. It is off in every new group, also in one BamDude makes from the variants of a PrintArmy request.
+
+The **Variants** card shows whether you need it: an option nothing belongs to says *no parts* beside its name, and a ticked group says **Every value needs its own part** beside its own. *No parts* in a group that is not ticked is worth a second look.
+
+#### Example: a lamp with two shades
+
+The group **Shade** has the options *Round* and *Square*, the group **Height** has *30 cm* and *50 cm*. You have made the round shades and have not started on the square ones:
+
+| Part | Shade | Height | Sliced |
+|---|---|---|---|
+| Base | – | – | yes |
+| Round shade 30 | Round | 30 cm | yes |
+| Round shade 50 | Round | 50 cm | not yet |
+
+| Combination | Box not ticked | **Shade** ticked |
+|---|---|---|
+| Round, 30 cm | available | available |
+| Round, 50 cm | «Round shade 50» is not sliced | «Round shade 50» is not sliced |
+| Square, 30 cm | **available** – the kit is the base alone | no part for «Square» in «Shade» |
+| Square, 50 cm | **available** – the kit is the base alone | no part for «Square» in «Shade» |
+
+The round 50 cm lamp is closed either way, because its part is in the product and only the slicing is missing. About the square ones BamDude has nothing to go by until you tick the box.
+
+#### One option from start to finish
+
+The same *Square*, in a lamp with the group **Shade** only:
+
+| What you have done | Box not ticked | Box ticked |
+|---|---|---|
+| Added the option | **available** | no part for «Square» in «Shade» |
+| Added the part *Square shade*, without a file or with an STL | «Square shade» is not sliced | «Square shade» is not sliced |
+| Added a sliced file that gives it | available | available |
+
+So there are two ways to keep an unfinished option out of orders: tick the box, or add its parts at once, before there are any files. Together they are the safest.
+
+#### When to tick it
+
+| Group | Tick it? | Why |
+|---|---|---|
+| **Shade**: *Round* / *Square*, each a part of its own | **Yes** | An option without a part is an unfinished one. |
+| **Light**: *Warm* / *Cold*, two purchased bulbs | **Yes** | A purchased part counts as the option's part, and needs no slicing. |
+| **Dimmer**: *No* / *Yes*, a knob for *Yes* | **No** | *No* has no part and never will. Ticked, it could not be ordered: no part for «No» in «Dimmer». |
+| **Colour**: *White* / *Black*, the same parts in another filament | Makes no difference | The box works only in a group that some part belongs to. |
+
+#### Several groups
+
+When a part belongs to options of two groups, one ticked group is enough. Say three of the four shades are ready and there is none for *Square* with *50 cm*. Only that pair closes, and the ticked group is the one the reason names:
+
+| Ticked | Reason for *Square, 50 cm* |
+|---|---|
+| none | – it is **available** |
+| **Shade** | no part for «Square» in «Shade» |
+| **Height** | no part for «50 cm» in «Height» |
+| both | both reasons |
+
+#### What the box does not notice
+
+It asks for **at least one** part, not for all that should be there:
+
+- **A second part is missing.** *Round* has a shade and a lid, *Square* only a shade: the square lamp is available without its lid. Add the lid to the product, even without a file, and the lamp waits for it: «Square lid» is not sliced.
+- **A shared part answers for the option.** A screw with 6 beside *Round* and 8 beside *Square* belongs to both, so *Square* has a part even without a shade. Here, too, add the shade itself.
+- **A part out of the kit does not count.** With **Per unit** `0` or **Not counted** a part is nobody's: in a ticked group its option has no part, in one that is not ticked it is available.
+
+#### What an unavailable combination changes
+
+It cannot be added to an order: the order windows say *This combination can't be ordered* with the reason, and mark the options that do not go with your choice. An order that has it already keeps it, and its counts can still be changed. Copying an order, receiving stock and assembling kits are not held back. A product without variant groups is never checked.
 
 ### Additional printed parts
 
