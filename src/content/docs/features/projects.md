@@ -172,7 +172,36 @@ The catalog carries an **In catalog** flag. A product outside it is not offered 
 | **From file…** | Picks a library file, names the product after it, links it, and fills both the composition from its plates and the model card — with the pictures and documents the 3MF carries — from the file itself. "Print this file five times" never needs hand-authoring a product first. |
 | **Import…** | Takes a ZIP exported from another BamDude — see [Export and import](#export-and-import). |
 | **Duplicate** | Copies the composition with its aliases, the card, the attachments and the file / folder links. Never any history. |
+| **Merge into another…** | The product becomes part of another one and is gone – see [Merge two products](#merge-products). |
 | **Delete** | Refused with a clear message while any order line still references the product. Hide it from the catalog instead. |
+
+### Merge two products { #merge-products }
+
+Two products that are really one – a copy made by hand, or a product a [PrintArmy request](/features/drukarmy/#known-product) made beside yours – can become one. Open the menu of the product that is to go, choose **Merge into another…** and pick the product that stays. **Swap them** turns the two round.
+
+The window puts everything on one screen. BamDude fills in what it recognizes, says why, and waits where it cannot tell:
+
+- **Variants.** Each group and each option of the product that goes is one the other has already, or a new one with a name you can change. Where the other product has a group this one lacks, you say which of its options this product is; where a group is new there, which of its options the other product is.
+- **Parts.** Each part is one the other product has already, or a new one. Parts are paired by the name of their file, also with a number in front, purchased ones by their name. When both have a part of the same name, it is one part and the row is locked.
+- **Only in the product that stays.** A ticked part goes into the new variants too. Purchased parts start ticked, printed ones do not.
+
+**What will change** appears once everything is answered: each order with its configuration before and after, the stock, the SKUs, the files, what the card takes over and what is lost, and every way new orders will differ – a part more or fewer, another count, a combination that could no longer be ordered. **Merge** does exactly what is shown. If somebody changes one of the products meanwhile, nothing is merged and the window shows it anew.
+
+| What stays | What moves |
+|---|---|
+| The name, description, pictures and own SKU of the product that stays. Empty fields are filled from the other, and its notes are added below. A shared part, too, takes from the other what it lacks: a price, where to buy, remarks, print parameters, a picture you chose. | Files, folders, plates, pictures, documents and the parts that were not paired. |
+| What that product sells already: its variants keep their parts, counts and SKUs. Only a new part you add to a variant it already has changes that, and the window says so. | SKUs, onto the matching variants. One that would change a SKU of the product that stays goes, and is named. |
+| The parts and quantities of every order, and every print filed there. | Orders and stock, with their codes, places, reservations and history. Labels on your boxes stay valid. |
+
+Two stock positions of the same kit stay two: they are two shelves with two labels. When an order had both products, its two lines stay as they are, and both are now of one product. If the merge changes which lines a [PrintArmy take](/features/drukarmy/) counts, the window names the order, and BamDude asks you instead of sending a new number. That can be an order without the product that goes, too: for example, when the take's own line was replaced by the other product.
+
+A merge is refused, with the reason, while an order with both products has a recount correction in one of them, or when a part marked **Not counted** in the product that stays is ordered or in stock in the other. A product made from a file for a single order can only be the one that goes. A running print is not in the way. If a picture or a document cannot be copied, nothing is merged: press **Merge** again.
+
+:::caution[It cannot be undone]
+The merged product is gone together with its code `PR-…`. Its description and cover, and the price, link, remarks, print parameters or picture of a shared part, are lost where the other product has its own – the window names them. It also says how many of its files are not on the disk: those cannot move, so if a network folder is away, bring it back first.
+:::
+
+You need `products:update` and `products:delete`; for a product that is in orders also `orders:update`, and for one with stock `stock:move`.
 
 ### Composition: printed and purchased parts
 
@@ -507,7 +536,7 @@ The workshop has four sections — orders, products, customers and stock — and
 | `products:read` | The catalog, the product page, its parts, variants, plates and files (as far as the library lets you see them), purchase prices, attachments, export. |
 | `products:create` | Creating a product — from scratch, from a file, by import or by duplicating. |
 | `products:update` | A product's card, parts, variants, categories, its links to library files and folders, attachments and cover. |
-| `products:delete` | Deleting a product. |
+| `products:delete` | Deleting a product, and [merging](#merge-products) it into another one (with `products:update`). |
 | `customers:read` | The customer directory: contacts with phone, e-mail, city and delivery; notes. |
 | `customers:create` | Creating a customer — also from the order form. |
 | `customers:update` | Editing a customer and its contacts; the list of delivery methods. |
