@@ -38,7 +38,9 @@ A new installation starts on **Sidecar at an address**. When a sidecar does not 
 
 OrcaSlicer needs one more minute the first time: its Windows installer packs the presets in a form only OrcaSlicer reads, so BamDude downloads the presets of exactly your version from OrcaSlicer's GitHub, about 130 MB. It happens once for each version, again after OrcaSlicer is updated. Bambu Studio needs no download.
 
-You can keep the slicer's own window open while BamDude slices, and update the slicer while BamDude runs: BamDude notices the new version and slices with it. Slicing runs at a lower priority than your other programs, so a heavy model takes longer on a busy computer.
+You can keep the slicer's own window open while BamDude slices. You can also update the slicer without stopping BamDude: it notices the new version and slices with it. Update when nothing is being sliced and the slicer's window is closed – an installer cannot replace a program that is running, and a silent update of OrcaSlicer (through winget, for one) then leaves the old program in place without a word.
+
+Slicing runs at a lower priority than your other programs, so a heavy model takes longer on a busy computer.
 
 **Which versions.** Bambu Studio 2.0 or newer and OrcaSlicer 2.4 or newer. Every BamDude is checked with one version of each slicer; with another one it slices too, and Settings and the Slice dialog show both versions with a request to look the result over before you print it.
 
@@ -46,7 +48,7 @@ When the slicer cannot be used, the line in Settings says why:
 
 | State | What to do |
 |---|---|
-| **Not found** | Install the slicer for all users on the computer BamDude runs on, then press **Search again**. An installation for one user only is not used. |
+| **Not found** | Install the slicer for all users on the computer BamDude runs on, then press **Search again**. An installation for one user only, or from the Microsoft Store, is not used. |
 | **Unprotected folder** | Any user of the computer can replace the program where it is installed – a folder on `D:\` with the usual rights, for example – and BamDude runs as a system service. Install the slicer in `Program Files`. |
 | **Version too old** | Update the slicer. |
 | **Downloading presets…** | Wait until OrcaSlicer's presets are here. |
