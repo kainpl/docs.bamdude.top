@@ -121,7 +121,7 @@ Filament local presets з'являються у AMS slot-config modal так с�
 1. **Local** (ця сторінка) — file-imported, DB-backed, `source='orcaslicer'` чи `'manual'`. У списку — група **Імпортовані**.
 2. **Orca Cloud** — fetched per-user з Orca Cloud (див. [Orca Cloud](/uk/features/orca-cloud/)).
 3. **Bambu Cloud** — fetched per-user з Bambu Cloud (див. [Cloud Profiles](/uk/features/cloud-profiles/)).
-4. **Стандартні** — пресети, що йдуть разом зі слайсером у sidecar'і.
+4. **Стандартні** — пресети, що йдуть разом зі слайсером.
 
 За назвою нічого не зливається: кожне джерело показує все, що має. Якщо ти заімпортував `Bambu PLA Basic @BBL X1C` локально, а Bambu Cloud і комплект слайсера мають пресет із такою назвою, діалог показує три записи, кожен під своїм джерелом, і ти обираєш, яким нарізати. Порядок вирішує лише автоматичні вибори: там імпортований пресет іде попереду так само придатного з іншого джерела. Див. [Slicer API → Списки профілів](/uk/features/slicer-api/#preset-lists).
 

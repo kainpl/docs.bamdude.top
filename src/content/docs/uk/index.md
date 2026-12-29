@@ -110,7 +110,7 @@ G-code макроси, що активуються подіями друку (с
 <div class="feature-card">
 
 ### :material-cog-transfer: [Server-side нарізання](/uk/features/slicer-api/)
-OrcaSlicer + BambuStudio sidecar-контейнери, вибір слайсера на кожен запит із live-індикаторами доступності, override типу столу, inline-вибір плити для мульти-плейт-файлів, owner-фільтр на пресетах.
+OrcaSlicer і Bambu Studio, встановлені на комп'ютері чи в контейнерах, вибір слайсера на кожен запит із live-індикаторами доступності, override типу столу, inline-вибір плити для мульти-плейт-файлів, owner-фільтр на пресетах.
 
 </div>
 

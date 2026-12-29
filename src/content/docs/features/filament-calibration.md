@@ -22,7 +22,7 @@ Every printer card has a kebab (⋮) menu with two sibling calibration entries:
 
 ## :material-cog-sync: How it slices
 
-This is the key difference from a fixed test print. The wizard does **not** ship a canned, pre-sliced 3MF and blindly print it. For each mode it slices the calibration scaffold geometry against **your active printer / process / filament presets** through a connected **OrcaSlicer or Bambu Studio sidecar** — exactly the way the Bambu Studio desktop calibration wizard does it.
+This is the key difference from a fixed test print. The wizard does **not** ship a canned, pre-sliced 3MF and blindly print it. For each mode it slices the calibration scaffold geometry against **your active printer / process / filament presets** with **OrcaSlicer or Bambu Studio** on the server — exactly the way the Bambu Studio desktop calibration wizard does it.
 
 Per-mode preset overrides (wall loops, line width, initial-layer speed, spiral mode, and so on) are applied before slicing, so the calibration object behaves identically to a Bambu Studio calibration.
 
@@ -45,8 +45,8 @@ The page that prints and the download page share one set of controls: the slicer
 
 Choosing presets needs the right to upload to the library (`library:upload`): without it the controls give way to *Choosing presets here needs the right to slice files.*, and the start and the sliced download are unavailable. The pre-slice download keeps working.
 
-:::note[Slicer sidecar required]
-The wizard needs a reachable OrcaSlicer or Bambu Studio sidecar to slice. Configure it under **Settings** before running a calibration. Without a slicer the wizard cannot produce a printable 3MF.
+:::note[A slicer is required]
+The wizard needs OrcaSlicer or Bambu Studio to slice: installed on the computer or in a sidecar. Choose it in **Settings → Slicing** before running a calibration – see [Where the slicer runs](/features/slicer-api/#where-it-runs). Without a slicer the wizard cannot produce a printable 3MF.
 :::
 
 ---
@@ -251,7 +251,7 @@ calibration printed before this support keeps its earlier finish page.
 
 **Calibration print didn't dispatch**
 
-- The wizard slices through a slicer sidecar. Confirm the OrcaSlicer or Bambu Studio sidecar is configured and reachable under **Settings**.
+- The wizard slices on the server. Confirm in **Settings → Slicing** that OrcaSlicer or Bambu Studio is ready.
 - Verify the printer is online with a green status dot and not mid-print — the calibration job dispatches through the normal pipeline and queues behind any active print.
 
 **Saved K doesn't seem to apply on the next print**

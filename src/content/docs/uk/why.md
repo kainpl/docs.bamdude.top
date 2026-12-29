@@ -53,7 +53,7 @@ BamDude — заміна Bambu Farm Manager і Bambu Handy для тих, ком
 - облік котушок, що базується на реальних подіях друку;
 - керування з [Telegram](/uk/features/telegram-bot/), мобільного, веб-інтерфейсу — однаково повноцінно;
 - гнучкі сповіщення з per-chat / per-channel налаштуваннями;
-- повноцінні API + інтеграції ([Spoolman](/uk/features/spoolman/), [Home Assistant](/uk/features/mqtt/), [OrcaSlicer / BambuStudio як sidecar](/uk/features/slicer-api/), [Prometheus](/uk/features/prometheus/), Webhook).
+- повноцінні API + інтеграції ([Spoolman](/uk/features/spoolman/), [Home Assistant](/uk/features/mqtt/), [нарізка в OrcaSlicer / Bambu Studio](/uk/features/slicer-api/), [Prometheus](/uk/features/prometheus/), Webhook).
 
 ---
 

@@ -53,7 +53,7 @@ BamDude steps in for Bambu Farm Manager and Bambu Handy when you want:
 - spool accounting tied to actual print events;
 - equally capable control from [Telegram](/features/telegram-bot/), mobile, and the web UI;
 - flexible notifications with per-chat / per-channel preferences;
-- a full API plus integrations ([Spoolman](/features/spoolman/), [Home Assistant](/features/mqtt/), [OrcaSlicer / BambuStudio as sidecars](/features/slicer-api/), [Prometheus](/features/prometheus/), webhooks).
+- a full API plus integrations ([Spoolman](/features/spoolman/), [Home Assistant](/features/mqtt/), [slicing with OrcaSlicer / Bambu Studio](/features/slicer-api/), [Prometheus](/features/prometheus/), webhooks).
 
 ---
 

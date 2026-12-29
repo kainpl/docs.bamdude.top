@@ -110,7 +110,7 @@ Multi-provider alerts via Telegram, Discord, Email, Pushover, ntfy, Bark, Gotify
 <div class="feature-card">
 
 ### :material-cog-transfer: [Server-Side Slicing](/features/slicer-api/)
-OrcaSlicer + BambuStudio sidecar containers, per-job slicer picker with reachability badges, bed-type override, inline multi-plate selection, owner-filter on preset dropdowns.
+OrcaSlicer and Bambu Studio, installed on the computer or in containers, per-job slicer picker with reachability badges, bed-type override, inline multi-plate selection, owner-filter on preset dropdowns.
 
 </div>
 

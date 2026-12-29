@@ -102,9 +102,10 @@ The source of truth is `backend/app/schemas/settings.py::AppSettings`. If a sett
 | Key | Default | Effect |
 |---|---|---|
 | `use_slicer_api` | `false` | Master toggle for [server-side slicing](/features/slicer-api/). Off = the Slice button is replaced by "open in your desktop slicer". |
+| `slicer_source_orcaslicer`, `slicer_source_bambu_studio` | `sidecar` | Where each slicer runs: `sidecar` (the container at the address below) or `installed` (the program on BamDude's own Windows computer). See [Where the slicer runs](/features/slicer-api/#where-it-runs). |
 | `orcaslicer_api_url` | empty | URL of the OrcaSlicer sidecar. Empty falls back to the `SLICER_API_URL` env var (`http://localhost:3003`). Validated on save — see the note below. |
 | `bambu_studio_api_url` | empty | URL of the BambuStudio sidecar. Empty falls back to `BAMBU_STUDIO_API_URL` (`http://localhost:3001`). Validated on save. |
-| `slicer_stall_timeout_minutes` | `15` | Minutes to keep waiting **with no progress** from the sidecar (range 1–240). The clock resets on every progress update, so a heavy model that keeps reporting runs to completion. On a sidecar too old to report progress it bounds total slicing time instead. |
+| `slicer_stall_timeout_minutes` | `15` | Minutes to keep waiting **with no progress** from the slicer (range 1–240). The clock resets on every progress update, so a heavy model that keeps reporting runs to completion. A slicer that reports no progress – one installed on Windows, or an old sidecar – gets this long for the whole slice. |
 
 :::caution[Addresses you type in are validated]
 The two slicer URLs, the Home Assistant URL and the Obico detection endpoint

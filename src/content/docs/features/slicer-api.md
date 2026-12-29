@@ -1,11 +1,60 @@
 ---
 title: "Slicer API (server-side slicing)"
-description: "Send STL or 3MF to a containerised OrcaSlicer / BambuStudio sidecar and get a printable .gcode.3mf back without leaving BamDude"
+description: "Slice STL and 3MF files with OrcaSlicer or Bambu Studio – installed on the computer or in a Docker container – and get a printable .gcode.3mf back without leaving BamDude"
 ---
 
-BamDude can slice STL and unsliced 3MF files **on the server** by talking to a containerised **OrcaSlicer** or **BambuStudio** sidecar over HTTP. Drop a file in the library, click **Slice**, pick a printer model + filament profile, and a printable `.gcode.3mf` lands back in the library a minute later — no laptop, no slicer round-trip, no dragging files around.
+BamDude can slice STL and unsliced 3MF files **on the server** with **OrcaSlicer** or **Bambu Studio**: the one installed on its own Windows computer, or one in a Docker container – a *sidecar*. Drop a file in the library, click **Slice**, pick a printer model + filament profile, and a printable `.gcode.3mf` lands back in the library a minute later — no laptop, no slicer round-trip, no dragging files around.
 
-This is opt-in: no slicer ships in the BamDude image itself. You run the sidecar separately (Docker Compose recipe below) and tell BamDude where it lives.
+This is opt-in: BamDude itself ships no slicer. You either [install one](#installed-slicer) on the computer or [run the sidecar](#docker-compose) and tell BamDude its address.
+
+---
+
+## :material-source-branch: Where the slicer runs { #where-it-runs }
+
+Each slicer has two places to run, and you choose for each one separately in **Settings → Slicing → Where it runs**:
+
+| | **Installed on this computer** | **Sidecar at an address** |
+|---|---|---|
+| **What it is** | The OrcaSlicer or Bambu Studio installed on the computer BamDude runs on | A Docker container with the slicer, on this computer or another one |
+| **Where it works** | BamDude on Windows x64 without Docker | Everywhere |
+| **Slicer version** | The one you installed: update the slicer and BamDude slices with the new one | The one the container was built with, until you rebuild it |
+| **Progress in percent** | No – the Windows slicers report none, you see only that a slice is running | Yes |
+| **Set up** | Install the slicer, press one button | Build and start the container |
+
+You can change the choice at any time, without restarting BamDude. It applies from the next slice: slices already running finish where they started. The sidecar's address is kept while the installed slicer is chosen, so going back is one press.
+
+The two can be mixed – Bambu Studio installed here, OrcaSlicer in a container on another computer. BamDude never slices with the other one on its own: when the chosen slicer is not ready, the slice is refused with the reason, because the other place may hold another version with other presets.
+
+A new installation starts on **Sidecar at an address**. When a sidecar does not answer and the slicer is installed on the computer, Settings says so and offers it.
+
+---
+
+## :material-microsoft-windows: A slicer installed on the computer { #installed-slicer }
+
+1. Install [Bambu Studio](https://bambulab.com/en/download/studio), [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer/releases) or both with their own installers, for all users, into `Program Files`.
+2. In BamDude open **Settings → Slicing** and turn on **Enable server-side slicing**.
+3. Under the slicer pick **Installed on this computer**. If you installed it while the page was open, press **Search again** first.
+4. When the line says **Ready** with the version, slice.
+
+OrcaSlicer needs one more minute the first time: its Windows installer packs the presets in a form only OrcaSlicer reads, so BamDude downloads the presets of exactly your version from OrcaSlicer's GitHub, about 130 MB. It happens once for each version, again after OrcaSlicer is updated. Bambu Studio needs no download.
+
+You can keep the slicer's own window open while BamDude slices, and update the slicer while BamDude runs: BamDude notices the new version and slices with it. Slicing runs at a lower priority than your other programs, so a heavy model takes longer on a busy computer.
+
+**Which versions.** Bambu Studio 2.0 or newer and OrcaSlicer 2.4 or newer. Every BamDude is checked with one version of each slicer; with another one it slices too, and Settings and the Slice dialog show both versions with a request to look the result over before you print it.
+
+When the slicer cannot be used, the line in Settings says why:
+
+| State | What to do |
+|---|---|
+| **Not found** | Install the slicer for all users on the computer BamDude runs on, then press **Search again**. An installation for one user only is not used. |
+| **Unprotected folder** | Any user of the computer can replace the program where it is installed – a folder on `D:\` with the usual rights, for example – and BamDude runs as a system service. Install the slicer in `Program Files`. |
+| **Version too old** | Update the slicer. |
+| **Downloading presets…** | Wait until OrcaSlicer's presets are here. |
+| **No presets** | The download failed; the text below names the reason – no internet, no release with this version, no room on the disk. Press **Try again**. |
+| **Starting…**, **Starting again…** | Wait a few seconds. |
+| **Does not start** | The reason is in BamDude's log. |
+| **No Node.js** | BamDude's own Node.js is missing: update or reinstall BamDude. |
+| **Not available here** | BamDude runs in Docker, on Linux or macOS, or on Windows for ARM. From a container it does not see the computer's programs: use the sidecar. |
 
 ---
 
@@ -30,6 +79,8 @@ This is opt-in: no slicer ships in the BamDude image itself. You run the sidecar
                 └───────────────┘
 ```
 
+With a slicer installed on the computer the picture is the same: BamDude carries the sidecar's own HTTP service and runs it beside itself, on `127.0.0.1` with a key made anew at each start. No other computer reaches it.
+
 The bridge keeps the sliced output **in the library** (or the archive, depending on which page you sliced from), records every parameter that went into the slice, and falls back to a clean error if the sidecar is offline or rejects the file.
 
 ---
@@ -45,7 +96,7 @@ Both speak the same `/slice` HTTP API. You can run either one or both at once; p
 
 ---
 
-## :material-docker: Setup with Docker Compose
+## :material-docker: Setup with Docker Compose { #docker-compose }
 
 The BamDude repo ships a ready-made stack at [`slicer-api/`](https://github.com/kainpl/bamdude/tree/main/slicer-api) — the simplest route is to use it directly:
 
@@ -60,7 +111,7 @@ docker compose --profile bambu  up -d   # BambuStudio only     (host port 3001)
 docker compose --profile all    up -d   # both
 ```
 
-A bare `docker compose up -d` (no profile) starts nothing — you must include `--profile orca`, `--profile bambu`, or `--profile all`. Then in BamDude → **Settings → Slicing**, fill the URL field for the slicer(s) you started (`http://localhost:3003` for Orca, `http://localhost:3001` for BambuStudio).
+A bare `docker compose up -d` (no profile) starts nothing — you must include `--profile orca`, `--profile bambu`, or `--profile all`. Then in BamDude → **Settings → Slicing**, leave **Sidecar at an address** chosen and fill the address of the slicer(s) you started (`http://localhost:3003` for Orca, `http://localhost:3001` for BambuStudio).
 
 ### Publish on one host address
 
@@ -135,26 +186,28 @@ Two traps, both silent:
 
 | Setting | What it does |
 |---------|--------------|
-| **Preferred slicer** | `OrcaSlicer` or `Bambu Studio`. Default sidecar for server-side (in-app) slicing. The Slice dialog and both [filament calibration](/features/filament-calibration/#choosing-presets) pages show **Slice with** cards to override it — remembered per source file in the Slice dialog and per printer in calibration (in the browser's localStorage). |
+| **Preferred slicer** | `OrcaSlicer` or `Bambu Studio`. The slicer BamDude slices with unless you pick the other one. The Slice dialog and both [filament calibration](/features/filament-calibration/#choosing-presets) pages show **Slice with** cards to override it — remembered per source file in the Slice dialog and per printer in calibration (in the browser's localStorage). |
 | **Enable server-side slicing** (`use_slicer_api`) | Master toggle. When off, the Slice button disappears from the File Manager — slicing falls back to opening the source in the user's local desktop slicer via URI scheme. |
-| **OrcaSlicer API URL** (`orcaslicer_api_url`) | URL of the OrcaSlicer sidecar — e.g. `http://localhost:3003` for the default compose recipe. Empty = use `SLICER_API_URL` env default. |
-| **BambuStudio API URL** (`bambu_studio_api_url`) | URL of the BambuStudio sidecar — e.g. `http://localhost:3001`. Empty = use `BAMBU_STUDIO_API_URL` env default. |
-| **Slicer stall timeout** (`slicer_stall_timeout_minutes`) | Under **Settings → General → Slicer**. Minutes to keep waiting **with no progress** from the sidecar. Default **15**, range 1–240. See below. |
+| **Where it runs** (`slicer_source_orcaslicer`, `slicer_source_bambu_studio`) | For each slicer: **Sidecar at an address** (the default) or **Installed on this computer**. See [Where the slicer runs](#where-it-runs). |
+| **OrcaSlicer API URL** (`orcaslicer_api_url`) | Shown while the sidecar is chosen. URL of the OrcaSlicer sidecar — e.g. `http://localhost:3003` for the default compose recipe. Empty = use `SLICER_API_URL` env default. |
+| **BambuStudio API URL** (`bambu_studio_api_url`) | Shown while the sidecar is chosen. URL of the BambuStudio sidecar — e.g. `http://localhost:3001`. Empty = use `BAMBU_STUDIO_API_URL` env default. |
+| **Slicer stall timeout** (`slicer_stall_timeout_minutes`) | Under **Settings → General → Slicer**. Minutes to keep waiting **with no progress** from the slicer. Default **15**, range 1–240. See below. |
 
 :::note[The stall timeout is not a limit on how long a model may take]
-While a slice runs, BamDude asks the sidecar for progress once a second — that
+While a slice runs, BamDude asks the slicer for progress once a second — that
 is what drives the progress toast. **The clock resets on every progress
 update**, so a heavy model that keeps reporting runs to completion however long
 it needs, and only real silence ends the wait.
 
-On an older sidecar that cannot report progress there is nothing to judge
-liveness by, so the same number bounds **total** slicing time instead.
+A slicer installed on Windows, or an older sidecar, reports no progress. There
+is nothing to judge liveness by, so the same number bounds **total** slicing
+time instead: raise it for models that take longer.
 
 A sidecar that won't accept a connection at all is still reported as
 unreachable, immediately.
 :::
 
-The desktop **Open in Slicer** button is controlled by a separate, independent setting — **Settings → Slicer → Open in Slicer** — a dropdown that defaults to **Same as API slicer**. Point it at a different slicer to, e.g., slice through the Bambu Studio sidecar but open files locally in OrcaSlicer (or vice versa); existing setups are unchanged until you pick a different value.
+The desktop **Open in Slicer** button is controlled by a separate, independent setting — **Settings → Slicer → Open in Slicer** — a dropdown that defaults to **Same as API slicer**. Point it at a different slicer to, e.g., slice with Bambu Studio on the server but open files locally in OrcaSlicer (or vice versa); existing setups are unchanged until you pick a different value.
 
 The handoff is a link, and the two slicers do not take the same files over one: **Bambu Studio accepts only a 3MF** — it refuses an STL or STEP link before downloading anything — while **OrcaSlicer takes 3MF, STL and STEP**. So the file menu offers Open in Slicer only for a file the configured slicer will take, and the 3D preview opens an STL in OrcaSlicer (naming it on the button) when Bambu Studio is the one configured.
 
@@ -168,7 +221,7 @@ From **File Manager**: action menu on an STL or 3MF file → **Slice**. Neither 
 
 The Slice modal opens with three preset dropdowns:
 
-- **Printer profile** — from the unified preset listing. Each entry is sourced from one of four tiers listed in fixed precedence with **no cross-tier dedup** (`local` → `orca_cloud` → `cloud` → `standard`): `local` (your imported/local `.json` profiles), `orca_cloud` (per-user Orca Cloud presets), `cloud` (per-user Bambu Cloud presets), `standard` (bundled defaults baked into the sidecar). Because there is no dedup, a preset with the same name in two tiers is listed once per tier — it is not hidden just because another tier has one by that name. The dropdown groups its entries by source — see [Preset lists](#preset-lists). Defaults to the printer the source 3MF was prepared with when that profile is available. Otherwise it takes a printer profile with a 0.4 mm nozzle from all the lists — whatever the filters below show — then any other nozzle; a bare model entry such as `Bambu Lab A1`, which states no nozzle, is never picked by itself.
+- **Printer profile** — from the unified preset listing. Each entry is sourced from one of four tiers listed in fixed precedence with **no cross-tier dedup** (`local` → `orca_cloud` → `cloud` → `standard`): `local` (your imported/local `.json` profiles), `orca_cloud` (per-user Orca Cloud presets), `cloud` (per-user Bambu Cloud presets), `standard` (the presets that come with the slicer). Because there is no dedup, a preset with the same name in two tiers is listed once per tier — it is not hidden just because another tier has one by that name. The dropdown groups its entries by source — see [Preset lists](#preset-lists). Defaults to the printer the source 3MF was prepared with when that profile is available. Otherwise it takes a printer profile with a 0.4 mm nozzle from all the lists — whatever the filters below show — then any other nozzle; a bare model entry such as `Bambu Lab A1`, which states no nozzle, is never picked by itself.
 - **Process profile** — the same sources as the printer field, but **filtered to the selected printer**: profiles for other printers drop into a trailing **"Other printers"** group instead of disappearing, and profiles with no printer info stay in the main list (never hidden). Defaults to the process the 3MF was prepared with when compatible. A file prepared for another printer starts on the same process of the selected one – *0.16mm High Quality @BBL X1C* becomes *0.16mm High Quality @BBL H3C* – from any source; with none of that name, on the compatible one whose layer height is nearest the height in the file's process name. A file whose process name says no height, or that names no process, starts on the one nearest 0.20 mm (the slicer's own "Standard"), rather than the alphabetically first — which on Bambu's naming was always the finest and slowest. Changing the printer re-picks an automatically picked process that no longer fits; a process you picked yourself [stays](#explicit-choice).
 - **Filament profile(s)** — one dropdown per filament slot **the project declares**, not just the ones this plate paints with, filtered the same way (compatible profiles first, "Other printers" group trailing). A slot starts on the filament profile the 3MF project itself names for it, when that profile is in the lists, fits the selected printer and is of the plate's material; when several sources hold a profile of that name, the one from the same source as the chosen printer profile is taken. Otherwise the modal pre-picks the best match per slot using the source 3MF's filament metadata: a profile of the slot's own **base material** (PLA, PETG, ABS… — the type the profile states, not a particular brand or profile family; the PA-CF / PA12-CF / PAHT-CF group counts as one, as it does when printing), an exact type ahead of an equivalent one, colour breaking ties and printer-incompatible profiles demoted. A profile of another material is picked only when there is nothing else — and then one the selected printer can use comes ahead of one made for another printer — and a profile **you** chose — by hand or from a saved pipeline — is never swapped out for its material, so slicing a PLA-labelled model in PETG stays your call. A single click on **Slice** usually does the right thing for multi-color jobs. Beside each dropdown sits a **colour** control — the colour that slot is printed in, written into the sliced file so its thumbnail and the print dialog show it. It starts at the colour the source plate was designed with, or the slicer's default green for a source with none (an STL); set it to the spool you will load. Neither slicer keeps a colour on a filament profile, so without it every sliced file came back Bambu green. It is a record, not a requirement: the print dialog still maps the slot to a spool of any colour.
 
@@ -194,7 +247,7 @@ BamDude checks the preset's own list of compatible printers first. A preset with
 
 Bundled profiles include the slicer's compatibility list when the sidecar supplies it. That list lets a profile named for one model support others, such as P1S or X1E. If no profile is known to fit, the field shows all profiles and says so.
 
-A **slicer picker** sits at the top of the Slice modal — two card-buttons (mirroring the "Filament Tracking" pattern in Settings) with their own live health badges. Auto-locks to the only-healthy sidecar when one is down; you pick freely when both are reachable; offline cards are disabled. First-time default is the global *Preferred slicer* setting; subsequent opens of the same source file default to your last pick (per-file localStorage). Only a pick you make on a card is remembered: the slicer the dialog falls back to while one sidecar is down is not.
+A **slicer picker** sits at the top of the Slice modal — two card-buttons (mirroring the "Filament Tracking" pattern in Settings) with their own live health badges. Auto-locks to the only slicer that is ready when the other one is not; you pick freely when both are; the card of the other one is disabled and says why – offline, or the [state of the installed slicer](#installed-slicer). First-time default is the global *Preferred slicer* setting; subsequent opens of the same source file default to your last pick (per-file localStorage). Only a pick you make on a card is remembered: the slicer the dialog falls back to while the other is down is not.
 
 For multi-plate 3MFs the modal embeds an **inline plate selector** at the top of its body, mirroring the Print modal's plate picker — a vertical paginator + details card. Plate 1 auto-selects on load so the filament-requirements + presets queries flow without blocking on user interaction; clicking a different plate re-keys those queries. A **Slice all plates** checkbox sits above the picker: tick it to slice every plate into one multi-plate output (sends `plate=0`) instead of a single picked plate. A plate with nothing on it is left out.
 
@@ -227,7 +280,7 @@ The API fields are `copies` and `one_file_per_plate`.
 
 ### The process-settings panel { #process-settings }
 
-The **Process settings** panel is the process tab of the slicer that slices. With Bambu Studio it has Bambu Studio's pages (Quality, Strength, Speed, Support, Others), options, limits and defaults and its **Simple** and **Advanced** modes; with OrcaSlicer, OrcaSlicer's, **Expert** included. Both are read from the slicer versions the containers run, so an option only the other slicer has is not offered. Pick the other slicer and the panel follows; a value you typed for an option only the first slicer has is kept for a switch back, never sent to the slicer without it.
+The **Process settings** panel is the process tab of the slicer that slices. With Bambu Studio it has Bambu Studio's pages (Quality, Strength, Speed, Support, Others), options, limits and defaults and its **Simple** and **Advanced** modes; with OrcaSlicer, OrcaSlicer's, **Expert** included. Both are taken from the slicer versions BamDude is checked with, so an option only the other slicer has is not offered. Pick the other slicer and the panel follows; a value you typed for an option only the first slicer has is kept for a switch back, never sent to the slicer without it.
 
 The panel hides an option the slicer hides and greys out one it greys out, by the slicer's own rules, judged as described under [the designer's print settings](#designer-settings). A hidden option that carries a value of this slice – one you typed, or a file's setting you ticked – stays in view, greyed, so it can be undone. A setting of the file that the slicer's tab does not show is listed under **Other settings from this file**. As in the slicer, the support **Style** offers the tree styles for tree supports and **Grid** and **Snug** for normal ones; in OrcaSlicer the prime tower's **Wall type** offers no **Cone** on a Bambu Lab printer, and **Brim type** offers **Leading edge only** only for a belt printer, which no Bambu Lab printer is. The options only a Klipper printer uses are hidden, since every Bambu Lab printer runs Marlin-flavoured G-code: **Enable accel_to_decel** in both slicers, **Exclude objects** in Bambu Studio and its **Outline tolerance** in OrcaSlicer. The options that name a program or plugin to run on the result (post-processing scripts, OrcaSlicer's plugins, their settings and its printer agent) are not offered, and the server drops them from what a slice is sent and from the file's own settings it carries.
 
@@ -267,11 +320,11 @@ Each preset dropdown is grouped by **source**, your own first:
 2. **Orca Cloud** — your [Orca Cloud](/features/orca-cloud/) profiles.
 3. **Bambu Cloud – my presets** — the presets you saved in your [Bambu Cloud](/features/cloud-profiles/) account.
 4. **Bambu Cloud** — Bambu's stock presets, as your account lists them.
-5. **Standard** — the presets bundled with the slicer in the sidecar.
+5. **Standard** — the presets that come with the slicer.
 
 A group with nothing in it is not shown. In a process or filament field, profiles made for another printer than the selected one follow in the trailing **Other printers** group, where each entry names its source after its name.
 
-A name is not an identity. A stock preset that Bambu Cloud and the slicer's bundle both carry under one name is **two entries**, one under **Bambu Cloud** and one under **Standard**: they are different content — the Standard one is the running sidecar's — and neither stands in for the other.
+A name is not an identity. A stock preset that Bambu Cloud and the slicer's bundle both carry under one name is **two entries**, one under **Bambu Cloud** and one under **Standard**: they are different content — the Standard one is the running slicer's — and neither stands in for the other.
 
 Inside a group the order is Bambu presets, then Generic, then every other brand; in the filament lists the support materials (support, PVA, BVOH, HIPS) come after all the rest. Within that, names are sorted without regard to case and with numbers by value, so `0.08mm` comes before `0.20mm` and `PA6` before `PA12`. A preset cloned in the slicer under its default `# …` name is listed where the preset it copies would be.
 
@@ -357,7 +410,7 @@ The same nozzles decide where the job prints: neither the [AutoQueue](/features/
 
 ### Presets the slicer offers { #standard-presets }
 
-The **Standard** group is the preset set of the slicer inside the sidecar:
+The **Standard** group is the preset set of the slicer that slices – the one in the sidecar, or the one installed on the computer:
 
 - **Presets a brand keeps in a folder of its own** (P1P, Polymaker, SUNLU and others) are listed with the rest.
 - **A stock Bambu filament** on a printer with more than one kind of nozzle (`Bambu PLA Basic @BBL H2D`) takes the per-nozzle values and the settings of the templates its profile includes, as Bambu Studio slices it: its own settings over the templates, the templates over the profile it inherits from. [Assemble project](/features/assemble-project/) reads it the same way.
@@ -542,11 +595,11 @@ A model painted with several filaments in the slicer keeps its colours when slic
 
 ### Reachability indicators
 
-Sidecar health surfaces in three places, sharing one React Query cache + the `GET /api/v1/slicer/health/{slicer}` endpoint (30 s in-process cache):
+The state of the slicers surfaces in three places, sharing one React Query cache + the `GET /api/v1/slicer/health/{slicer}` endpoint (30 s in-process cache):
 
-- **Settings → Slicing** — small inline status next to each URL field (green check + version, or red X with error).
-- **Slice modal** — the picker cards each carry a live health badge (see above), and a note under them when the picked slicer's container is older than BamDude needs — see [Updating the sidecars](#updating-the-sidecars).
-- **Information → Services → Slicers** — version + reachability + URL for each sidecar (auto-refresh 30 s alongside the rest of system info).
+- **Settings → Slicing** — a status for each slicer: the version when it is ready, else the error or the [state of the installed slicer](#installed-slicer).
+- **Slice modal** — the picker cards each carry a live health badge (see above), and a note under them when the picked slicer's container is older than BamDude needs — see [Updating the sidecars](#updating-the-sidecars) — or when the installed slicer is of another version than BamDude is checked with.
+- **Information → Services → Slicers** — version, state and where it runs for each slicer: the address of a sidecar, or the number of restarts of an installed one's service (auto-refresh 30 s alongside the rest of system info).
 
 A persistent toast in the bottom-right tracks the job: live progress percent + elapsed time, replaced by a transient success / error toast on completion. The sliced output lands in the same library folder with `.gcode.3mf` extension and `source_type='sliced'` provenance — the original file is untouched.
 
@@ -564,12 +617,13 @@ The success toast stays up for ten seconds with **Add to queue**: it opens the q
 | `cloud:auth` | Required to fetch the `cloud` preset tier — without it, the modal shows only `local` + `standard` tiers. |
 | `printers:read` | The **Only models of my farm** / **Only filaments that are loaded** switches of the Slice modal, and what the nozzle pickers show the slice will send — without it neither is shown. |
 
-The Settings → Slicing toggle and URL fields are gated by `settings:update`.
+The Settings → Slicing toggle, **Where it runs** and the URL fields are gated by `settings:update`.
 
 ---
 
 ## :material-alert-circle-outline: Failure modes { #failure-modes }
 
+- **The installed slicer is not ready** → nothing is sliced, and the message says why: still starting, not found, presets not downloaded. Over the API it is a 503 with `error: slicer_not_ready` and the `state`. What each state means: [A slicer installed on the computer](#installed-slicer).
 - **Sidecar offline** → 502 surfaced as toast, job marked failed; original file untouched. "Could not connect" and "gave up waiting" are reported as **different** things, and the timeout message names the limit that was reached and where to change it.
 - **Slice produced nothing** → a reply that is "OK" with a few bytes — a misconfigured slicer service, a reverse proxy returning its own error page, a truncated response, the slicer crashing without writing output — is **rejected before the file is stored**, rather than being saved, queued, and sent to a printer that then does nothing. A slice refused as too large is named for what it is: a size limit on the proxy in front of the slicer, not a fault of the slicer.
 - **Profile not found** → 400 names the missing profile so you can add it via [K-Profiles](/features/kprofiles/) or pick a different tier.

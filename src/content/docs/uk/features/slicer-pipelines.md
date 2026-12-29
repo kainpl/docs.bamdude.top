@@ -87,5 +87,5 @@ description: "Збережи налаштування слайсу один ра
 
 - [Auto-Queue Routing](/uk/features/auto-queue/) — надрукувати задану кількість по всіх принтерах однієї моделі.
 - [Per-Printer Queues](/uk/features/print-queue/) — куди потрапляє нарізане завдання.
-- [Slicer API](/uk/features/slicer-api/) — контейнеризований сайдкар OrcaSlicer / Bambu Studio, який робить власне слайсинг.
+- [Slicer API](/uk/features/slicer-api/) — OrcaSlicer чи Bambu Studio на сервері, який робить власне слайсинг.
 - [Cloud Profiles](/uk/features/cloud-profiles/) / [Orca Cloud](/uk/features/orca-cloud/) — джерела пресетів, на які може посилатися збережений набір.

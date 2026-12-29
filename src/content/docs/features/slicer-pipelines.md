@@ -87,5 +87,5 @@ Manage, rename, and delete saved settings under **Settings → Slicing**.
 
 - [Auto-Queue Routing](/features/auto-queue/) — print a set quantity across every printer of a model.
 - [Per-Printer Queues](/features/print-queue/) — where a sliced job lands.
-- [Slicer API](/features/slicer-api/) — the containerised OrcaSlicer / Bambu Studio sidecar that does the actual slicing.
+- [Slicer API](/features/slicer-api/) — OrcaSlicer or Bambu Studio on the server, which does the actual slicing.
 - [Cloud Profiles](/features/cloud-profiles/) / [Orca Cloud](/features/orca-cloud/) — preset sources a saved set can reference.

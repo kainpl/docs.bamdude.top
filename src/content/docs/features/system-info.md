@@ -42,7 +42,7 @@ Below are the versions of BamDude and of the server, the processor and memory in
 
 ## Services {#services}
 
-One line for each service: what it is for and its state. Open a line to read everything about it; one that is broken is open already (a slicer – only when neither of the two answers). Besides the services below, **Slicers** shows OrcaSlicer and Bambu Studio with their address, version and error, and **Zigbee** – only while it is in use – the coordinator's state and reason, the radio and its version, its address, channel, PAN and the number of paired devices.
+One line for each service: what it is for and its state. Open a line to read everything about it; one that is broken is open already (a slicer – only when neither of the two answers). Besides the services below, **Slicers** shows OrcaSlicer and Bambu Studio with their version, error and where they run – the address of a sidecar, or *Installed on this computer* with the number of restarts of its service – and **Zigbee** – only while it is in use – the coordinator's state and reason, the radio and its version, its address, channel, PAN and the number of paired devices.
 
 The **Worker broker** is the local message broker shared by five services: model previews, 3MF analysis, project assembly, library files and part thumbnails. If its process dies while BamDude runs, BamDude stops these workers, starts a new broker and starts them again on its own. It waits 1 s before the first attempt, then 2, 4 and so on up to 60 s; after five attempts in ten minutes it pauses for ten minutes and then tries again. Its line shows **Available** or **Unavailable** with a reason:
 

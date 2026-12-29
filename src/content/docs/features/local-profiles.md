@@ -121,7 +121,7 @@ Four sources feed the Slice dialog's preset lists, in this order:
 1. **Local** (this page) — file-imported, DB-backed, `source='orcaslicer'` or `'manual'`. Listed as **Imported**.
 2. **Orca Cloud** — fetched per-user from Orca Cloud (see [Orca Cloud](/features/orca-cloud/)).
 3. **Bambu Cloud** — fetched per-user from Bambu Cloud (see [Cloud Profiles](/features/cloud-profiles/)).
-4. **Standard** — the presets bundled with the slicer in the sidecar.
+4. **Standard** — the presets that come with the slicer.
 
 Nothing is merged by name: every source lists everything it has. If you import `Bambu PLA Basic @BBL X1C` locally while Bambu Cloud and the slicer's bundle carry a preset of that name, the dialog shows three entries, each under its own source, and you pick the one to slice with. The order decides only the automatic picks, where an imported preset comes ahead of an equally good one from another source. See [Slicer API → Preset lists](/features/slicer-api/#preset-lists).
 
