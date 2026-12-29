@@ -26,6 +26,10 @@ The slot is held from the moment the start is let through: while the file upload
 
 A start that fails or is cancelled before anything was sent to the printer gives its slot back at once.
 
+:::caution[Wait for bed off and an interval of 0 protect nothing]
+With both, a slot is free again as soon as its print begins, while the bed is still cold, so the next printers start seconds later and the whole farm heats together. It shows when many printers stand idle and the queue fills at once – in the morning, for example. Settings warns about this pair: turn **Wait for bed to heat** on, or set an interval at least as long as your beds take to heat.
+:::
+
 ### Who goes first {#who-goes-first}
 
 **Whoever has waited longest starts first.** A printer takes its place in the line when room is the only thing its job still lacks, and keeps it until it starts. A later start may take only what is left beside the places of those ahead of it, so a printer that needs more room – a heavy one, or one that counts in every group – gets its turn however busy the others are.
@@ -43,7 +47,7 @@ Slots live **in memory**. A backend restart forgets them; a few seconds after MQ
 | **Enable staggered start** | Off | Turns the cap on. Everything below is hidden while it's off. |
 | **Concurrent starts** | 2 | How many printers may be heating at the same time. Becomes **Default concurrent starts per group** once a split is on; explicit group limits can be higher or lower. Once a printer has a load other than 1 it reads **Load limit** (**Default load limit per group** with a split) and caps the sum of the loads. |
 | **Printer loads** | 1 for every printer | How much each model takes from the limit. See [Printer loads](#printer-loads). |
-| **Interval (minutes)** | 5 | How long a slot is still held after the bed is hot, or after the start. |
+| **Interval (minutes)** | 5 | How long a slot is still held after the bed is hot, or after the start. `0` adds nothing. |
 | **Wait for bed to heat** | On | The interval begins when the bed reaches target (±1 °C). Off → it begins with the start of the print. |
 | **Strict mode for direct dispatch** | Off | See [Direct prints and strict mode](#direct-prints-and-strict-mode). |
 | **Split by printer tags** | Off | Each chosen tag becomes its own cap. |

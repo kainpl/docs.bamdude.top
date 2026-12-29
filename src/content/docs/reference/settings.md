@@ -74,7 +74,7 @@ The source of truth is `backend/app/schemas/settings.py::AppSettings`. If a sett
 | `stagger_concurrent` | `2` | The most the loads of the printers heating at once may add up to; while every load is 1, the number of printers. The default for each group once a split is on. 1–100 000. |
 | `stagger_default_load` | `1` | [Load](/features/staggered-start/#printer-loads) of a printer whose model has no number of its own. 1–100 000. |
 | `stagger_model_loads` | `{}` | JSON object of loads per printer model, `{"H2D": 4, "X1C": 2}`. A printer's own **Staggered-start load** comes first. |
-| `stagger_interval_minutes` | `5` | How long a slot is held after the bed has reached its target, or after the start. |
+| `stagger_interval_minutes` | `5` | How long a slot is held after the bed has reached its target, or after the start. `0` with `stagger_wait_for_bed` off frees the slot as soon as the print begins. |
 | `stagger_wait_for_bed` | `true` | The interval begins when the bed reaches target temp (±1 °C). When off, it begins with the print start. |
 | `stagger_strict_for_direct_dispatch` | `false` | Print Now and Re-print are refused while the printer's stagger group has no room for it, instead of waiting. Queued prints always wait. |
 | `per_printer_mapping_expanded` | `false` | Expand the custom filament mapping section by default in the print modal. |
