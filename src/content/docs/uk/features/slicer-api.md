@@ -189,7 +189,7 @@ docker compose --profile all up -d
 | Опція | Що робить |
 |-------|-----------|
 | **Preferred slicer** | `OrcaSlicer` чи `Bambu Studio`. Слайсер, яким BamDude нарізає, поки не вибереш іншого. Діалог нарізки й обидві сторінки [калібрування філаменту](/uk/features/filament-calibration/#choosing-presets) показують картки **Нарізати в**, щоб його перевизначити, — вибір запам'ятовується для кожного файлу в діалозі нарізки й для кожного принтера в калібруванні (у localStorage браузера). |
-| **Enable server-side slicing** (`use_slicer_api`) | Master-тоглер. Коли off — кнопка Slice пропадає з File Manager, слайсинг падає на open-in-desktop-slicer через URI scheme. |
+| **Enable server-side slicing** (`use_slicer_api`) | Master-тоглер. Коли off — кнопка Slice пропадає з File Manager, слайсинг падає на open-in-desktop-slicer через URI scheme. Слайсер, встановлений на цьому комп'ютері, тоді не працює: його стандартних пресетів немає в жодному списку, а [сім'я філаменту](/uk/features/filament-families/), створена з типу, лишається без пресета. Сайдкар і далі дає і те, і те. |
 | **Де працює** (`slicer_source_orcaslicer`, `slicer_source_bambu_studio`) | Для кожного слайсера: **Сайдкар за адресою** (типово) або **Встановлений на цьому комп'ютері**. Див. [Де працює слайсер](#where-it-runs). |
 | **OrcaSlicer API URL** (`orcaslicer_api_url`) | Видно, поки вибрано сайдкар. URL OrcaSlicer-sidecar'а — наприклад `http://localhost:3003` для дефолтного compose-рецепту. Порожнє = використати `SLICER_API_URL` env-дефолт. |
 | **BambuStudio API URL** (`bambu_studio_api_url`) | Видно, поки вибрано сайдкар. URL BambuStudio-sidecar'а — наприклад `http://localhost:3001`. Порожнє = `BAMBU_STUDIO_API_URL` env-дефолт. |
