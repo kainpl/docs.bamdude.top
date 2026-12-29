@@ -55,7 +55,8 @@ Open a request and press **Take to print**.
 
 1. **Quantity** starts at the request's minimum batch. Less is possible when you agreed on it with the curator, and so is more than is left – curators often ask for more.
 2. **Material** offers what PrintArmy allows for this product, each with what is left of it in your inventory, the one you have most of first. **Colour** starts as the request says.
-3. Press **Take to print**. BamDude takes the request at PrintArmy in your name, makes an order in the [Workshop](/features/projects/) and opens it.
+3. When your Workshop has a product with the request's code already, the window names it: the order will be [for that product](#known-product). Tick **Create a separate product** if it is another one.
+4. Press **Take to print**. BamDude takes the request at PrintArmy in your name, makes an order in the [Workshop](/features/projects/) and opens it.
 
 :::caution[A taken request is a promise]
 From that moment the request is yours at PrintArmy. Cancelling or deleting the order in BamDude tells PrintArmy nothing: if you cannot print it, [give the request back](#give-back). Shipping is done on PrintArmy's site.
@@ -87,7 +88,15 @@ The **order** is for the customer *PrintArmy* and carries the product's code and
 
 The **product** is made once, with PrintArmy's code as its SKU, the description and the pictures. Every model file becomes a printed part with its count per unit. PrintArmy's variants of one product become options of one variant group, each with its own files, and a part two variants need in different numbers has [a number for each](/features/projects/#composition-printed-and-purchased-parts). Under every part the **Composition** tab shows how PrintArmy says to print it – layer height, walls, infill, material – and the rest when you point at it. BamDude keeps them after the request is long closed.
 
-The next request for the same product uses the product you have. PrintArmy's new counts and parameters are taken over only where nobody changed the value here; otherwise yours stays, and the order says what differs. A product you made by hand is never touched, even under the same code: the new one is then left without the SKU.
+The next request for the same product uses the product you have. PrintArmy's new counts and parameters are taken over only where nobody changed the value here; otherwise yours stays, and the order says what differs.
+
+### A product you made yourself { #known-product }
+
+A product of your own is used too, when PrintArmy's code is one of its [SKUs](/features/projects/): it is the same product, so the request's variant is added to it instead of a second product being made. The window says so before you take. With **Create a separate product** ticked a new product is made without the SKU, and later requests with this code go to that one.
+
+- **Variant.** The options your SKU stands on are chosen for the order, and stay chosen for the next ones when you rename that SKU or remove it. PrintArmy's variant goes into your variant group of the same name – *Weight* and *Weight, g* are the same – and an option that is there already is used. When you have no such group, or the variant differs in several things at once, BamDude adds a group of its own.
+- **Parts.** A part is recognised by the name of its file, also when you saved the file from PrintArmy's site and it has a number in front. Such a part is used as it is, with what you have sliced for it. For the other files new parts are added; if one of them is a part you have under another name, merge the two. When a file has the name of a part that only your other variants have, the new variant takes that part, and **Please note** names it: check that it is the same model.
+- **What stays.** The name, the description, the pictures, your counts and your earlier orders do not change. Where a variant you had differs from PrintArmy's list, the difference goes into the new order's line, and **Please note** names it.
 
 The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs. In the list of orders such an order has PrintArmy's mark beside its code.
 
