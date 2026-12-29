@@ -193,7 +193,7 @@ Two traps, both silent:
 | **Where it runs** (`slicer_source_orcaslicer`, `slicer_source_bambu_studio`) | For each slicer: **Sidecar at an address** (the default) or **Installed on this computer**. See [Where the slicer runs](#where-it-runs). |
 | **OrcaSlicer API URL** (`orcaslicer_api_url`) | Shown while the sidecar is chosen. URL of the OrcaSlicer sidecar — e.g. `http://localhost:3003` for the default compose recipe. Empty = use `SLICER_API_URL` env default. |
 | **BambuStudio API URL** (`bambu_studio_api_url`) | Shown while the sidecar is chosen. URL of the BambuStudio sidecar — e.g. `http://localhost:3001`. Empty = use `BAMBU_STUDIO_API_URL` env default. |
-| **Slicer stall timeout** (`slicer_stall_timeout_minutes`) | Under **Settings → General → Slicer**. Minutes to keep waiting **with no progress** from the slicer. Default **15**, range 1–240. See below. |
+| **Slicer stall timeout** (`slicer_stall_timeout_minutes`) | Under **Settings → Slicing**. Minutes to keep waiting **with no progress** from the slicer. Default **15**, range 1–240. See below. |
 
 :::note[The stall timeout is not a limit on how long a model may take]
 While a slice runs, BamDude asks the slicer for progress once a second — that
@@ -209,7 +209,7 @@ A sidecar that won't accept a connection at all is still reported as
 unreachable, immediately.
 :::
 
-The desktop **Open in Slicer** button is controlled by a separate, independent setting — **Settings → Slicer → Open in Slicer** — a dropdown that defaults to **Same as API slicer**. Point it at a different slicer to, e.g., slice with Bambu Studio on the server but open files locally in OrcaSlicer (or vice versa); existing setups are unchanged until you pick a different value.
+The desktop **Open in Slicer** button is controlled by a separate, independent setting — **Settings → Slicing → Open in Slicer** — a dropdown that defaults to **Same as API slicer**. Point it at a different slicer to, e.g., slice with Bambu Studio on the server but open files locally in OrcaSlicer (or vice versa); existing setups are unchanged until you pick a different value.
 
 The handoff is a link, and the two slicers do not take the same files over one: **Bambu Studio accepts only a 3MF** — it refuses an STL or STEP link before downloading anything — while **OrcaSlicer takes 3MF, STL and STEP**. So the file menu offers Open in Slicer only for a file the configured slicer will take, and the 3D preview opens an STL in OrcaSlicer (naming it on the button) when Bambu Studio is the one configured.
 
@@ -412,7 +412,7 @@ The same nozzles decide where the job prints: neither the [AutoQueue](/features/
 
 ### Presets the slicer offers { #standard-presets }
 
-The **Standard** group is the preset set of the slicer that slices – the one in the sidecar, or the one installed on the computer:
+The **Standard** group is the preset set of your **preferred** slicer – the one in its sidecar, or the one installed on the computer. It stays that slicer's set when you pick the other one in the Slice dialog; a preset the picked slicer does not have refuses the slice and says so. What is in it:
 
 - **Presets a brand keeps in a folder of its own** (P1P, Polymaker, SUNLU and others) are listed with the rest.
 - **A stock Bambu filament** on a printer with more than one kind of nozzle (`Bambu PLA Basic @BBL H2D`) takes the per-nozzle values and the settings of the templates its profile includes, as Bambu Studio slices it: its own settings over the templates, the templates over the profile it inherits from. [Assemble project](/features/assemble-project/) reads it the same way.
