@@ -81,6 +81,8 @@ Finished stock tracks each physical kit separately. If two units have the same v
 
 An order is `active`, `completed` or `cancelled`, and **only you close it**. When every line is covered by printed kits or kits allocated from stock, the page raises an *All lines are covered — close the order?* banner and stops there. A completed or cancelled order must be reopened before you can change its saved parts. A cancelled order keeps its whole history and is excluded from a customer's "done".
 
+Cancelling asks what to do with what is printed. The window lists the good parts the order printed and did not receive – *body ×8 · lid ×6* – with **Give what is printed to the stock**, ticked at first: they go to the [free stock](#free-stock-of-parts) as parts, incomplete kits included. Without the tick they stay with the order and can be [given later](#banking-a-surplus). The tick needs the right to move stock; without the right the order is cancelled and its parts stay with it. A print that is still running when you cancel is not counted: give its parts once it has finished.
+
 :::tip[Pickers offer open orders]
 Anywhere an order is picked — the print dialog, the archive editor, the bulk archive action — the list is the **active** orders plus whatever is already bound, so an existing link is never hidden and never silently cleared by saving a dialog.
 :::
@@ -413,7 +415,7 @@ Stock is a **ledger of movements**, never a counter. A part's balance is the sum
 
 | Reason | Sign | When |
 |---|---|---|
-| **Surplus banked** | + | You pressed **Bank the surplus** on an order. |
+| **Surplus banked** | + | You pressed **Bank the surplus** on an order, or cancelled an order and gave what it printed to the stock. |
 | **Print without an order** | + | A print completed belonging to no order. |
 | **Reserved for an order** | − | A line took kits off the shelf. |
 | **Individual parts reserved** | − | A line took loose parts, including incomplete kits or additional parts. |
@@ -426,7 +428,9 @@ Only a **counted printed part** — printed, with a per-unit quantity above zero
 
 ### Banking a surplus
 
-**Bank the surplus** sits in the order header. One press moves each line's extra parts onto their products' shelves and tells you what moved. Only the **difference** moves, so pressing it again moves nothing and says so rather than pretending, and you can press it again later when more surplus has appeared. A cancelled order can bank too — the parts did not disappear when the order did.
+**Bank the surplus** sits in the order header. One press moves each line's extra parts onto their products' shelves and tells you what moved. Only the **difference** moves, so pressing it again moves nothing and says so rather than pretending, and you can press it again later when more surplus has appeared. A cancelled order can bank too, and it needs nothing: everything it printed and did not receive is its surplus.
+
+A print that covers what the order has received or banked stays in the order: it cannot be taken out or filed under another one, because its parts are on the shelf already.
 
 What you have banked no longer belongs to the line. If you raise its quantity afterwards, those parts do not cover the new units: take them back with **From stock**, or print more.
 
@@ -456,7 +460,7 @@ A line for a product with something on its shelf offers **From stock** under the
 
 The request is trimmed to what is actually there at the moment you save, and you are told when it was: a neighbouring order may have taken the last two while the dialog was open.
 
-The reservation comes back on its own when the line is deleted, when its quantity drops below the reservation, when the order is cancelled, and when the order is deleted. Deleting an order does one thing more: its finished prints stop belonging anywhere, so they are credited back onto the shelf as order-less prints. Both movements are marked *the order was deleted* in the table.
+The reservation comes back on its own when the line is deleted, when its quantity drops below the reservation, when the order is cancelled, and when the order is deleted. Deleting an order does one thing more: its finished prints stop belonging anywhere, so the parts it did not receive or bank go onto the shelf as order-less prints. Both movements are marked *the order was deleted* in the table. A print whose parts the order did receive or bank is counted already: it can no longer be filed under another order or counted into stock – take its parts from the shelf.
 
 Deleting an order or one of its lines takes its waiting jobs out of the order; they stay in their queues. When one of those jobs is being added to another printer, started or changed at that very moment, the deletion answers *The selected jobs changed. Refresh the queue and try again.* and changes nothing.
 
