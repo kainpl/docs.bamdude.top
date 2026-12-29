@@ -255,9 +255,11 @@ Docker Desktop runs containers in a VM. Use port mapping instead of host mode, a
 ### Bot Not Responding
 
 1. Check that the Telegram provider is enabled in Settings > Notifications
-2. Verify the bot token is correct
-3. Check BamDude logs for polling errors
-4. Ensure your chat is authorized
+2. Look at the provider's card there: when the bot is not taking commands, the card says why – Telegram does not answer (BamDude keeps trying), the token is refused, or the token is in use elsewhere. See [When the bot takes no commands](/features/telegram-bot/#no-commands)
+3. Ensure your chat is authorized
+4. Check BamDude logs for `telegram_bot` and `aiogram` errors
+
+Notifications that arrive do not prove the bot is running: BamDude can send them without it.
 
 ### Commands Not Working
 

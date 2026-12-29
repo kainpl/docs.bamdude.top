@@ -64,6 +64,16 @@ Each enabled Telegram notification provider is a bot of its own. BamDude polls t
 Every command and inline-button press passes through `auth_middleware` before the handler runs. The middleware looks up the chat in `telegram_chats`, resolves its assigned group, and rejects the action unless the group holds the matching `resource:action` permission (e.g. `printers:control`, `archives:read`). Unauthorized chats see "У вас немає прав" / "You don't have permission" instead of executing the action.
 :::
 
+### When the bot takes no commands { #no-commands }
+
+If Telegram does not answer – the network is down, or the server came up before the router – BamDude tries again until it does; nothing needs a restart. The same goes for a connection that breaks while the bot runs. Until then the provider's card in **Settings** > **Notifications** says **The bot is not taking commands** and why:
+
+- **Telegram does not answer.** BamDude keeps trying, at most a minute apart.
+- **Telegram does not accept its token.** BamDude does not try again: correct the token in the provider's settings.
+- **Its token is in use elsewhere.** Another BamDude or another program runs the same bot, and the commands go there. Stop it, or give this BamDude a bot of its own.
+
+Notifications can still arrive meanwhile: BamDude sends them to Telegram directly, without the bot's buttons.
+
 ---
 
 ## :material-message-text: Commands
