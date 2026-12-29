@@ -236,14 +236,14 @@ You do not keep this list, BamDude works it out from the parts. It asks two ques
 The second question has to be switched on because only you know the answer. An option without a part can mean «not made yet» or «needs nothing», and in the product the two look the same.
 
 :::caution[«Available», though there is no file for it yet]
-This is what an option without a part looks like while the box is not ticked. The kit then holds only the parts common to all options. Those are sliced, nothing is missing as far as BamDude can see, and the combination is available. Tick the box in that group, or add the missing part.
+This is what an option without a part looks like while the box is not ticked. The kit then holds only the parts common to all options. Those are sliced, so an order can take the combination. A yellow line under the word says what BamDude noticed – *no part for «Square» in «Shade»* – but it closes nothing. If the part is still to come, tick the box in that group, or add the part now.
 :::
 
 #### Where to tick it
 
 On the **Composition** tab press **Manage variants…**, tick **Every value needs its own part** under the group and save. It is off in every new group, also in one BamDude makes from the variants of a PrintArmy request.
 
-The **Variants** card shows whether you need it: an option nothing belongs to says *no parts* beside its name, and a ticked group says **Every value needs its own part** beside its own. *No parts* in a group that is not ticked is worth a second look.
+The **Variants** card shows whether you need it: an option nothing belongs to says *no parts* beside its name, and a ticked group says **Every value needs its own part** beside its own. *No parts* in a group that is not ticked is worth a second look, and so is a yellow line beside **available** in the table.
 
 #### Example: a lamp with two shades
 
@@ -259,10 +259,10 @@ The group **Shade** has the options *Round* and *Square*, the group **Height** h
 |---|---|---|
 | Round, 30 cm | available | available |
 | Round, 50 cm | «Round shade 50» is not sliced | «Round shade 50» is not sliced |
-| Square, 30 cm | **available** – the kit is the base alone | no part for «Square» in «Shade» |
-| Square, 50 cm | **available** – the kit is the base alone | no part for «Square» in «Shade» |
+| Square, 30 cm | **available**, with the yellow line *no part for «Square» in «Shade»* | no part for «Square» in «Shade» |
+| Square, 50 cm | **available**, with the same yellow line | no part for «Square» in «Shade» |
 
-The round 50 cm lamp is closed either way, because its part is in the product and only the slicing is missing. About the square ones BamDude has nothing to go by until you tick the box.
+The round 50 cm lamp is closed either way, because its part is in the product and only the slicing is missing. The kit of a square one is the base alone. Whether that is right BamDude cannot tell, so until you tick the box it only points it out.
 
 #### One option from start to finish
 
@@ -270,7 +270,7 @@ The same *Square*, in a lamp with the group **Shade** only:
 
 | What you have done | Box not ticked | Box ticked |
 |---|---|---|
-| Added the option | **available** | no part for «Square» in «Shade» |
+| Added the option | **available**, with a yellow line | no part for «Square» in «Shade» |
 | Added the part *Square shade*, without a file or with an STL | «Square shade» is not sliced | «Square shade» is not sliced |
 | Added a sliced file that gives it | available | available |
 
@@ -282,7 +282,7 @@ So there are two ways to keep an unfinished option out of orders: tick the box, 
 |---|---|---|
 | **Shade**: *Round* / *Square*, each a part of its own | **Yes** | An option without a part is an unfinished one. |
 | **Light**: *Warm* / *Cold*, two purchased bulbs | **Yes** | A purchased part counts as the option's part, and needs no slicing. |
-| **Dimmer**: *No* / *Yes*, a knob for *Yes* | **No** | *No* has no part and never will. Ticked, it could not be ordered: no part for «No» in «Dimmer». |
+| **Dimmer**: *No* / *Yes*, a knob for *Yes* | **No** | *No* has no part and never will. Ticked, it could not be ordered. The yellow line beside it stays, and here it is no fault. |
 | **Colour**: *White* / *Black*, the same parts in another filament | Makes no difference | The box works only in a group that some part belongs to. |
 
 #### Several groups
@@ -291,18 +291,18 @@ When a part belongs to options of two groups, one ticked group is enough. Say th
 
 | Ticked | Reason for *Square, 50 cm* |
 |---|---|
-| none | – it is **available** |
+| none | – it is **available**, with both as yellow lines |
 | **Shade** | no part for «Square» in «Shade» |
 | **Height** | no part for «50 cm» in «Height» |
 | both | both reasons |
 
 #### What the box does not notice
 
-It asks for **at least one** part, not for all that should be there:
+It asks for **at least one** part, not for all that should be there, and the yellow line goes by the same rule:
 
 - **A second part is missing.** *Round* has a shade and a lid, *Square* only a shade: the square lamp is available without its lid. Add the lid to the product, even without a file, and the lamp waits for it: «Square lid» is not sliced.
 - **A shared part answers for the option.** A screw with 6 beside *Round* and 8 beside *Square* belongs to both, so *Square* has a part even without a shade. Here, too, add the shade itself.
-- **A part out of the kit does not count.** With **Per unit** `0` or **Not counted** a part is nobody's: in a ticked group its option has no part, in one that is not ticked it is available.
+- **A part out of the kit does not count.** With **Per unit** `0` or **Not counted** a part is nobody's: in a ticked group its option has no part, in one that is not ticked it is available with a yellow line.
 
 #### What an unavailable combination changes
 
