@@ -280,6 +280,16 @@ first-class locale rather than an afterthought.
 
     [:material-open-in-new: addithub.com](https://addithub.com/)
 
+-   ![Kotushkin](/assets/partners/kotushkin.png){ width="64" style="background:#fff;border-radius:12px;padding:6px;float:right;margin-left:12px" }
+
+    **[Kotushkin](https://kotushkin.com/)**
+
+    ---
+
+    Filament prices across Ukraine's 3D-printing shops: per kilogram, with stock and discounts. It sells nothing itself and takes no commission. The project made its own BamDude integration, so the prices are right on the [Inventory page](/features/inventory/#kotushkin).
+
+    [:material-open-in-new: kotushkin.com](https://kotushkin.com/)
+
 </div>
 
 ## :material-hand-heart: Support the project

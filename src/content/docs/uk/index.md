@@ -278,6 +278,16 @@ BamDude виріс із волонтерського цеху. Автор про
 
     [:material-open-in-new: addithub.com](https://addithub.com/)
 
+-   ![Котушкін](/assets/partners/kotushkin.png){ width="64" style="background:#fff;border-radius:12px;padding:6px;float:right;margin-left:12px" }
+
+    **[Котушкін](https://kotushkin.com/)**
+
+    ---
+
+    Ціни на філамент в українських магазинах 3D-друку: за кілограм, з наявністю та знижками. Сам нічого не продає й комісії не бере. Проєкт сам зробив інтеграцію з BamDude, тож ці ціни видно просто на [сторінці «Інвентар»](/uk/features/inventory/#kotushkin).
+
+    [:material-open-in-new: kotushkin.com](https://kotushkin.com/)
+
 </div>
 
 ## :material-hand-heart: Підтримати проєкт
