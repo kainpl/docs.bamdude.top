@@ -109,9 +109,9 @@ Each line expands into a row per printed part:
 |---|---|
 | **Per unit** | How many of this part make one unit of the product. |
 | **Need** | Per unit × the quantity still to be made, after kits taken from stock. |
-| **Usable** | Printed minus defective, over the line's completed prints. |
+| **Usable** | Printed minus defective, over the line's completed prints. A part found defective after the order had received it or given it to stock stays in this number: it is written off where it went. |
 | **In progress** | Whatever is on a printer right now. |
-| **Remaining** | Need minus usable, floored at zero. |
+| **Remaining** | Need minus usable, floored at zero. What the order gave to free stock no longer covers its need. |
 | **Surplus** | Usable minus what the line's **full** quantity requires, floored at zero. Kits from stock lower the need above; they never raise this. |
 
 **Units printed is the minimum across parts** of usable ÷ per unit — the scarcest part decides, and the table shows at a glance which one it is. The **Covered** bar uses those units plus allocated stock, capped to each line's own quantity; it cannot read 100% while a different line is still short. An overprinted line reports its excess through the printed-against-ordered counts and through each part's surplus, never through the bar. Prints in the trash count towards nothing.
@@ -152,7 +152,7 @@ Beneath it: **Queue** (what is still waiting for this order, with the line each 
 
 To file many prints at once, select them on the [Archives](/features/archiving/) page and use **Assign to order**, which takes an order and optionally one of its lines.
 
-**Defects.** Every completed print card shows what came off the plate and how many went in the bin, and its menu offers **Defects…** — one counter per part, capped at what the plate made, saved under the order's own permission. The order's *Defective*, *Remaining* and progress move at once. See [Recording defects](/scenarios/recording-defects/).
+**Defects.** Every completed print card shows what came off the plate and how many went in the bin, and its menu offers **Defects…** — one counter per part, capped at what the plate made, saved under the order's own permission. The order's *Defective*, *Remaining* and progress move at once. When some of those parts were already received or given to stock, BamDude says how many: write off the ones still on a shelf. See [Recording defects](/scenarios/recording-defects/).
 
 ---
 

@@ -27,9 +27,10 @@ Skipped objects are counted for you: a part you skip from the printer's screen o
 ## What changes when you do
 
 - **The order's figures.** Defective parts are not usable parts: they come off the line's progress and go back into *what to print next*.
+- **Parts that had left the order already.** A part the order received, or gave to free stock, before you found it bad is taken off once: where it went. Wherever you record the defects, BamDude says how many of them are such, and you write off the ones still on a shelf – received units in the order's **Stock & issue**, parts in free stock on the **Stock** page. A received unit you wrote off is printed anew, and its replacement is received like any other.
 - **The shelf.** A print that belonged to no order was put on the product's shelf when it finished — as *printed − defective*. Record two bad parts the next morning and the shelf gives them up, with a line in the stock journal saying why. If those parts have already gone out of the door, the shelf cannot follow: BamDude says so where you recorded the defects — on the printer card or in the Telegram prompt — and you correct the shelf by hand on the product page.
 - **Statistics.** *Defects by printer* shows printed, defective and the rate per machine, so a printer that eats every third part shows up.
 
-:::caution[Surplus you already banked stays banked]
-Banking an order's surplus to the shelf is a button, and recording defects afterwards does not un-bank it — the order's *bankable surplus* simply drops to zero. Correct the shelf by hand if the banked parts turn out to be the bad ones.
+:::caution[Surplus you already gave to stock stays there]
+Recording defects afterwards does not take given parts back from the shelf: write the bad ones off on the **Stock** page. BamDude writes down which prints the goods come from as you receive or give them: a line's own prints first, and of those the one that finished first. Of one print, what the order still has is taken as defective first; only what goes beyond it counts as already given.
 :::
