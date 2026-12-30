@@ -102,9 +102,27 @@ If a request has already made a second product of something you have, [merge it 
 - **Parts.** A part is recognised by the name of its file, also when you saved the file from PrintArmy's site and it has a number in front. Such a part is used as it is, with what you have sliced for it. For the other files new parts are added; if one of them is a part you have under another name, merge the two. When a file has the name of a part that only your other variants have, the new variant takes that part, and **Please note** names it: check that it is the same model.
 - **What stays.** The name, the description, the pictures, your counts and your earlier orders do not change. Where a variant you had differs from PrintArmy's list, the difference goes into the new order's line, and **Please note** names it.
 
-The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it lists the files with their counts and print parameters, shows them loading and says why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs. In the list of orders such an order has PrintArmy's mark beside its code.
+The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it shows the files [by what can be printed together](#prepare), says which are still loading and why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs. In the list of orders such an order has PrintArmy's mark beside its code.
 
-Files come as models, so they still have to be sliced. What you slice or assemble in the product's folder joins the product by itself.
+**Request card** in the head of the block opens the request as PrintArmy shows it now, with its pictures, description and instructions, also when it needs no more makers. It is read with your own connection; without one there is the link to the site.
+
+### From the files to the plates { #prepare }
+
+Files come as models, so they have to be put on plates and sliced. The block shows the models that can go into one project together, and says once what PrintArmy asks for all of them: layer, walls, infill, supports, material, nozzle, colour. Models with other parameters stand in a group of their own.
+
+1. Press **Assemble project**. The [assembly window](/features/assemble-project/#for-an-order) has the models, their counts and PrintArmy's parameters in it already; you choose the printer and the number of kits.
+2. Press **Slice** when the group is assembled.
+3. The plates appear in the order's [plan](/features/projects/#assemble), where the same buttons stand, and from there they go to the queue.
+
+:::tip[PrintArmy asks for a layer your nozzle does not take]
+A request may ask for 0.3 mm and allow a 0.4 nozzle, while Bambu Lab's profiles for that nozzle take up to 0.28 mm. The window says so before you start and offers the nearest height; or choose a profile with a 0.6 nozzle.
+:::
+
+Under a group the block names what is made of it already. A plate with another layer height, or made of an [earlier version of a file](#updated-files), still counts, and the difference stands beside its name; **Assemble more** makes a new one. When you take the same product again, its plates are there from the first minute.
+
+**Other files** are what is not assembled. A ready 3MF project is sliced as it is: press **Slice** beside it, and say in the product what of it goes into one unit. Documents have no button.
+
+The files belong to whoever took the request. A colleague who may not see them in the library sees the groups and **Files are with …** instead of the buttons.
 
 ### Files PrintArmy has changed { #updated-files }
 

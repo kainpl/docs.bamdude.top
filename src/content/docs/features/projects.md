@@ -384,8 +384,8 @@ Under the lines, each line carries a plan: the plates that would cover what it s
 | **Row** | A plate (or *Whole file*), the parts it covers, and a count you can change. Time, filament and cost are shown **per print**. |
 | **Surplus after this plan**, and the totals | Follow the count as you type — a what-if over work not yet sent, not an order figure. |
 | **Add a plate…** | Adds a plate the plan did not pick, at a count of one. |
-| **Not sliced** | Plates that cannot be planned are listed under their own muted heading. |
-| **No plate for a part** | A part no candidate plate makes at all is named rather than quietly left out, with a link to the product's files. |
+| **Not sliced** | Projects of the product that still have to be sliced to be of use here are named under their own muted heading. One whose parts sliced plates make already is not. |
+| **No plate for a part** | A part no candidate plate makes at all is named rather than quietly left out. If the product has its model, you can [make the plate from here](#assemble); if not, there is a link to the product's files. |
 
 A plan that stops at its safety limit says so, instead of looking exactly like a finished one.
 
@@ -394,6 +394,20 @@ A read-only farm snapshot supplies active, unpaused, AutoQueue-eligible lanes an
 :::
 
 A closed order plans nothing, and the block says so rather than disappearing — a section that is simply absent reads as "this order has nothing to print", which is the one thing a failed or closed plan must not say.
+
+### Making the plates that are missing { #assemble }
+
+When the product has a part's model but no sliced plate of it, the plate can be made without leaving the order. Parts that can be printed together stand in one row, for example **No plate for: body × 20, lid × 20 in PETG**, followed by how the product says to print them: layer, walls, infill, supports, nozzle. A product made of a [PrintArmy](/features/drukarmy/#prepare) request says that; for any other the row reads *print parameters not given*, and the profiles decide. Parts that are printed differently stand in rows of their own.
+
+1. Press **Assemble project**. The [assembly window](/features/assemble-project/#for-an-order) opens with the models, their counts and the parameters filled in. Choose how many kits to put into the project and the printer, and press **Assemble**.
+2. The row now says *assembled, not sliced* and names the project. Press **Slice**, pick the plates and slice them.
+3. The plates stand in the plan. Nothing has to be linked to the product by hand: the project joins it, and so does what is sliced from it.
+
+**Assemble more** makes another project of the same parts, for another printer model, for example.
+
+A plate counts for the line only when it is of the line's material; a plate of another one is named instead. A line without a material takes any plate.
+
+The buttons are there while the order is active. **Assemble project** needs the right to upload to the library (`library:upload`), and **Slice** needs server-side slicing as well. Somebody who cannot see the models in the library sees whose they are instead of the button.
 
 ### Printers for this order
 

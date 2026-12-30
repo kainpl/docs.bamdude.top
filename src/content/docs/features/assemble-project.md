@@ -11,6 +11,7 @@ The layout is denser than a slicer's own auto-arrange: small parts go **into the
 
 - For a single **STL**, **OBJ** or **STEP / STP** file, open its **⋮** menu and choose **Assemble project**. The dialog opens for that file even if you have other files selected.
 - To assemble selected files together, tick their checkboxes and press **Assemble project** in the selection bar.
+- For an order, press **Assemble project** [in the order itself](#for-an-order): the window opens filled in.
 
 If the selection holds another kind of file (a sliced 3MF, a G-code file), the button is disabled and its tooltip names the files that do not fit — the dialog never opens on a silently shortened list.
 
@@ -69,7 +70,22 @@ Projects embed these overrides and list them as design settings, so the Slice di
 
 A changed outer brim of a fixed width (*Outer brim only*, *Outer and inner brim* or OrcaSlicer's *Mouse ear*) keeps the models its width plus the brim gap away from the bed edge and from excluded areas. The gap between models stays as set in **Gap between parts, mm**: neighbouring brims may merge, as they do in the slicer. An automatic brim and a brim that comes from the process itself reserve nothing, because the slicer decides their width. Support geometry is generated during slicing, so inspect the sliced preview before printing a dense plate.
 
+An infill of 100 % needs a solid pattern in Bambu Studio. When the pattern is a sparse one, such as Gyroid – picked by you or coming from the process profile – the project gets **Rectilinear**, as Bambu Studio itself does.
+
 A brim that needs painting is not offered: Bambu Studio's *Painted* brim is ears painted on the model by hand, not OrcaSlicer's automatic *Mouse ear*. A value the selected slicer does not offer – set before the slicer was switched, or kept with a project laid out again – stays shown with a note until you change it. When the project is assembled for Bambu Studio, such a value is refused for that printer with the reason: the Quarter Cubic, Lateral Honeycomb, Lateral Lattice, TPMS-D and TPMS-FK infill patterns, the *Aligned back* seam and the *Mouse ear* brim. Pick another value, or assemble for OrcaSlicer.
+
+## :material-clipboard-list-outline: For an order { #for-an-order }
+
+An order of the [Workshop](/features/projects/) offers **Assemble project** for the parts [that have no plate yet](/features/projects/#assemble). The window is the same one; it only starts filled in:
+
+- **Kits** multiplies what one unit takes of every part. **What is left** puts in all that the order still needs: without what is printed, is printing, is queued or is taken from stock. When that is too much for one project, the window says how many kits it takes. You can change the count of a single part too; a new number of kits sets them all again. A line of single parts has no kits and starts with what is left.
+- **The parts** are those without a plate. A part that has one is named under them, and **Add** puts it in as well. A file that cannot be assembled is named with the reason, for example that it is still loading.
+- **Common settings** hold what the product says of printing these parts: layer height, walls, top and bottom layers, infill density and pattern, supports. Change or untick any of them. A line under the settings says what is asked, and another what you choose yourself: the material, the nozzle, the colour, and an infill the slicer has no such name for.
+- **The presets** start with a printer whose nozzle suits the parts and a filament of the line's material. If you pick another material, the window warns that the plan will not take such a plate. The next project you assemble on the same page starts with the printer, the nozzle and the bed plate of the one before.
+
+**When the nozzle does not take the layer.** A layer of 0.3 mm may be asked and a 0.4 nozzle allowed, while Bambu Lab's profiles for that nozzle take up to 0.28 mm. The window says so above its buttons, and **Assemble** waits: press **Take 0.28** or choose a printer profile with another nozzle. With several printers the offer is the thickest layer all of them take.
+
+The project joins the product of the order. When the folder it is saved in is not linked to that product, this needs the right to change products (`products:update`); without it the project is saved all the same, and the summary says that you have to link it yourself.
 
 ## :material-progress-clock: While it runs
 
@@ -86,6 +102,8 @@ During long search the dialog shows the best copy and plate counts and elapsed t
 The summary lists every printer with a **picture of each plate**, how many of each part landed where, and a link to each saved file. The files appear in the folder of the first selected model.
 
 Beside each saved file sits a **Slice** button. It opens the [Slice dialog](/features/slicer-api/) over the summary — the summary stays, so the other files can be sliced after the first — and the dialog starts on the presets the project was assembled with: that printer, that process and that filament, the very ones you picked even when another source holds a preset of the same name. The button is there when server-side slicing is enabled and you may upload to the library (`library:upload`) — what **Slice** in the File Manager needs.
+
+What you slice from a project assembled here joins the products the project is in, so an [order's plan](/features/projects/#assemble) finds the plates at once.
 
 - A part that fits no plate of a printer — too large for its area, or taller than it prints — fails **that printer only**, and is named with the reason. The other printers still get their projects.
 - A printer row whose preset could not be read fails alone, too.
