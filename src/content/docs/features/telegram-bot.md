@@ -74,6 +74,8 @@ If Telegram does not answer – the network is down, or the server came up befor
 
 Notifications can still arrive meanwhile: BamDude sends them to Telegram directly, without the bot's buttons.
 
+Administrators are told in the web interface too: at once when Telegram refuses the token, and after 5 minutes without an answer. See [When a channel stops delivering](/features/notifications/#channel-failure).
+
 ---
 
 ## :material-message-text: Commands

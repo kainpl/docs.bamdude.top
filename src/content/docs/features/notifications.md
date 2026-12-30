@@ -941,6 +941,33 @@ The **daily digest** is a separate opt-in channel and never delays anything: eve
 
 ---
 
+## :material-alert-circle: When a channel stops delivering { #channel-failure }
+
+A provider that fails cannot tell you so itself. BamDude does it in the web interface: within a minute of the first message that did not get through, every administrator has **Notification channel failure** with the provider's name and the reason in the [inbox](#inbox). **Open the page** under it goes to that provider's card. It works for every provider type.
+
+| What happened | What the notice says |
+|---|---|
+| A message was not delivered | The service's own answer, *no connection to the service* or *the service did not answer in time*. BamDude does not send that message again |
+| Telegram refused the bot's token | To check the token |
+| Telegram has not answered the bot for more than 5 minutes | That BamDude keeps trying by itself |
+| Some chats of a bot did not get a message | Which chats, each with Telegram's answer: blocked by the person, chat not found |
+
+One failure makes one notice, however many messages are lost while it lasts, and there is at most one in 6 hours for each provider and each chat. A failure that ended before BamDude spoke of it is still told, since that message is lost: the notice adds that the channel works again.
+
+**On the card.** The provider's card, and a Telegram chat's own card, say **The last message was not delivered**, when, and why. The line goes away with the next message that gets through.
+
+**What ends a failure:** a delivered message, a test message that arrives, or a change of the provider's connection settings. A Telegram bot that answers again ends it by itself too, about 2 minutes after the last lost message. After a change BamDude starts afresh – if the channel still does not work, you hear of it at once, not in 6 hours. A provider or a chat that is switched off makes no notices.
+
+A provider that is not set up to the end counts as failing too, once there is something to send: no bot token, or no Home Assistant address and token under **Settings** > **Network**.
+
+In [Subscriptions](#subscriptions) the event is **Notification channel does not work**, on by default for administrators. **Notification channel works again** is off by default; switch it on to hear of the recovery as well.
+
+:::note[Several chats on one bot]
+Trouble with one chat does not stop the others: they get their messages. In **Notification Log** such a message counts as sent, with **Did not reach** naming the chats that missed it.
+:::
+
+---
+
 ## :material-check-circle: Testing
 
 Saved providers have a **Send Test** button. For ordinary providers, it fires a synthetic event through the full pipeline (template render, quiet-hour gate, priority mapping, transport-specific wrap) so the resulting message is a faithful preview of what real events will look like — not a stripped-down "hello world". Telegram uses its own active chats: its test is sent immediately to every active chat attached to that bot, regardless of that chat's event subscriptions, printer scope, or quiet hours. That verifies delivery to each recipient rather than simulating a farm event.
