@@ -429,7 +429,7 @@ If a colour is gone for good and you do not want even that one message, turn off
 | `user_print_start` / `user_print_complete` / `user_print_failed` / `user_print_stopped` | Per-user email notifications when the user owns the print. |
 | `test` | Validation send from the provider editor. |
 | `external_app_message` | Another program sent a message through the API — see [Messages from external apps](#external-app-messages). |
-| `drukarmy_take` | **PrintArmy Request** – news of a request taken from [PrintArmy](/features/drukarmy/#news): the check, a quantity or a file changed there, a decision to make, a coming cancellation, the end of the request or of the connection. Once each. In the inbox only whoever took the request has it, on by default; a provider or a Telegram chat with the event switched on is told of everybody's requests. |
+| `drukarmy_take` | **PrintArmy Request** – news of a request taken from [PrintArmy](/features/drukarmy/#news): the check, a quantity or a file changed there, a decision to make, a coming cancellation, a parcel's report that did not go, the end of the request or of the connection. Once each. In the inbox only whoever took the request has it, on by default; a provider or a Telegram chat with the event switched on is told of everybody's requests. |
 
 ### Pause coming up { #pause-coming-up }
 

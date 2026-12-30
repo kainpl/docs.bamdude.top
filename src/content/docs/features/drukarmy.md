@@ -1,11 +1,11 @@
 ---
 title: "PrintArmy"
-description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, take one as an order in the Workshop, and choose where its files go"
+description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, take one as an order in the Workshop, ship it with a report, and choose where its files go"
 ---
 
 [PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it, look through the print requests open to them and take one to print without leaving BamDude: it becomes an order in the Workshop, with its product and its files.
 
-BamDude reads the account's name and code, the print requests and what you have taken. It takes a request and gives one back only when you press for it. While the order of a request is open, BamDude keeps the [quantity](#state) the same on both sides and tells PrintArmy how much is printed. Quality-check photos, shipping and the archive stay on PrintArmy's own site.
+BamDude reads the account's name and code, the print requests and what you have taken. It takes a request and gives one back only when you press for it. While the order of a request is open, BamDude keeps the [quantity](#state) the same on both sides and tells PrintArmy how much is printed. When you [issue the goods](#shipping), it reports the parcel, and once the order is closed it moves the request to your archive there. Photos for the quality check of a sample are sent on PrintArmy's own site.
 
 ---
 
@@ -45,7 +45,7 @@ To take a request, press **[Take to print](#taking)**. **Open on PrintArmy** sho
 PrintArmy refreshes its list every ten minutes and its counts every hour, so a request somebody has just taken may still be shown.
 :::
 
-The tab needs the same **Connect PrintArmy** permission as the card. Requests are read when you open the tab. BamDude stores only what belongs to a request you took: its number and yours, the product, the files, their counts and print parameters. The recipient's address is neither shown nor kept, only the town and region are shown.
+The tab needs the same **Connect PrintArmy** permission as the card. Requests are read when you open the tab. BamDude stores only what belongs to a request you took: its number and yours, the product, the files, their counts and print parameters, your parcels and the photos of the batch. The list shows only the recipient's town and region; the address is read when you [ship](#recipient) and kept in the dispatch note alone.
 
 ---
 
@@ -59,7 +59,7 @@ Open a request and press **Take to print**.
 4. Press **Take to print**. BamDude takes the request at PrintArmy in your name, makes an order in the [Workshop](/features/projects/) and opens it.
 
 :::caution[A taken request is a promise]
-From that moment the request is yours at PrintArmy. Cancelling or deleting the order in BamDude tells PrintArmy nothing: if you cannot print it, [give the request back](#give-back). Shipping is done on PrintArmy's site.
+From that moment the request is yours at PrintArmy. If you cannot print it, [give it back](#give-back): cancelling the order offers that too. Deleting the order tells PrintArmy nothing.
 :::
 
 If PrintArmy does not answer, or the connection breaks on the way, nobody knows yet whether the request is yours, and the window says so. **Retry** first looks through your takes and takes the request only if it is not there. If the request was taken and only the order failed, the window offers **Create an order**.
@@ -78,7 +78,9 @@ What a connection may do is fixed when it is approved. Disconnect the account on
 
 ### Taken on PrintArmy's site { #taken-there }
 
-What you took on the site itself, or what was left without an order, stands above the list as **Taken by you: … without an order**. **Create an order** makes the order for what is not shipped yet; nothing is sent to PrintArmy. **Give the request back** refuses it instead.
+What you took on the site itself, or what was left without an order, stands above the list as **Taken by you: … without an order**. **Create an order** makes the order for what is not shipped yet; nothing is sent to PrintArmy. **Give the request back** refuses it instead and moves it to your archive there.
+
+A parcel of a deleted order whose report has not reached PrintArmy yet stands here as well, with its [buttons](#report-stands). No new order can be made of that request until the report has gone or you press **Do not report**: otherwise the same units would be printed again.
 
 ---
 
@@ -133,19 +135,76 @@ Whoever may change orders can answer. BamDude acts with the connection of whoeve
 
 **The request does not lapse during a long print.** PrintArmy cancels a request nobody seems to work on. While the order is being printed or waits in the queue, BamDude tells PrintArmy once a day that it is in work; a queue from which nothing has been printed for three days no longer counts as work. When nothing goes on, the block says on which day, or the day after it, PrintArmy cancels the request, and **Keep it** puts that off.
 
-**When the request is over** – given back, or cancelled by PrintArmy – the order stays as it is. If you had shipped nothing, the block offers **Cancel order**; if you had shipped a part, it offers to change the order's quantity to that part. If you want to go on printing, restore the request on PrintArmy's site: PrintArmy sets the quantity to the minimum batch on top of what was shipped, so the block asks which number is right. When more is taken after the order was completed, the block offers **Reopen the order**.
+**When the request is over** – given back, or cancelled by PrintArmy – the order stays as it is. If you had shipped nothing, the block offers **Cancel order**; if you had shipped a part, it offers to change the order's quantity to that part. If you want to go on printing, press **Restore at PrintArmy with …**: the request is yours again, for the quantity of your order. If it has found its makers meanwhile, it stays done there, with your number, and the rest can be shipped with it all the same; the block says so before you press. Only the person who took the request can restore it. When more is taken after the order was completed, the block offers **Reopen the order**.
 
 **Defective units change nothing in the order.** What you have shipped closes your promise: PrintArmy takes the defective ones off its own numbers, and you need not print them again. The block only says how many there were.
 
 ### Being told { #news }
 
-Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the sample, the quantity or a file changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
+Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the sample, the quantity or a file changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, a parcel's report was not accepted or has not gone for an hour, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
 
 ### Giving a request back { #give-back }
 
 When it did not work out, press **Give the request back** in the block or above the list of requests, and confirm. What you have not shipped returns to the request for other makers; what you have shipped stays yours. Only the person who took the request can do it, with the same PrintArmy account connected.
 
-The order stays, for its parts may be printed already: cancel it, or change its quantity to what was shipped. It works the other way round too: after you cancel an order, the request is still yours until you give it back. Moving a finished or refused request to the archive is done on PrintArmy's site.
+The order stays, for its parts may be printed already: cancel it, or change its quantity to what was shipped.
+
+It works the other way round too. When you cancel an order, the window offers **Give the request back to PrintArmy**, ticked at first. BamDude gives the request back before it cancels the order: if PrintArmy does not accept that, the order stays active and nothing goes to the stock. Without the tick the request stays yours and stands above the list of requests as one [without an order](#taken-there).
+
+---
+
+## :material-truck-delivery-outline: Shipping and closing { #shipping }
+
+Open **Stock & issue…** in the order, or press **Send…** in the **PrintArmy** block. You issue the goods as for any order, and as soon as units of the request's product are among them, the window has a **PrintArmy** section:
+
+1. Check the [recipient](#recipient) and write the waybill, or add it later.
+2. **Report to PrintArmy** is ticked. Leave it so, and choose **Nova Post** or **Another way**.
+3. Add **Photos of the batch**: at least one, up to ten. A comment for the curator is optional.
+4. **Copy the description** gives you the words for the parcel's contents, and **How to pack** opens PrintArmy's instructions.
+5. Press **Execute**.
+
+The dispatch note is made at once, and the report follows it. The window shows PrintArmy's number of the report when it is there; you need not wait for it. The report counts the units of the request's product; other goods of the same note are not in it. Less than the minimum batch may be shipped, and so may one request in several parcels.
+
+**Printed more than ordered.** The line then says **Printed 5 more than ordered**, and **Add 5 to the order** raises it, so that you can issue them all. PrintArmy gets the new quantity before the report.
+
+**Without a waybill.** With **Another way** the number becomes PrintArmy's own code: write it on a slip and put it into the box.
+
+**Without a report.** Take the tick off, and the goods are issued as usual; a report can be sent later from the order. While the curator has not accepted the sample there is no tick and the window says why.
+
+Issuing and reporting need the rights to change orders and to move stock (`orders:update`, `stock:move`). A colleague needs no account at PrintArmy: the report goes in the name of whoever took the request, and the window says whose.
+
+:::note[Pressed twice?]
+When the answer got lost on the way and you press **Execute** again, no second dispatch note and no second report are made: the window shows the note that is there. To issue more, open the window again.
+:::
+
+### The recipient { #recipient }
+
+BamDude reads the recipient from PrintArmy each time the window opens and fills in the name, the phone and the address; you can correct them. What does not fit the fields stands beside them under **PrintArmy also says**. The address is written into the dispatch note and nowhere else, and such a recipient is not saved among the customer's contacts.
+
+### Photos of the batch { #batch-photos }
+
+You can take the photos before you issue: open the order on your phone and press **Add a photo** under **Photos for the next parcel**. The window at the computer then has them ready, and you untick what should not go.
+
+PNG, JPEG and WebP up to 20 MB are accepted. BamDude keeps a reduced copy without the data of the camera, so the place a photo was taken at goes nowhere. The photos stay with the order after it is completed or cancelled and go into a backup; a deleted order takes them with it.
+
+### The parcels { #report-stands }
+
+The **PrintArmy** block lists every parcel: its dispatch note, the units, the waybill, where the parcel is, how the recipient rated it and its photos. A report that has not gone yet says why.
+
+- **PrintArmy does not answer, or the connection ended.** The report waits and goes by itself, however long that takes. You can complete, cancel or even delete the order meanwhile. If a request was cancelled before its parcel's report went, PrintArmy still accepts it and counts the parcel.
+- **PrintArmy did not accept it.** The reason stands beside the parcel. **Change…** corrects the waybill, the way of sending, the photos and the comment; **Retry** sends it again; **Do not report** leaves the note without a report.
+- **The waybill is already in another report of this request** – two batches went in one box. **Send without the waybill** puts the number into the comment instead; the dispatch note keeps it.
+- **There is a report of as many units on the PrintArmy site.** BamDude cannot tell whether it is the same parcel and asks: **Yes, it is this one** or **No, send this one**.
+
+**The waybill** is one number on both sides. Add it to the dispatch note later, or on PrintArmy's site, and the other side gets it. If the two differ, both are shown and nothing is overwritten; your next change of the note goes to PrintArmy.
+
+**Reported on PrintArmy's site.** A parcel you reported there stands in the list as **On the PrintArmy site**. **Write the dispatch note** opens the issue window with its quantity and waybill and sends no second report. When its note exists already, press **This is DN-…**.
+
+### Closing the request { #closing }
+
+When everything taken is shipped, PrintArmy marks the request done. Once the order is completed too and every report is there, BamDude moves the request to your archive at PrintArmy. If you bring it back from the archive there, BamDude leaves it alone.
+
+When you complete an order and less is shipped than taken, nothing happens at PrintArmy until you decide. The block says how many are taken and shipped; **Close the take: the other … go back to the request** leaves you what you shipped, and the request is done, not refused.
 
 ---
 
@@ -191,7 +250,9 @@ You can also remove BamDude there at any time.
 
 A backup carries the connection as it was on that day. PrintArmy closes a connection whose old key is used again, so after restoring an older backup the card may say that the connection ended. Connect again. Orders, products and files made of requests are restored with the rest of the backup; a file that was still loading is offered with **Retry**.
 
-After a full restore BamDude asks PrintArmy nothing by itself: if the old farm is still running, the restored one would close its connection. Every administrator is told in the inbox. If the old farm no longer runs, open **Settings → Network → PrintArmy** and press **Resume the sync**; it needs the `settings:update` permission. Until then the orders show the numbers of the backup. What you press yourself – taking a request, giving one back, answering which number is right – still goes to PrintArmy.
+After a full restore BamDude asks PrintArmy nothing by itself: if the old farm is still running, the restored one would close its connection. Every administrator is told in the inbox. If the old farm no longer runs, open **Settings → Network → PrintArmy** and press **Resume the sync**; it needs the `settings:update` permission. Until then the orders show the numbers of the backup, and reports of parcels wait. What you press yourself – taking a request, giving one back, answering which number is right, issuing goods with a report – still goes to PrintArmy. The recipient is then read only when you press **Fill in from PrintArmy** in the issue window.
+
+If the backup was made before a parcel was reported and the old farm has reported it since, BamDude finds that report by its waybill, or asks whether it is the same parcel.
 
 :::caution[Two servers on copies of one data folder]
 Do not keep both running with PrintArmy connected. They renew the connection with the same key, and the second one to do so closes it for both. BamDude notices a restore, but not a folder or a database copied by hand: disconnect PrintArmy in the copy first.
