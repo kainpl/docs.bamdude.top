@@ -74,6 +74,8 @@ If Telegram does not answer – the network is down, or the server came up befor
 
 Notifications can still arrive meanwhile: BamDude sends them to Telegram directly, without the bot's buttons.
 
+What you press or send while the bot is away for a minute or longer, or while BamDude is stopped, is not carried out once it is back – an old **Stop** would stop another print. The bot says so in the chat once; repeat what you still need. A 👍 or 👎 on a print's message is still taken, unless BamDude was restarted meanwhile.
+
 Administrators are told in the web interface too: at once when Telegram refuses the token, and after 5 minutes without an answer. See [When a channel stops delivering](/features/notifications/#channel-failure).
 
 ---
