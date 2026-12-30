@@ -42,7 +42,7 @@ Each printer row is a set of three presets — **Printer**, **Process**, **Filam
 Every row produces **its own project**, laid out for that printer's print area and saved with those presets. Assembling for an X1 Carbon and an A1 mini at once gives two files with two different layouts.
 
 - **Two-nozzle printers** (H2D, H2C and similar) show **Print with** — *Left nozzle* or *Right nozzle*. Parts are kept inside the reach of the nozzle you choose, and the project is saved with that nozzle pinned.
-- Areas the printer cannot print in are left free.
+- Areas the printer cannot print in are left free. On a P1P, P1S, X1, X1 Carbon or X1E no part stands **around** the blocked front-left corner either, not even when it touches nothing there: Bambu Studio refuses to slice a plate with an L-shaped part around it.
 - A printer preset that does not describe a print area — a model card rather than a machine preset, or a printer that counts its coordinates from the centre of the bed — shows a warning on its row, and **Assemble** stays disabled until you pick another.
 
 No slicer sidecar is needed for assembling. The presets are read by BamDude itself; the standard ones are fetched from the OrcaSlicer profile repository the first time and kept, so a farm without internet keeps working with what it already has.
@@ -114,6 +114,8 @@ A project assembled here remembers its parts, quantities, presets, bed plate and
 | Files in one assembly | 100 |
 | Copies in total | 2000 |
 | Printers | 8 |
+| Plates in one project | 36 — Bambu Studio and OrcaSlicer open no more |
+| Plates with **A separate file for each plate** | 512 |
 | Source files together | 200 MB |
 | One STEP file | 64 MB |
 | Time for one assembly | 15 minutes |
@@ -126,6 +128,9 @@ Single-filament projects only: every part is saved with the one filament preset 
 | Message | What to do |
 |---|---|
 | *Some parts do not fit this printer* | The named part is larger or taller than the printer's area. Turn it with **Orientation**, or leave that printer out. |
+| *… – fits only around the blocked corner of the plate, and Bambu Studio does not slice that* | The part would fit the bed only with its hollow around the front-left corner that has to stay free. Turn it with **Orientation**, or assemble for a printer without such a corner. |
+| *This needs … plates, and one project for Bambu Studio or OrcaSlicer holds at most 36* | Turn on **A separate file for each plate**, or place fewer copies and put the rest into a second assembly. |
+| *This needs … plates, and one assembly saves at most 512 files* | Place fewer copies and put the rest into a second assembly. |
 | *The STEP file could not be converted into a printable model* | Open it in your CAD program or slicer and export it as STL, or as a STEP with all geometry embedded. |
 | *The STEP model is too large or too detailed to convert* | Export it as STL at the precision you need. |
 | *STEP support is not installed on this server* | Install the STEP preview component — see [Installation → STEP previews](/getting-started/installation/#step-previews). |
