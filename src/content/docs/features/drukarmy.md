@@ -194,7 +194,7 @@ The **PrintArmy** block lists every parcel: its dispatch note, the units, the wa
 - **PrintArmy does not answer, or the connection ended.** The report waits and goes by itself, however long that takes. You can complete, cancel or even delete the order meanwhile. If a request was cancelled before its parcel's report went, PrintArmy still accepts it and counts the parcel.
 - **PrintArmy did not accept it.** The reason stands beside the parcel. **Change…** corrects the waybill, the way of sending, the photos and the comment; **Retry** sends it again; **Do not report** leaves the note without a report.
 - **The waybill is already in another report of this request** – two batches went in one box. **Send without the waybill** puts the number into the comment instead; the dispatch note keeps it.
-- **There is a report of as many units on the PrintArmy site**, and no dispatch note here is of it. BamDude cannot tell whether it is the same parcel and asks: **Yes, it is this one** or **No, send this one**.
+- **There is a report of as many units on the PrintArmy site**, and no dispatch note here is of it. BamDude cannot tell whether it is the same parcel, so it names that report – its code, waybill and date – and asks: **Yes, it is this one** or **No, send this one**.
 
 **The waybill** is one number on both sides. Add it to the dispatch note later, or on PrintArmy's site, and the other side gets it. If the two differ, both are shown and nothing is overwritten; your next change of the note goes to PrintArmy.
 
