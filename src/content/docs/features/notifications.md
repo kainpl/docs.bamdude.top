@@ -195,6 +195,8 @@ For Gmail: enable 2FA, then generate an [App Password](https://myaccount.google.
 
 Zero-config when HA is already wired up under **Settings** → **Network** → **Home Assistant** (or the `HA_URL` / `HA_TOKEN` env vars). Left empty, events become `persistent_notification.create` calls in your HA dashboard.
 
+**Enable Home Assistant** there must be on. Turned off, it stops this channel together with the smart plugs and the sensors: nothing is sent, nothing is collected for the digest, and **Test Configuration** says so. The channel's card says that the integration is off, and administrators get [one notice](#channel-failure) about it.
+
 | Field | Value |
 |---|---|
 | **Mode** | **Notification** (default) sends a title and a message; **Action** calls a service with the Data object alone — see [Action mode](#home-assistant-action-mode) |
@@ -579,7 +581,7 @@ Configuration shape varies by provider type — the Telegram bot is special.
 | Setting | Where | Effect |
 |---|---|---|
 | `quiet_hours_enabled` + `quiet_hours_start` / `quiet_hours_end` | Provider config | Events that fire inside the window are dropped (not queued — quiet hours is "shut up", not "delay"). |
-| `daily_digest_enabled` + `daily_digest_time` | Provider config | Events that fire any time in the day are queued in `notification_digest_queue`; the next time the wall clock crosses `daily_digest_time` BamDude flushes the queue as a single digest message. The digest goes out at its time even inside the provider's quiet hours. |
+| `daily_digest_enabled` + `daily_digest_time` | Provider config | Events that fire any time in the day are queued in `notification_digest_queue`; the next time the wall clock crosses `daily_digest_time` BamDude flushes the queue as a digest – one message, or [several](#digest-parts) when it is long. The digest goes out at its time even inside the provider's quiet hours. |
 
 **Telegram (m045)** is structured differently: the bot/provider row keeps only the **schedule** (`daily_digest_enabled` + `daily_digest_time`), while the per-event opt-in, quiet hours, and digest opt-in all live on each `TelegramChat` row. So one chat can be in quiet hours while another stays loud, both fed by the same bot. See [Telegram Bot Setup](/features/telegram-bot/) for the per-chat fields.
 
@@ -638,6 +640,10 @@ Daily Digest - 5 Events
 Events are grouped by type, in the order they happened. Each line is the time, the printer in brackets when the event has one, and the title the event was sent with — so the lines are in the language of your templates, while the heading and the group names are fixed.
 
 A digest that could not be sent keeps its events for the next attempt; events older than 48 hours are dropped unsent. An event carried over from an earlier day is listed with its date, not only its time.
+
+### A long digest { #digest-parts }
+
+Telegram and Discord take at most 4096 characters in one message – about 70–100 events. A longer digest comes to them in several messages: the heading counts them (`Daily Digest - 240 Events (2/4)`), each one starts with the name of the group it goes on with, and nothing is left out. A digest that reached nobody whole is sent again, all of it, with the next one. Other services get one message of any length.
 
 ---
 
@@ -951,12 +957,13 @@ A provider that fails cannot tell you so itself. BamDude does it in the web inte
 | Telegram refused the bot's token | To check the token |
 | Telegram has not answered the bot for more than 5 minutes | That BamDude keeps trying by itself |
 | Some chats of a bot did not get a message | Which chats, each with Telegram's answer: blocked by the person, chat not found |
+| The Home Assistant integration is turned off while a Home Assistant channel is on | That nothing is sent through the channel. Turn the integration on, or switch the channel off if you do not need it |
 
 One failure makes one notice, however many messages are lost while it lasts, and there is at most one in 6 hours for each provider and each chat. A failure that ended before BamDude spoke of it is still told, since that message is lost: the notice adds that the channel works again.
 
 **On the card.** The provider's card, and a Telegram chat's own card, say **The last message was not delivered**, when, and why. The line goes away with the next message that gets through.
 
-**What ends a failure:** a delivered message, a test message that arrives, or a change of the provider's connection settings. A Telegram bot that answers again ends it by itself too, about 2 minutes after the last lost message. After a change BamDude starts afresh – if the channel still does not work, you hear of it at once, not in 6 hours. A provider or a chat that is switched off makes no notices.
+**What ends a failure:** a delivered message, a test message that arrives, or a change of the provider's connection settings, the Home Assistant integration turned on included. A Telegram bot that answers again ends it by itself too, about 2 minutes after the last lost message. After a change BamDude starts afresh – if the channel still does not work, you hear of it at once, not in 6 hours. A provider or a chat that is switched off makes no notices.
 
 A provider that is not set up to the end counts as failing too, once there is something to send: no bot token, or no Home Assistant address and token under **Settings** > **Network**.
 

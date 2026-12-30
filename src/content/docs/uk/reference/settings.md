@@ -208,7 +208,7 @@ description: "Кожен ключ налаштувань — загальні, �
 
 | Key | Default | Ефект |
 |---|---|---|
-| `ha_enabled` | `false` | Увімкнути інтеграцію Home Assistant. |
+| `ha_enabled` | `false` | Увімкнути інтеграцію Home Assistant: розетки, датчики, датчик ціни електроенергії та сповіщення через Home Assistant. Вимкнено – нічого з цього не працює. Якщо в середовищі задано і `HA_URL`, і `HA_TOKEN`, інтеграція увімкнена. |
 | `ha_url` / `ha_token` | пусто | URL HA-інстансу + long-lived token. Шифрується at-rest. Env-змінні `HA_URL` / `HA_TOKEN` перебивають їх і блокують read-only в UI, коли задані обидві. |
 
 ### LDAP

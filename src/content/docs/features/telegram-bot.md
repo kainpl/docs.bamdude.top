@@ -402,6 +402,10 @@ opt in, or an amber `digest off` badge when the chat opted in but the
 bot has digest disabled (the chat-side toggle is then a no-op until
 the bot is on).
 
+A digest longer than Telegram takes at once – 4096 characters, about
+70–100 events – comes in several messages, numbered in the heading.
+See [Daily Digest example](/features/notifications/#digest-parts).
+
 The digest is sent at its configured time even when the chat is inside
 its quiet hours. If sending fails, its events are kept for the next
 attempt and dropped after 48 hours; events carried over from an earlier

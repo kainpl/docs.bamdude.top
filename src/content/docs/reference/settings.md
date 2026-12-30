@@ -208,7 +208,7 @@ public internet, is checked by the stricter rule it always should have used.
 
 | Key | Default | Effect |
 |---|---|---|
-| `ha_enabled` | `false` | Enable the Home Assistant integration. |
+| `ha_enabled` | `false` | Enable the Home Assistant integration: smart plugs, sensors, the electricity price sensor and notifications sent through Home Assistant. Off, none of them works. Setting both `HA_URL` and `HA_TOKEN` in the environment turns it on. |
 | `ha_url` / `ha_token` | empty | HA instance URL + long-lived token. Encrypted at rest. Env vars `HA_URL` / `HA_TOKEN` override these and lock them read-only in the UI when both are set. |
 
 ### LDAP
