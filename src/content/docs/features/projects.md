@@ -572,11 +572,11 @@ Deleting a part removes its ledger; **merging** two parts moves the movements on
 
 An issue from an order or directly from stock creates a numbered **dispatch note**. Its recipient, units and waybill are recorded when the issue is made; the waybill can be edited later. A note made for an order also records the order's external ID as it is then: its basis reads *Order OR-0042 (12345)*, the list of notes shows it beside the order's code and finds the note by it, and a later change of the ID on the order leaves the note alone. Orders can receive finished printed units into stock and issue them in batches, so issuing some units does not close the rest of the order. Stock movements and corrections have separate permissions; see below.
 
-When more units of a line are printed than ordered, the window says **Printed 5 more than ordered**. A line is never issued beyond its quantity; **Add 5 to the order** raises it, and all of them can go in the same note.
+A line is never issued beyond its quantity. If you printed more and want to issue all of it, raise the quantity of the line first.
 
 Pressing **Execute** a second time makes no second note. If the answer got lost on the way, or a colleague has issued the same order since you opened the window, nothing is written and the window shows the document that is there: open it again to issue more. A write-off is guarded the same way.
 
-For an order of a PrintArmy request the window also takes the photos and [reports the parcel](/features/drukarmy/#shipping).
+For an order of a PrintArmy request the window also takes the photos, [reports the parcel](/features/drukarmy/#shipping) and raises the line by what was printed beyond it.
 
 The issue dialog starts from the order's contact, else the customer's main contact. **Pick from contacts** searches the customer's contacts by name, phone (from three digits, however the number is written), delivery details or method, and fills the recipient from the one you pick; it is there for whoever may read the customers (`customers:read`). Whoever may edit them (`customers:update`) also gets a box under the recipient:
 
