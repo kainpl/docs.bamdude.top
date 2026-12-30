@@ -7,6 +7,10 @@ Pick models in the [File Manager](/features/file-manager/), and BamDude lays the
 
 The layout is denser than a slicer's own auto-arrange: small parts go **into the holes and hollows of larger ones**. A frame with a lid lying inside it takes one place on the plate, not two.
 
+:::tip[Try it without BamDude]
+[PlateNest](https://platenest.bamdude.top/) is a free page that lays parts out in your browser: drop STL files, choose a printer and download a project for Bambu Studio or OrcaSlicer. The files are not uploaded. It takes STL only and one printer at a time; OBJ and STEP models, your own presets and several printers at once are in BamDude.
+:::
+
 ## :material-cursor-default-click: Starting an assembly
 
 - For a single **STL**, **OBJ** or **STEP / STP** file, open its **⋮** menu and choose **Assemble project**. The dialog opens for that file even if you have other files selected.
