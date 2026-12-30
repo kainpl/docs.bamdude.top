@@ -53,6 +53,7 @@ No slicer sidecar is needed for assembling. The presets are read by BamDude itse
 |---|---|---|
 | **Gap between parts, mm** | 2 | 0 to 50. |
 | **Rotation of parts on the plate** | 90° | Arbitrary Z rotations, or no rotation / steps of 180°, 90°, 45°, 15° or 5°. Saved projects retain their previous choice. Quick assembly keeps 90° by default. Choosing Any angle explicitly samples at 15° in quick mode; long search also tries continuous rotations. A recoverable optional trial failure keeps the best validated layout. |
+| **Straighten parts** | on | A part drawn at an angle in its file is also tried lying straight on the plate, and the denser layout is kept. The part may then lie at an angle outside the chosen rotation step; switch this off to keep to the step. It does not apply to *Do not rotate* and *Only by 180°*, which keep the angle from the file. A project made before this setting existed opens for a re-layout with it off. |
 | **Search for a denser layout — up to 5 minutes** | off | Several methods keep the best validated layout. The search budget is shared across printer rows; an attempt in progress may finish a few seconds later. |
 | **Centre the group on the plate** | on | Off leaves the parts where the packing put them, starting from the corner. |
 | **A separate file for each plate** | off | Off: one multi-plate project. On: a file per plate. |
