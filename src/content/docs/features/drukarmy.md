@@ -111,7 +111,8 @@ The block names what the file gives one unit, under the file's name:
 - **Counted once.** PrintArmy often gives a model and the project with that model in it. The part is then *counted by its model*. A second project with the same contents, laid out for another printer, adds nothing: *the same contents as in …*. Slice whichever suits your printer.
 - **Changed by hand.** If you had renamed that one part or changed its count, it stays yours, and the file goes on being counted by it. **Correct the kit in the order's line** opens the line.
 - **Something is issued, assembled or received already.** The order then keeps the kit it was begun with; later orders of the product get the parts.
-- **The contents were not read.** Some files do not name what stands on their plates. Slice such a file, and what is sliced of it becomes the parts of the product.
+- **The order's line cannot be changed now.** A [recount correction](/features/projects/#recounting-actual-loose-parts) in the line keeps its kit as it is. Undo the correction, and the parts come by themselves within ten minutes.
+- **The contents were not read.** Some files do not name what stands on their plates. Slice such a file, and what is sliced of it becomes the parts of the product. When only a [new version](#updated-files) of the file does not name them, the order keeps the parts it has.
 
 :::tip[Not what you expected?]
 Look at the parts on the product's **Composition** tab. A part you have under another name can be [merged](/features/projects/#composition-printed-and-purchased-parts) with yours, and a count can be changed: what you change stays.
@@ -157,10 +158,11 @@ A curator can add a file to a request that is being printed, take one off, or ch
 
 - What is ticked goes into the order's line, into the product and into the library, where a new file starts to load. A part taken off the list leaves the order; in the product it stays.
 - What has no tick stays as it is here. It is not brought up again until the list changes once more; the block says in grey how many files differ, and **Review** opens them again.
-- A count you changed in the line yourself is shown beside PrintArmy's and has no tick at first. Print parameters you typed stay yours.
+- A count you changed in the line yourself is shown beside PrintArmy's and has no tick at first; a part you took out of the line stays out. Print parameters you typed stay yours.
+- Models that come in place of a ready 3MF, or beside it, are the parts the order has already, so what is printed counts on.
 - Under the changes stands what the ticks do: how many complete kits there are now and will be then, which parts still have to be printed for them, what is left over, and what number of printed units PrintArmy gets.
 
-Press **Apply**, or **Leave as it is** with no tick at all. If the list or the order has changed while the window was open, nothing is written, and the window shows how it is now.
+Press **Apply**, or **Leave as it is** with no tick at all. If the list or the order has changed while the window was open, nothing is written, and the window shows how it is now. When the line cannot take the changes, for example because of a recount correction in it, the window says why; you can still leave the order as it is.
 
 **Units with the old kit are issued or assembled already.** The order then stays with it, for what is shipped was made of it. The window says how to print the rest by the new list: ship what is ready, lower the taken quantity to what was shipped and take the request once more. The new order gets the new files, and what is printed here and left over can be [given to the stock](/features/projects/#free-stock-of-parts) and taken from there.
 
