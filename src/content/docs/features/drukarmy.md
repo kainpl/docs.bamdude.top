@@ -138,7 +138,7 @@ The button is for whoever took the request and needs the right to change that li
 
 The first line of the block says what PrintArmy has: whether the request is in work, done or cancelled, and how many are taken, printed and shipped, with those found defective. BamDude asks PrintArmy every half an hour, and at once when whoever took the request opens the order or comes back to it from another tab or window.
 
-**The quantity is one number on both sides.** Change it in the order, and about a minute later it is at PrintArmy; the minute is there so that a line you are still editing is not sent halfway. Change it on PrintArmy's site, and the order's line follows, with an entry in the order's journal. The order's number is the sum of its lines of this product, in any variant; a line of single parts does not count.
+**The quantity is one number on both sides.** Change it in the order, and about a minute later it is at PrintArmy; the minute is there so that a line you are still editing is not sent halfway. While PrintArmy does not answer, the block says that the number has not been sent yet, and BamDude sends it as soon as PrintArmy answers. Change it on PrintArmy's site, and the order's line follows, with an entry in the order's journal. The order's number is the sum of its lines of this product, in any variant; a line of single parts does not count.
 
 **BamDude asks when it cannot tell what is right.** The block then shows both numbers and a button for each side, for example **Keep 20 as here** and **Use 16 as at PrintArmy**:
 
