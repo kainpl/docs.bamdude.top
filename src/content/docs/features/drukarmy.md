@@ -158,7 +158,7 @@ A curator can add a file to a request that is being printed, take one off, or ch
 
 - What is ticked goes into the order's line, into the product and into the library, where a new file starts to load. A part taken off the list leaves the order; in the product it stays.
 - What has no tick stays as it is here. It is not brought up again until the list changes once more; the block says in grey how many files differ, and **Review** opens them again.
-- A count you changed in the line yourself is shown beside PrintArmy's and has no tick at first; a part you took out of the line stays out. Print parameters you typed stay yours.
+- A count you changed in the line yourself is shown beside PrintArmy's and has no tick at first; a part you took out of the line stays out, and a file PrintArmy adds for it has no tick either. Print parameters you typed stay yours.
 - Models that come in place of a ready 3MF, or beside it, are the parts the order has already, so what is printed counts on.
 - Under the changes stands what the ticks do: how many complete kits there are now and will be then, which parts still have to be printed for them, what is left over, and what number of printed units PrintArmy gets.
 
