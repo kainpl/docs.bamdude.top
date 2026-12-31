@@ -214,7 +214,13 @@ You need `products:update` and `products:delete`; for a product that is in order
 
 A part of a product with variant groups takes the options it belongs to under **Variant**: it joins the kit when the order picks a ticked option in every group with ticks; with nothing ticked it is in every kit. A number beside a ticked option is how many of the part one unit takes for that option alone – six screws for the round case, eight for the square one. Leave it empty for the general **Per unit**. The numbers go in one group only, from 1 to 9999, and not beside a **Per unit** of `0`. It stays one part with one balance on the shelf: an order, its reservation, the print plan and the kits count the number of the variant they are for, while the **Composition** tab and the stock pages show the general count with the others beside it. Changing such a number leaves the kits of saved orders and stock positions as they are.
 
-A part that came with a [PrintArmy request](/features/drukarmy/#the-order) also shows how it is to be printed under its name – layer height, walls, infill, material; point at the line for the rest. Export, import and **Duplicate** carry these parameters with the part.
+#### How a part is printed { #print-parameters }
+
+Any printed part can say how it is to be printed. Open the part and unfold **Print parameters**: layer height, walls, top and bottom layers, infill and its type, supports, materials, nozzles, colour and a note. Leave a field empty when nothing is known of it: BamDude puts nothing in its place. Under **The same in** tick the other parts of the product that are printed the same way; they take everything but the note.
+
+The part then shows this line under its name; point at it for the rest. An order puts [parts with the same parameters](#assemble) into one project, and the assembly window opens with them. Export, import and **Duplicate** carry them with the part. Files already sliced do not change.
+
+In a product made of a [PrintArmy request](/features/drukarmy/#the-order) the fields are filled in, with PrintArmy's estimate of the weight and the time. What you change there is yours: the next request leaves it and only says what differs. Empty the whole section, and the next request fills it in again.
 
 Purchased parts are tracked **per order**, not per product: the order's procurement checklist holds need / acquired / remaining, so *"printed, waiting on screws"* is a state the page can show. Each row shows the part's photo from its editor beside the name — a click or a tap opens it larger for anyone who can see the order, even without the right to change the counts.
 
@@ -397,7 +403,7 @@ A closed order plans nothing, and the block says so rather than disappearing —
 
 ### Making the plates that are missing { #assemble }
 
-When the product has a part's model but no sliced plate of it, the plate can be made without leaving the order. Parts that can be printed together stand in one row, for example **No plate for: body × 20, lid × 20 in PETG**, followed by how the product says to print them: layer, walls, infill, supports, nozzle. A product made of a [PrintArmy](/features/drukarmy/#prepare) request says that; for any other the row reads *print parameters not given*, and the profiles decide. Parts that are printed differently stand in rows of their own.
+When the product has a part's model but no sliced plate of it, the plate can be made without leaving the order. Parts that can be printed together stand in one row, for example **No plate for: body × 20, lid × 20 in PETG**, followed by how the product says to print them: layer, walls, infill, supports, nozzle. It says that when its parts have [print parameters](#print-parameters), as those of a [PrintArmy](/features/drukarmy/#prepare) request do; without them the row reads *print parameters not given*, and the profiles decide. Parts that are printed differently stand in rows of their own.
 
 1. Press **Assemble project**. The [assembly window](/features/assemble-project/#for-an-order) opens with the models, their counts and the parameters filled in. Choose how many kits to put into the project and the printer, and press **Assemble**.
 2. The row now says *assembled, not sliced* and names the project. Press **Slice**, pick the plates and slice them.

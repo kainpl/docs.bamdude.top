@@ -88,7 +88,7 @@ A parcel of a deleted order whose report has not reached PrintArmy yet stands he
 
 The **order** is for the customer *PrintArmy* and carries the product's code and name, the request's number, a link to it, its deadline and priority, and you as the responsible person. It has one line: the product, its variant and the quantity. If ready units are on the shelf and you may move the stock, the line takes them first.
 
-The **product** is made once, with PrintArmy's code as its SKU, the description and the pictures. Every model file becomes a printed part with its count per unit. PrintArmy's variants of one product become options of one variant group, each with its own files, and a part two variants need in different numbers has [a number for each](/features/projects/#composition-printed-and-purchased-parts). If you add options of your own to that group, tick **Every value needs its own part** in it, so that one without parts yet [cannot be ordered](/features/projects/#combinations). Under every part the **Composition** tab shows how PrintArmy says to print it – layer height, walls, infill, material – and the rest when you point at it. BamDude keeps them after the request is long closed.
+The **product** is made once, with PrintArmy's code as its SKU, the description and the pictures. Every model file becomes a printed part with its count per unit, and a ready 3MF becomes [the parts on its plates](#ready-3mf). PrintArmy's variants of one product become options of one variant group, each with its own files, and a part two variants need in different numbers has [a number for each](/features/projects/#composition-printed-and-purchased-parts). If you add options of your own to that group, tick **Every value needs its own part** in it, so that one without parts yet [cannot be ordered](/features/projects/#combinations). Under every part the **Composition** tab shows how PrintArmy says to print it – layer height, walls, infill, material – and the rest when you point at it. BamDude keeps them after the request is long closed, and you can [change them](/features/projects/#print-parameters).
 
 The next request for the same product uses the product you have. PrintArmy's new counts and parameters are taken over only where nobody changed the value here; otherwise yours stays, and the order says what differs.
 
@@ -101,6 +101,21 @@ If a request has already made a second product of something you have, [merge it 
 - **Variant.** The options your SKU stands on are chosen for the order, and stay chosen for the next ones when you rename that SKU or remove it. PrintArmy's variant goes into your variant group of the same name – *Weight* and *Weight, g* are the same – and an option that is there already is used. When you have no such group, or the variant differs in several things at once, BamDude adds a group of its own.
 - **Parts.** A part is recognised by the name of its file, also when you saved the file from PrintArmy's site and it has a number in front. Such a part is used as it is, with what you have sliced for it. For the other files new parts are added; if one of them is a part you have under another name, merge the two. When a file has the name of a part that only your other variants have, the new variant takes that part, and **Please note** names it: check that it is the same model.
 - **What stays.** The name, the description, the pictures, your counts and your earlier orders do not change. Where a variant you had differs from PrintArmy's list, the difference goes into the new order's line, and **Please note** names it.
+
+### Ready 3MF projects { #ready-3mf }
+
+A request often gives a project with everything laid out instead of single models. The order is made before the file has loaded, so at first one part of the product stands for the whole file. As soon as the file is here, the parts on its plates take that part's place, in the product and in the order, each with its count per unit. The order's journal says so.
+
+The block names what the file gives one unit, under the file's name:
+
+- **Counted once.** PrintArmy often gives a model and the project with that model in it. The part is then *counted by its model*. A second project with the same contents, laid out for another printer, adds nothing: *the same contents as in …*. Slice whichever suits your printer.
+- **Changed by hand.** If you had renamed that one part or changed its count, it stays yours, and the file goes on being counted by it. **Correct the kit in the order's line** opens the line.
+- **Something is issued, assembled or received already.** The order then keeps the kit it was begun with; later orders of the product get the parts.
+- **The contents were not read.** Some files do not name what stands on their plates. Slice such a file, and what is sliced of it becomes the parts of the product.
+
+:::tip[Not what you expected?]
+Look at the parts on the product's **Composition** tab. A part you have under another name can be [merged](/features/projects/#composition-printed-and-purchased-parts) with yours, and a count can be changed: what you change stays.
+:::
 
 The **PrintArmy** block at the top of the order begins with [how the request stands there](#state). Below, it shows the files [by what can be printed together](#prepare), says which are still loading and why one did not load. **Retry** loads what is missing; it is for whoever took the request, with the same PrintArmy account connected. **Please note** under the files names what needs your eye: a file that is no model, a count or a parameter that differs. In the list of orders such an order has PrintArmy's mark beside its code.
 
@@ -120,7 +135,7 @@ A request may ask for 0.3 mm and allow a 0.4 nozzle, while Bambu Lab's profiles 
 
 Under a group the block names what is made of it already. A plate with another layer height, or made of an [earlier version of a file](#updated-files), still counts, and the difference stands beside its name; **Assemble more** makes a new one. When you take the same product again, its plates are there from the first minute.
 
-**Other files** are what is not assembled. A ready 3MF project is sliced as it is: press **Slice** beside it, and say in the product what of it goes into one unit. Documents have no button.
+**Other files** are what is not assembled. A [ready 3MF project](#ready-3mf) is sliced as it is: press **Slice** beside it, and its plates stand in the plan. Documents have no button.
 
 The files belong to whoever took the request. A colleague who may not see them in the library sees the groups and **Files are with …** instead of the buttons.
 
@@ -128,11 +143,30 @@ The files belong to whoever took the request. A colleague who may not see them i
 
 Once a day BamDude compares the files of the requests in work with PrintArmy's. A file changed there is marked **PrintArmy has another version** in the block, and you are told of it once.
 
-**Load the new version** puts the new file in the place of the old one in the library: its name, its folder and its links to parts stay, for every order that uses it. Nothing is replaced until you press it, so a batch you have begun can be finished from the old file. What you had sliced from it stays as it was: slice the new version yourself.
+**Load the new version** puts the new file in the place of the old one in the library: its name, its folder and its links to parts stay, for every order that uses it. Nothing is replaced until you press it, so a batch you have begun can be finished from the old file. What you had sliced from it stays as it was: slice the new version yourself. When a new version of a ready 3MF holds other parts, the block says so, and [you decide](#list-changes) whether the order takes them.
 
 The version before is kept: open the file's details in the library and press **Return the previous version**. The mark then comes back.
 
 The button is for whoever took the request and needs the right to change that library file. When the new version cannot be loaded, the block says why beside the file: PrintArmy put a file of another type in its place, for example, or somebody changed the file in a network folder since its last scan.
+
+### Changes in the list of files { #list-changes }
+
+A curator can add a file to a request that is being printed, take one off, or change its count or its print parameters. BamDude looks once a day and tells you once. The order itself does not change until you say so: the block names the changes, for example **PrintArmy's list of files is different: added 1, another count of 1**. **Check the list** looks at once.
+
+**Review** opens them with a tick at each:
+
+- What is ticked goes into the order's line, into the product and into the library, where a new file starts to load. A part taken off the list leaves the order; in the product it stays.
+- What has no tick stays as it is here. It is not brought up again until the list changes once more; the block says in grey how many files differ, and **Review** opens them again.
+- A count you changed in the line yourself is shown beside PrintArmy's and has no tick at first. Print parameters you typed stay yours.
+- Under the changes stands what the ticks do: how many complete kits there are now and will be then, which parts still have to be printed for them, what is left over, and what number of printed units PrintArmy gets.
+
+Press **Apply**, or **Leave as it is** with no tick at all. If the list or the order has changed while the window was open, nothing is written, and the window shows how it is now.
+
+**Units with the old kit are issued or assembled already.** The order then stays with it, for what is shipped was made of it. The window says how to print the rest by the new list: ship what is ready, lower the taken quantity to what was shipped and take the request once more. The new order gets the new files, and what is printed here and left over can be [given to the stock](/features/projects/#free-stock-of-parts) and taken from there.
+
+**A file taken off the list is never deleted.** It stands last in the block as *Removed at PrintArmy – this order does not need it*, and its copy stays in your library. When no request of the product lists it any more, the copy gets the tag **Not current** there.
+
+Only whoever took the request can open the changes, with the rights to change orders, to create and change products and to upload to the library.
 
 ### How the request stands { #state }
 
@@ -159,7 +193,7 @@ Whoever may change orders can answer. BamDude acts with the connection of whoeve
 
 ### Being told { #news }
 
-Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the sample, the quantity or a file changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, a parcel's report was not accepted or has not gone for an hour, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
+Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the sample, the quantity, a file or the list of files changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, a parcel's report was not accepted or has not gone for an hour, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
 
 ### Giving a request back { #give-back }
 

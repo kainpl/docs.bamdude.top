@@ -529,7 +529,7 @@ Every file in the library is a row in the `library_files` table. The row carries
 
 There are two kinds of tag and one row of them.
 
-**Automatic tags** — `3MF`, `SLICED`, `MULTI-PLATE`, `MAKERWORLD` and the rest — are worked out from the file itself. They are shown but locked: they cannot be renamed, deleted, or taken off a file, and they are not offered where you apply tags by hand.
+**Automatic tags** — `3MF`, `SLICED`, `MULTI-PLATE`, `MAKERWORLD` and the rest — are worked out from the file itself. They are shown but locked: they cannot be renamed, deleted, or taken off a file, and they are not offered where you apply tags by hand. One of them is not about the file itself: **Not current** marks your copy of a file [PrintArmy has withdrawn](/features/drukarmy/#list-changes). BamDude never deletes such a copy; delete it yourself if you do not need it.
 
 **Your own tags** are anything you like — `kid-safe`, `petg-only`, `toys`. Create, rename and delete them from the **Tags** button in the toolbar.
 
