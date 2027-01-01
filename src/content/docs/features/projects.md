@@ -415,6 +415,16 @@ A plate counts for the line only when it is of the line's material; a plate of a
 
 The buttons are there while the order is active. **Assemble project** needs the right to upload to the library (`library:upload`), and **Slice** needs server-side slicing as well. Somebody who cannot see the models in the library sees whose they are instead of the button.
 
+### One kit first { #test-print-first }
+
+When a [PrintArmy](/features/drukarmy/#quality-check) request still needs its quality check, the plan begins with *PrintArmy has not accepted a test print yet. Print one kit first.*, and **Whole plan to queue** says it again before you confirm.
+
+**Only one kit** leaves the plates of one complete kit in the plan and sets the other rows of the request's product to zero. Lines of other products stay as they are, and nothing is queued yet. What is printed already does not count, because after a returned test print you need another one. The button is not there while something of that line is queued or printing.
+
+Once the test print is accepted, press **Rebuild whole draft** to plan the whole batch again. **Plan the remainder** is not enough: it keeps the zeros as your own choice.
+
+Nothing is blocked: you can queue the whole batch before the answer if you are sure of it.
+
 ### Printers for this order
 
 **Printers for this order** above the plan lets you restrict one order to selected models, specific machines, or both. When both are selected, a printer must match both lists. The selection does not reserve those machines exclusively: other orders can still use them. If a selected machine is unavailable, the order does not silently expand to other printers.

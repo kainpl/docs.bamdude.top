@@ -114,7 +114,7 @@ Browse and search a self-hosted Manyfold model library and import its files into
 <div class="feature-card">
 
 ### [:material-hand-heart: PrintArmy](/features/drukarmy/)
-Connect your own account of the Ukrainian volunteer 3D-printing community, search its print requests and take one: it becomes an order with its product and files, its quantity and progress stay the same on both sides, and the finished batch goes out with a report, photos and a waybill.
+Connect your own account of the Ukrainian volunteer 3D-printing community, search its print requests and take one: it becomes an order with its product and files, its quantity and progress stay the same on both sides, a test print goes to the curator with photos and a video, and the finished batch goes out with a report, photos and a waybill.
 
 </div>
 

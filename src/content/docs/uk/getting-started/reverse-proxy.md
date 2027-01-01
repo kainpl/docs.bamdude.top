@@ -261,7 +261,7 @@ Refresh-cookie дійшов до nginx але не до BamDude. Або:
 - [ ] `proxy_set_header X-Forwarded-Proto $scheme;` присутній.
 - [ ] `proxy_http_version 1.1;` + `Upgrade` + `Connection: upgrade` присутні.
 - [ ] `proxy_read_timeout` піднятий (≥600 сек; 3600 сек для камер).
-- [ ] `client_max_body_size` піднятий (≥256m; 512m для swap-mode-батчів).
+- [ ] `client_max_body_size` піднятий (≥256m; 512m для swap-mode-батчів і для відео [зразків ДрукАрмії](/uk/features/drukarmy/#check-video)).
 - [ ] HSTS-хостнейм **відрізняється** від LAN-хостнейма якщо тримаєш обидва режими.
 - [ ] Залогінився по HTTPS, рефреш сторінки, F5 → залишився залогінений.
 - [ ] Відкрити стрім камери, лишити на 10 хв → стрімить.

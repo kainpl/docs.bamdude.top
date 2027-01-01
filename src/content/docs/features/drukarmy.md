@@ -1,11 +1,11 @@
 ---
 title: "PrintArmy"
-description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, take one as an order in the Workshop, ship it with a report, and choose where its files go"
+description: "Connect your own PrintArmy account to BamDude with a code, search the print requests open to you, take one as an order in the Workshop, send its test print for the quality check, ship it with a report, and choose where its files go"
 ---
 
 [PrintArmy](https://drukarmy.org.ua) (ДрукАрмія) is a Ukrainian volunteer community whose members 3D print parts for the defenders of Ukraine. Each person using BamDude can connect their own PrintArmy account to it, look through the print requests open to them and take one to print without leaving BamDude: it becomes an order in the Workshop, with its product and its files.
 
-BamDude reads the account's name and code, the print requests and what you have taken. It takes a request and gives one back only when you press for it. While the order of a request is open, BamDude keeps the [quantity](#state) the same on both sides and tells PrintArmy how much is printed. When you [issue the goods](#shipping), it reports the parcel, and once the order is closed it moves the request to your archive there. Photos for the quality check of a sample are sent on PrintArmy's own site.
+BamDude reads the account's name and code, the print requests and what you have taken. It takes a request and gives one back only when you press for it. While the order of a request is open, BamDude keeps the [quantity](#state) the same on both sides and tells PrintArmy how much is printed. When you [issue the goods](#shipping), it reports the parcel, and once the order is closed it moves the request to your archive there. If PrintArmy wants a [quality check](#quality-check) first, the photos and a video of your test print go from the order as well.
 
 ---
 
@@ -185,7 +185,7 @@ The first line of the block says what PrintArmy has: whether the request is in w
 
 Whoever may change orders can answer. BamDude acts with the connection of whoever took the request, so a colleague needs no account at PrintArmy. When that connection no longer works, the block says whose it is.
 
-**What is printed is reported** once the curator has let the batch go: units whose every part is printed or taken from stock. If you type a larger number on the site, it stays.
+**What is printed is reported** once the [quality check](#quality-check) is passed or was not asked for: units whose every part is printed or taken from stock. If you type a larger number on the site, it stays.
 
 **The request does not lapse during a long print.** PrintArmy cancels a request nobody seems to work on. While the order is being printed or waits in the queue, BamDude tells PrintArmy once a day that it is in work; a queue from which nothing has been printed for three days no longer counts as work. When nothing goes on, the block says on which day, or the day after it, PrintArmy cancels the request, and **Keep it** puts that off.
 
@@ -195,7 +195,7 @@ Whoever may change orders can answer. BamDude acts with the connection of whoeve
 
 ### Being told { #news }
 
-Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the sample, the quantity, a file or the list of files changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, a parcel's report was not accepted or has not gone for an hour, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
+Whoever took the request finds it in the [inbox](/features/notifications/#the-notification-centre), once: the curator accepted or returned the test print, it was refused or has not gone for an hour, the quantity, a file or the list of files changed at PrintArmy, a number needs a decision, the request will be cancelled in a day or was cancelled or closed, a parcel's report was not accepted or has not gone for an hour, the connection ended. To get the same in Telegram, by e-mail or elsewhere, switch on the event **PrintArmy Request** there; those channels are told of everybody's requests.
 
 ### Giving a request back { #give-back }
 
@@ -204,6 +204,46 @@ When it did not work out, press **Give the request back** in the block or above 
 The order stays, for its parts may be printed already: cancel it, or change its quantity to what was shipped.
 
 It works the other way round too. When you cancel an order, the window offers **Give the request back to PrintArmy**, ticked at first. BamDude gives the request back before it cancels the order: if PrintArmy does not accept that, the order stays active and nothing goes to the stock. Without the tick the request stays yours and stands above the list of requests as one [without an order](#taken-there).
+
+---
+
+## :material-clipboard-check-outline: The quality check { #quality-check }
+
+When you print a product for the first time, PrintArmy may ask for a test print: one kit, which its curator accepts or returns by your photos. The first line of the block then says **Quality check needed**, and the **Quality check** section under it sends the test print and shows the answer. Until the curator accepts it, PrintArmy takes neither the printed quantity nor a parcel's report. Whoever PrintArmy does not check – its curators, for example, or those who passed the check of this product – sees none of this.
+
+1. Print one kit. In the order's plan [**Only one kit**](/features/projects/#test-print-first) leaves just the plates of one.
+2. Take photos that show its surface, its edges and where the supports were. You can do it from your phone: open the order there and press **Add a photo** under **Photos and a video of the test print**.
+3. Press **Send a test print…**. The photos you added are picked already: at least two are needed, up to ten go at a time. A [video](#check-video) is optional.
+4. Check the print time of one kit and the comment. The time comes from the sliced plates. The comment names the printer, or is the one PrintArmy has already, because what you send replaces it.
+5. Press **Send**.
+
+You need not wait: the test print goes in the background, and the block says which file is on its way. If PrintArmy does not answer, it waits and goes by itself; if the connection ended, it goes once whoever took the request connects again. Nothing arrives twice: when PrintArmy does not answer about a file, BamDude first checks for a few minutes whether that file arrived, and the block says so. If PrintArmy refuses it, the reason stands in the block, with **Change…**, **Retry** and **Do not send**. **Change…** and **Do not send** also stop the file that is on its way; what has arrived by then stays with the curator. Completing or cancelling the order stops its test print too, and it does not go by itself when the order is opened again.
+
+Sending needs the right to change orders (`orders:update`). A colleague needs no account at PrintArmy: the test print goes in the name of whoever took the request, and the window says whose.
+
+What you send on PrintArmy's own site counts too: the block says how many photos and videos the curator has, and you can send some there and the rest here.
+
+### A video of the test print { #check-video }
+
+MP4, MOV, WebM and MKV are accepted, up to 3 minutes and 500 MB. BamDude turns the video into an ordinary MP4 of 720p at most, without the place it was taken at, the phone's model or the date, and deletes the original. That goes on in the background, one video at a time, and on a slow server it can take long. You may close the page or send the test print meanwhile: it goes as soon as the video is ready.
+
+A video does not replace a photo: two photos are needed with it as well. The curator may show it to other makers on the product's page.
+
+Videos need `ffmpeg` on the BamDude server; photos can be added without it. Behind a reverse proxy, let through [uploads of 500 MB](/getting-started/reverse-proxy/#big-3mf-uploads-return-413).
+
+### The curator's answer { #check-answer }
+
+- **Accepted.** The block says **Test print accepted**, and you can print the batch. The check is passed for every request of this product you take. The photos you add from now on are for the [next parcel](#batch-photos).
+- **Returned.** The block lists the reasons, with **How to fix it** where PrintArmy has an article about one, and the curator's words. Print a new kit and press **Send a new test print…**.
+- **Asked for more.** While the curator has the test print, **Send more…** adds a photo or a video to it. Mind a video: if the curator accepts the test print while the video is still on its way, the video sends it back for a check.
+
+**Earlier tries** keep the photos, the comment and the answer of each test print sent from here.
+
+:::caution[Record the defects of a returned kit]
+BamDude counts a returned kit as good until you [record the defects](/scenarios/recording-defects/) in its print. Without that the plan makes one unit too few.
+:::
+
+If one of two requests of the same product was returned and the other accepted since, one photo opens the returned one again, and the window says so. Take it of a good kit: another refusal would take the passed check away.
 
 ---
 
@@ -223,7 +263,7 @@ The dispatch note is made at once, and the report follows it. The window shows P
 
 **Without a waybill.** With **Another way** the number becomes PrintArmy's own code: write it on a slip and put it into the box. A waybill you add to the dispatch note later takes its place.
 
-**Without a report.** Take the tick off, and the goods are issued as usual; a report can be sent later from the order. While the curator has not accepted the sample there is no tick and the window says why.
+**Without a report.** Take the tick off, and the goods are issued as usual; a report can be sent later from the order. Until the [quality check](#quality-check) is passed there is no tick, and the window says why.
 
 Issuing and reporting need the rights to change orders and to move stock (`orders:update`, `stock:move`). A colleague needs no account at PrintArmy: the report goes in the name of whoever took the request, and the window says whose.
 
@@ -239,7 +279,7 @@ BamDude reads the recipient from PrintArmy each time the window opens and fills 
 
 You can take the photos before you issue: open the order on your phone and press **Add a photo** under **Photos for the next parcel**. The window at the computer then has them ready, and you untick what should not go.
 
-PNG, JPEG and WebP up to 20 MB are accepted. BamDude keeps a reduced copy without the data of the camera, so the place a photo was taken at goes nowhere. The photos stay with the order after it is completed or cancelled and go into a backup; a deleted order takes them with it.
+PNG, JPEG and WebP up to 20 MB are accepted. BamDude keeps a reduced copy without the data of the camera, so the place a photo was taken at goes nowhere. The photos stay with the order after it is completed or cancelled and go into a backup, and so do the photos and videos of its test prints; a deleted order takes them with it.
 
 ### The parcels { #report-stands }
 
@@ -304,7 +344,7 @@ You can also remove BamDude there at any time.
 
 A backup carries the connection as it was on that day. PrintArmy closes a connection whose old key is used again, so after restoring an older backup the card may say that the connection ended. Connect again. Orders, products and files made of requests are restored with the rest of the backup; a file that was still loading is offered with **Retry**.
 
-After a full restore BamDude asks PrintArmy nothing by itself: if the old farm is still running, the restored one would close its connection. Every administrator is told in the inbox. If the old farm no longer runs, open **Settings → Network → PrintArmy** and press **Resume the sync**; it needs the `settings:update` permission. Until then the orders show the numbers of the backup, and reports of parcels wait. What you press yourself – taking a request, giving one back, answering which number is right, issuing goods with a report – still goes to PrintArmy. The recipient is then read only when you press **Fill in from PrintArmy** in the issue window.
+After a full restore BamDude asks PrintArmy nothing by itself: if the old farm is still running, the restored one would close its connection. Every administrator is told in the inbox. If the old farm no longer runs, open **Settings → Network → PrintArmy** and press **Resume the sync**; it needs the `settings:update` permission. Until then the orders show the numbers of the backup, and test prints and reports of parcels wait. What you press yourself – taking a request, giving one back, answering which number is right, sending a test print, issuing goods with a report – still goes to PrintArmy. The recipient is then read only when you press **Fill in from PrintArmy** in the issue window.
 
 If the backup was made before a parcel was reported and the old farm has reported it since, BamDude finds that report by its waybill, or asks whether it is the same parcel.
 

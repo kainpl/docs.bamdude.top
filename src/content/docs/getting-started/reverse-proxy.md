@@ -259,7 +259,7 @@ Before declaring victory:
 - [ ] `proxy_set_header X-Forwarded-Proto $scheme;` present.
 - [ ] `proxy_http_version 1.1;` + `Upgrade` + `Connection: upgrade` present.
 - [ ] `proxy_read_timeout` bumped (≥600 s; 3600 s for camera streams).
-- [ ] `client_max_body_size` raised (≥256 m; 512 m for swap-mode batches).
+- [ ] `client_max_body_size` raised (≥256 m; 512 m for swap-mode batches and for videos of [PrintArmy test prints](/features/drukarmy/#check-video)).
 - [ ] HSTS hostname is **different** from the LAN hostname if you keep both modes.
 - [ ] Logged in over HTTPS, hit refresh, F5 the page → still logged in.
 - [ ] Open a camera stream, leave it running 10 minutes → still streaming.
