@@ -615,6 +615,8 @@ The issue dialog starts from the order's contact, else the customer's main conta
 
 The contact is written together with the dispatch note, or not at all. A customer's form that was open meanwhile does not remove a contact added this way when it is saved.
 
+**Boxes.** To note how the goods are packed, press **Add boxes** in the same window. Pick a Nova Poshta size under **Box size** or enter your own, then the number of **Identical boxes** and the gross weight of one. If the last box is lighter, **Separate last box** makes it a group of its own. **Units each (optional)** is for the contents: fill it in for every group, and the sum must equal the units you issue. **Save box size** keeps a size for your next issue, up to 50 of them, and **Forget this size** removes it. The dispatch note lists the boxes as they were that day, whatever you change in your sizes later. Leave the boxes out, and the goods are issued as usual.
+
 ### Writing off and issuing in bulk
 
 Two buttons in the Stock section's header work on many rows at once. Both open a picker of what is on the shelves: products in pages, each with its finished-goods positions and its loose counted parts, searchable by product, SKU, part or `SK-` code. Tick a row, tick a product to take all its rows, or tick **Select all on this page**; what you picked stays picked across pages and searches, and the list under the picker sums the rows and units.

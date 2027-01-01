@@ -80,6 +80,8 @@ What a connection may do is fixed when it is approved. Disconnect the account on
 
 What you took on the site itself, or what was left without an order, stands above the list as **Taken by you: … without an order**. **Create an order** makes the order for what is not shipped yet; nothing is sent to PrintArmy. **Give the request back** refuses it instead and moves it to your archive there.
 
+**You print it already.** If you started on a request before you connected PrintArmy, press **Link existing order** beside the take instead and pick the order. Offered are active orders with one product and something left to issue that belong to no other take. What the order has issued must equal what PrintArmy has as shipped; those parcels count as reported and are not sent again. If the two quantities differ, the order asks you after the link which of them to keep. The order goes on with your own files: BamDude neither loads the request's files for it nor tells you when they change. Linking needs `orders:read` and `orders:update`.
+
 A parcel of a deleted order whose report has not reached PrintArmy yet stands here as well, with its [buttons](#report-stands). No new order can be made of that request until the report has gone or you press **Do not report**: otherwise the same units would be printed again.
 
 ---
@@ -264,6 +266,8 @@ The dispatch note is made at once, and the report follows it. The window shows P
 **Without a waybill.** With **Another way** the number becomes PrintArmy's own code: write it on a slip and put it into the box. A waybill you add to the dispatch note later takes its place.
 
 **Without a report.** Take the tick off, and the goods are issued as usual; a report can be sent later from the order. Until the [quality check](#quality-check) is passed there is no tick, and the window says why.
+
+**The parcel sticker.** Once PrintArmy has the report of a Nova Post parcel, **Parcel sticker · 101 × 101 mm** beside the parcel makes a PDF with the request, the product and quantity, the recipient and the waybill as a barcode. **Open sticker PDF for printing** or **Download** it, and put a copy on every box of the parcel. The dispatch note needs the recipient's name, phone and address and the same waybill as the report. Nova Post's own marking goes on each box as before.
 
 Issuing and reporting need the rights to change orders and to move stock (`orders:update`, `stock:move`). A colleague needs no account at PrintArmy: the report goes in the name of whoever took the request, and the window says whose.
 
