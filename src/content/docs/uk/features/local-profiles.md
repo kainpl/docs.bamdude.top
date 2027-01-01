@@ -161,7 +161,7 @@ Deletes **миттєві** — без trash, без undo. On-disk файл пі�
 | `GET /api/v1/local-presets/base-cache/status` | Скільки parent-ів кешовано, oldest fetch timestamp, total bytes |
 | `POST /api/v1/local-presets/base-cache/refresh` | Force-refetch кожного кешованого parent-а з GitHub (ігнорує TTL) |
 
-Запускай **refresh** після major OrcaSlicer release — Bambu іноді silently фіксить base-profile (bumped temp range, corrected K factor), а твоя кешована копія лагає до 7 днів інакше.
+Запускай **refresh** після major OrcaSlicer release — Bambu іноді silently фіксить base-profile (bumped temp range, corrected K factor), а твоя кешована копія лагає до 7 днів інакше. Parent, якого GitHub не віддав, лишається зі своєю кешованою копією і рахується у відповіді як невдалий.
 
 ---
 

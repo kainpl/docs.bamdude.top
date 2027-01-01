@@ -161,7 +161,7 @@ Two admin endpoints expose the parent-profile cache:
 | `GET /api/v1/local-presets/base-cache/status` | How many parents are cached, oldest fetch timestamp, total bytes |
 | `POST /api/v1/local-presets/base-cache/refresh` | Force-refetch every cached parent from GitHub (ignores TTL) |
 
-Use **refresh** after a major OrcaSlicer release — Bambu sometimes silently fixes a base profile (bumped temp range, corrected K factor) and your cached copy lags by up to 7 days otherwise.
+Use **refresh** after a major OrcaSlicer release — Bambu sometimes silently fixes a base profile (bumped temp range, corrected K factor) and your cached copy lags by up to 7 days otherwise. A parent GitHub does not give keeps its cached copy and is counted as failed in the answer.
 
 ---
 
