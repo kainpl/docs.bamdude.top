@@ -306,6 +306,8 @@ When you complete an order and less is shipped than taken, nothing happens at Pr
 
 ---
 
+When an STL of a new order contains several closed solids, **Assemble project** offers to split it. Check the previews, name the parts and press **Update this kit**. The new parts appear separately in the order, with the original model's count per kit for each part. Each part gets its own plates when you assemble the project. The quantity taken from PrintArmy stays the same.
+
 ## :material-folder-outline: Where the files go { #files }
 
 Each person chooses it on the card, under **Where the files go**:
