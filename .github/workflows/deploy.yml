@@ -27,7 +27,7 @@ jobs:
           # file dates to HEAD and the build writes no lastmod at all.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           # Astro 7 requires Node >=22.23.4. Pin the major so the runner picks
           # up patch updates without surprise version bumps.

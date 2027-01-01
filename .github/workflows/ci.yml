@@ -22,7 +22,7 @@ jobs:
           # the site check below fails on a full clone without one.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           # Astro 7 requires Node >=22.23.4. Pin the major so the runner picks
           # up patch updates without surprise version bumps.
