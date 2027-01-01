@@ -17,7 +17,7 @@ The [Virtual Printer](/features/virtual-printer/) pretends to be a Bambu printer
 ## :material-check-decagram: What you need
 
 - **OrcaSlicer 2.5.0-rc or newer.** Earlier OrcaSlicer releases have no plugins at all — use the Virtual Printer there. On an older 2.5 build (alpha, beta) the plugin still shows the farm and the camera, but does not send, and its tab says why. The plugin has been tried in OrcaSlicer on Windows 11; on Linux and macOS only its tests have run.
-- **A BamDude server with the slicer connector.** The connector is on by default; the plugin talks to it under `/api/v1/connector/`.
+- **A BamDude server with the slicer connector.** The connector is on by default; the plugin talks to it under `/api/v1/connector/`. Keep BamDude up to date: connecting, Print, Send, the history and the camera work with an older server too, but the [Device tab's controls](#the-device-tabs-controls) and sending from the [export folder](#export-folder-to-the-autoqueue) need one that has the commands for them; on an older one they are refused before anything is sent.
 - **A BamDude API key** for the plugin — created below.
 - **Your BamDude address as you open it in a browser**, port included: `http://farm.example:8000`, or the `https://` address of your reverse proxy. Plain `http://` is fine on a LAN or a VPN.
 
@@ -31,7 +31,7 @@ The [Virtual Printer](/features/virtual-printer/) pretends to be a Bambu printer
 
 **Updating.** From the Plugin Hub, a new version is offered under **Plugins**. From a file, it is the same file name: install the new file over the old one and activate the plugin again. Either way, agree to its permissions again — OrcaSlicer asks for every new version. The settings stay. If the tab still shows the previous version afterwards, close OrcaSlicer completely and start it again.
 
-**Switching between the Plugin Hub and a file.** To OrcaSlicer they are two installations, each with its own settings. Remove one, then install the other: the new one says in a notification that the other's settings are there and offers them in the BamDude tab — the connection, the export and library folders. Nothing of them applies until you press **Use these settings**; then OrcaSlicer asks for the address at its next start, as after any save there. The address set for a printer preset carries over as it is. The history of what you sent stays with the installation that sent it.
+**Switching between the Plugin Hub and a file.** To OrcaSlicer they are two installations, each with its own settings. Remove one, then install the other: the new one says in a notification that the other's settings are there and offers them in the BamDude tab — the connection, the export and library folders. Nothing of them applies until you press **Use these settings**: the saved API key comes along with them, and OrcaSlicer asks for the address at its next start, as after any save there. **Not now** puts the offer off until OrcaSlicer starts again. The address set for a printer preset carries over as it is. The history of what you sent stays with the installation that sent it.
 
 ### Permissions
 
@@ -79,7 +79,7 @@ Open the **BamDude** tab in OrcaSlicer.
     - **Certificate authority** — only for an `https://` address whose certificate your system does not trust, such as a self-signed one: paste the certificate as text, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`, never a file path. For an `http://` address or a certificate from a public authority leave it empty. Certificate checks can never be switched off.
     - **Proxy headers** — only for a proxy in front of BamDude that asks for headers of its own, such as a Cloudflare Access service token. Their values are never shown again.
 6. **Save**, then restart OrcaSlicer if you changed the address, and allow the address when it asks.
-7. **Check the connection.** The check goes step by step — OrcaSlicer's permission, server reachable, BamDude connector, API key, printers, rights — and says what is wrong at the first step that fails, including the rights the key lacks.
+7. **Check the connection.** The check goes step by step — OrcaSlicer's permission, server reachable, BamDude connector, API key, printers, rights — and says what is wrong at the first step that fails. The last step names the rights the key lacks for the printer list, the camera, the library and the queue, and apart from them what the [Device tab's buttons](#the-device-tabs-controls) lack: the plugin sends and watches without those.
 
 :::caution[The settings outlive the plugin's data]
 The connection settings are kept in OrcaSlicer's own plugin configuration file, `orca_plugins/config.json` in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows) — not in the plugin's data folder. Clearing the plugin's data or reinstalling the plugin keeps the address, the key and the certificate. To start clean, use **Remove the saved key**, clear the fields and save. The key is stored there in plain text, as OrcaSlicer stores every plugin's settings, and is sent nowhere but to your server.
@@ -97,11 +97,11 @@ Pick the printer whose model matches the preset you slice with: OrcaSlicer sends
 
 ### The Device tab's controls
 
-The Device tab's buttons act through BamDude on the printer you connected, while BamDude reaches it: the chamber light, pause, resume and stop, the bed, nozzle and chamber temperatures, the fans and the air duct, the print speed, homing and the axes, extruding, loading and unloading the AMS, retrying or stopping a filament change, drying, RFID refresh and AMS calibration, a slot's filament and the K-profile it uses, the K-profile table, skipping objects, clearing a printer error, the printer's print options and AI detectors, and its calibrations. Each goes to the farm as one of BamDude's own printer commands, so BamDude's rules decide; a command BamDude refuses shows a notification with its reason. The light, the speed level and the fans show the printer's state.
+The Device tab's buttons act through BamDude on the printer you connected, while BamDude reaches it: the chamber light, pause, resume and stop, the bed, nozzle and chamber temperatures, the fans and the air duct, the print speed, homing and the axes, extruding, loading and unloading the AMS, drying, RFID refresh and AMS calibration, a slot's filament and the K-profile it uses, the K-profile table, skipping objects, closing a printer error, the printer's print options and AI detectors, and its calibrations. Each goes to the farm as one of BamDude's own printer commands, so BamDude's rules decide; a command BamDude refuses shows a notification with its reason. The light, the speed level and the fans show the printer's state.
 
 The buttons need the key's **Control Printer** toggle; reading the K-profile table needs only **Read Status**. Without it OrcaSlicer says "This printer is not configured with the hardware this control needs." and nothing is sent.
 
-What BamDude has no command for, OrcaSlicer answers with "This control is not supported on this printer.": the flashing light, the buzzer, the air filter, camera recording, timelapse and resolution, drying by humidity, raw G-code, firmware updates, the H2C nozzle rack and the calibrations OrcaSlicer runs as a file. On a printer with two extruders the speed button shows no level, and loading the external spool from the Device tab is refused, because BamDude cannot tell which holder OrcaSlicer meant.
+What BamDude has no command for, OrcaSlicer answers with "This control is not supported on this printer.": the flashing light, the buzzer, the air filter, camera recording, timelapse and resolution, drying by humidity, raw G-code, firmware updates, the H2C nozzle rack, the calibrations OrcaSlicer runs as a file, and the buttons of OrcaSlicer's printer-error window that resume, stop or ignore — close the window and use the Device tab's own pause, resume and stop. On a printer with two extruders the speed button shows no level, and loading or unloading the external spool from the Device tab is refused, because BamDude cannot tell which holder OrcaSlicer meant. Retrying or stopping a filament change is a BamDude command for the H3C and P3C only; for any other printer a notification says so.
 
 ## :material-send: Print and Send
 
@@ -114,7 +114,7 @@ OrcaSlicer's own **Print** and **Send** buttons open the plugin's window, **Send
 | **Plates** | Which plates of the file to queue. After Print, the plate you sliced is ticked; after Send none are, so a queue job is always your choice. Plates, copies and filament are dimmed while **Only put it in the library** is chosen |
 | **Copies of each plate** | How many queue entries of each plate |
 | **Filament** | **Chosen by BamDude** · **External spool only** · **The slots chosen in OrcaSlicer** (one plate only, and only while the printer's current state still shows those slots) |
-| **Print options** | Bed levelling, flow calibration, timelapse, first-layer inspection as OrcaSlicer's print dialog set them |
+| **Print options** | Bed levelling, flow calibration, nozzle offset calibration, timelapse and first-layer inspection, as OrcaSlicer's Print dialog set them. The window only shows them, and only after **Print**; change them in that dialog. BamDude does not support vibration calibration: when it is ticked there, the window says that it is not sent |
 
 **Print** offers the queue first, **Send** the library first. A notification on OrcaSlicer's Prepare and Preview tabs says where the file went. After Send, OrcaSlicer's own message speaks of "the printer's storage" — that is OrcaSlicer's wording; the file is in BamDude's library.
 
@@ -128,6 +128,8 @@ What happens on the farm is BamDude's usual queue: [Print Queue](/features/print
 
 For a day, while OrcaSlicer is open, the plugin follows each send and says each step once: in the queue, printer chosen, printing, first layer started, finished, failed or cancelled. Nothing is repeated after a restart of OrcaSlicer.
 
+When the server stops answering the key — the key lost a right or was revoked, the connector was switched off, the certificate is no longer accepted — following pauses: a notification says why, and the [history](#history) shows *Following what was sent is paused*. Put the cause right and press **Follow again** there. The queue on the farm goes on regardless.
+
 ### When something does not go as planned
 
 - **Cancel in OrcaSlicer's dialog** returns at once; if the farm already had the request, the plugin asks it to stop what has not started yet.
@@ -135,7 +137,7 @@ For a day, while OrcaSlicer is open, the plugin follows each send and says each 
 - **An answer the farm did not give in time** is shown as *not confirmed yet*, never as a failure, and is checked again when OrcaSlicer starts. Look it up in the tab's [history](#history) instead of sending the same plate twice.
 - **A printer BamDude cannot reach** (switched off, say): OrcaSlicer's Print waits for the printer's firmware version, which the plugin passes on only when BamDude has read it from the printer, so Print's Send button stays grey after "Synchronizing device information timed out". Use **Send** instead: after about half a minute it opens the plugin's window, where the plate can still go to the queue. With **Send puts the file in the library without the window** ticked, Send puts the file in the library instead; untick it on the tab to queue the plate this way.
 - **A printer that is printing or paused**: OrcaSlicer's own Print dialog keeps its Send button grey with "The printer is busy with another print job" while the printer prints, is paused, prepares a print or changes filament. OrcaSlicer checks this itself; the plugin passes on the printer's real state, which the Device tab needs. BamDude would take the plate — its queue waits for the printer. Use **Send**: its window offers **Print when the queue allows**, and the plate waits in the printer's queue. With **Send puts the file in the library without the window** ticked, untick it on the tab first. A paused queue in BamDude stops nothing here: the plate is queued and waits.
-- **A refusal** names its reason in the notification — a right the key lacks, a file with no sliced plate, a file larger than the server takes, and so on.
+- **A refusal** names its reason in the notification — a right the key lacks, a file with no sliced plate, a file larger than the server takes (100 MB unless an administrator changed it), and so on.
 
 ## :material-tab: The BamDude tab
 
@@ -148,8 +150,10 @@ The farm's printers with model, state, progress and remaining time, and **Camera
 This block is for sliced files already on disk — plates you sliced and exported earlier, or files someone gave you — not for the plate open in OrcaSlicer now: that one goes with **Print** (to the chosen printer's queue) and **Send** (to the library). Every file sent from here goes to the [AutoQueue](/features/auto-queue/): BamDude picks a free printer of the model the file was sliced for, which it reads from the file itself, just as when you add a file to the AutoQueue in BamDude.
 
 1. **Export folder** — the full path of a folder on this computer, then **Save the folder**. OrcaSlicer asks for permission to read a new folder at its next start.
-2. **List the files** shows the sliced `.3mf` files in it. Only plain files inside the folder are listed; a link or a file leading outside it is not sent.
+2. **List the files** shows the `.3mf` files in the folder and in two levels of its subfolders, at most 200 of them. Links are not followed, and a file leading outside the folder is not sent. A project that was never sliced is listed as well; sending it is refused with "the file holds no sliced plate".
 3. **Send to the AutoQueue** beside a file opens the plugin's window with no choice of action: the plates (all ticked), the copies of each plate, the filament (**Chosen by BamDude** or **External spool only**) and the library folder. **Send** there puts the file in the library and its plates in the AutoQueue.
+
+The list is good for ten minutes and for one send of each file. After that, or when a file changed on disk, the notification asks you to refresh it: press **List the files** again.
 
 The AutoQueue needs a key that may queue and is not limited to some printers; with any other key the notification says so before anything is sent. A BamDude that cannot take the printer model from the file says so as well: update BamDude.
 
@@ -195,15 +199,17 @@ OrcaSlicer keeps every printer it has seen in its own configuration file, `OrcaS
 | **A web page answered instead of BamDude** | Usually a proxy's sign-in page. Add the headers the proxy needs under **Advanced → Proxy headers** |
 | **The server answered with a redirect** | Enter the final address — for example `https://` instead of `http://`; the plugin never follows a redirect |
 | **API key: BamDude does not accept this API key** | The key was mistyped, revoked or expired. Paste a new one into the key field and save |
-| **Rights: the API key lacks …** | Edit the key in BamDude and tick the toggle named in [Create the API key](#create-the-api-key) |
+| **Rights: the API key lacks …** | Edit the key in BamDude and tick the toggle: **Read Status** for `printers:read`, `camera:view` and `library:read_all`, **Manage Queue** for `queue:create`, **Manage Library** for `library:upload`, **Control Printer** for what it names for the Device tab's buttons (there `kprofiles:read` belongs to **Read Status**). If the toggle is ticked already, the key's owner lacks the right |
+| **Rights: This BamDude has no commands for the Device tab's buttons** | The key is fine: update BamDude. Sending, the farm's state and the camera work all the same |
 | **The connector is switched off on the BamDude server** | An administrator switched the slicer connector off; it is on by default |
 | **Printers: 0**, or none of a model OrcaSlicer knows | The key or its owner may reach no printer, or OrcaSlicer has no profile for their models — only printers of a model it knows are listed |
-| **A send failed and the notification is gone** | Read the plugin's log, `logs/orca-bamdude.log` in the plugin's folder in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows): `orca_plugins/plugin_data/orca_bamdude_any` when installed from a wheel file, `orca_plugins/plugin_data/_subscribed/<account>/<plugin id>` when installed from the Plugin Hub. It has every send's outcome with its reason (when the plugin could not write its history or copy the file, also the error's kind and number), every notification, OrcaSlicer's version and whether sending is on, the connection to the server lost and found again. It never holds the server's address, the key, an access code or a file path, so you can share it |
-| **The file in the library is named after the objects on the plate, not after the project** | OrcaSlicer's Linux AppImage can lose a project name with Cyrillic or other non-Latin letters: its Send or Print dialog then shows an empty name, and the plugin takes the objects' names instead. To choose the name yourself, type it in that dialog before sending |
+| **A send failed and the notification is gone** | Read the plugin's log, `logs/orca-bamdude.log` in the plugin's folder in OrcaSlicer's data folder (`%APPDATA%\OrcaSlicer` on Windows): `orca_plugins/plugin_data/orca_bamdude_any` when installed from a wheel file, `orca_plugins/plugin_data/_subscribed/<account>/<plugin id>` when installed from the Plugin Hub. It has every send's outcome with its reason (when the plugin could not write its history or copy the file, also the error's kind and number), every notification, OrcaSlicer's version and whether sending is on, the connection to the server lost and found again. It never holds the server's address, the key, an access code or a file path, so you can share it; the names of your files and printers are in it |
+| **The file in the library is named after the objects on the plate, not after the project** | OrcaSlicer's Linux AppImage can lose a project name with Cyrillic or other non-Latin letters: its Send or Print dialog then shows an empty name, and the plugin takes the objects' names instead, with the plate's name or number when the project has several. To choose the name yourself, type it in that dialog before sending |
 | **The Device list has printers that are not on your farm, or one printer several times** | OrcaSlicer's own memory of printers it has seen: see [Printers OrcaSlicer remembers](#after-a-server-restore-a-new-address-or-a-new-key) |
 | **The farm's printers are not in the Device list, or Print speaks of a printer of another model** | The agent was chosen in the printer preset but the preset was not saved: [save it](#choose-a-farm-printer), then pick the farm printer on the Device tab |
 | **A Device tab button answers "This printer is not configured with the hardware this control needs."** | The key lacks **Control Printer**: edit the key in BamDude and tick it. A BamDude without the printer commands for slicers answers the same; update it |
 | **A Device tab button answers "This control is not supported on this printer."** | BamDude has no command for it: see [the Device tab's controls](#the-device-tabs-controls) |
+| **"The file list is out of date" or "this file was already sent from the list"** | The export folder's list is good for ten minutes and one send of each file. Press **List the files** and send again |
 | **The tab says "A key is saved" though you entered none** | It is a key from an earlier installation: the settings outlive the plugin's data. Paste your key to replace it, or remove it |
 
 ## :material-delete: Uninstall
