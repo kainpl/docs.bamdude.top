@@ -3,7 +3,7 @@ title: "Privacy & Telemetry"
 description: "What anonymized data BamDude sends, what it never sends, and how to opt out"
 ---
 
-BamDude is self-hosted: your prints, files, printer credentials and inventory never leave your server. The only data BamDude ever sends out is (1) **anonymized usage telemetry** to guide development, and (2) the contents of an **in-app bug report** when you explicitly file one. Both are described in full below. A service you connect yourself – a cloud account, [PrintArmy](/features/drukarmy/), a notification channel – is contacted only for what that connection is for. Of a PrintArmy request you take, your server keeps its number, the product with its files and print parameters, how many you took, your parcels and the photos of the batch. The recipient's address is kept only in the dispatch note you make for the parcel. A report of a parcel sends PrintArmy the quantity, the waybill, your comment and the photos, without the data of the camera.
+BamDude is self-hosted: your prints, files, printer credentials and inventory never leave your server. The only data BamDude ever sends out is (1) **anonymized usage telemetry** to guide development, and (2) the contents of an **in-app bug report** when you explicitly file one. Both are described in full below. A service you connect yourself – BamDude Cloud, a cloud account, [PrintArmy](/features/drukarmy/), a notification channel – is contacted only for what that connection is for. Of a PrintArmy request you take, your server keeps its number, the product with its files and print parameters, how many you took, your parcels and the photos of the batch. The recipient's address is kept only in the dispatch note you make for the parcel. A report of a parcel sends PrintArmy the quantity, the waybill, your comment and the photos, without the data of the camera.
 
 ## :material-chart-box: Anonymized usage telemetry
 
@@ -34,6 +34,15 @@ Once a day BamDude sends a small anonymized snapshot to `https://cloud.bamdude.t
 - Point `TELEMETRY_RELAY_URL` at your own collector to keep the data in-house.
 
 The daily send is fail-silent — it never blocks or disrupts the app.
+
+## :material-cloud-outline: BamDude Cloud
+
+Off until you pair the farm in **Settings → Network → Cloud Link**. From a paired farm the portal gets only the printers you ticked there:
+
+- the printer's name and model, whether it is connected, what it prints and how far it is, its temperatures and errors, and events such as a finished print, which the portal keeps for 30 days; a camera frame and the spool list are sent when they are opened in the portal;
+- its **serial number**, once you have agreed to that on the same page. By it the portal counts the places in your package and sees to it that one printer is not in two accounts. The portal does not keep the number itself: it keeps a fingerprint of it, made with a secret key, its last 4 characters, the printer's name on your farm, and when you ticked and unticked it. They stay after the farm is unpaired: that is how the portal knows a printer it has seen before.
+
+Access codes, IP addresses and your files are never sent. None of this is combined with the anonymous telemetry above, which has no serial numbers.
 
 ## :material-bug: Bug reports
 
