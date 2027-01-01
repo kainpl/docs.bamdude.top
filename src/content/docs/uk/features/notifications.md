@@ -583,7 +583,7 @@ ntfy підтримує рівні пріоритету від `1` (мін.) д�
 | `quiet_hours_enabled` + `quiet_hours_start` / `quiet_hours_end` | Конфіг провайдера | Події всередині вікна викидаються (не чекають — quiet hours це "мовчати", не "відкласти"). |
 | `daily_digest_enabled` + `daily_digest_time` | Конфіг провайдера | Події протягом дня зберігаються в `notification_digest_queue`; коли годинник переходить `daily_digest_time`, BamDude надсилає чергу дайджестом: одним повідомленням або [кількома](#digest-parts), якщо він довгий. Digest виходить у свій час навіть у тихі години провайдера. |
 
-**Telegram (m045)** структурований інакше: бот/provider-row тримає тільки **розклад** (`daily_digest_enabled` + `daily_digest_time`), а per-event opt-in, тихий час і per-chat digest opt-in живуть на кожному рядку `TelegramChat`. Один чат може бути в quiet-годинах, а інший залишатися гучним — обидва живляться одним ботом. Деталі per-chat-полів див. [Налаштування Telegram-бота](/uk/features/telegram-bot/).
+**Telegram (m045)** структурований інакше: бот/provider-row тримає тільки **розклад** (`daily_digest_enabled` + `daily_digest_time`), а per-event opt-in, тихий час, per-chat digest opt-in і його [формат](/uk/features/telegram-bot/#формат-дайджесту) живуть на кожному рядку `TelegramChat`. Один чат може бути в quiet-годинах, а інший залишатися гучним — обидва живляться одним ботом. Деталі per-chat-полів див. [Налаштування Telegram-бота](/uk/features/telegram-bot/).
 
 ---
 
@@ -620,7 +620,7 @@ ntfy підтримує рівні пріоритету від `1` (мін.) д�
 
 ## :material-email-newsletter: Приклад Daily Digest
 
-Коли провайдер має `daily_digest_enabled` + `daily_digest_time` встановлене, кожна подія, яка спрацювала за день, кладеться в чергу і об'єднується в одне summary-повідомлення на digest-час:
+Коли провайдер має `daily_digest_enabled` + `daily_digest_time` встановлене, кожна подія, яка спрацювала за день, кладеться в чергу і об'єднується в одне summary-повідомлення на digest-час. Чат Telegram може натомість отримувати [коротший формат](/uk/features/telegram-bot/#формат-дайджесту). Повний список має такий вигляд:
 
 ```
 Daily Digest - 5 Events

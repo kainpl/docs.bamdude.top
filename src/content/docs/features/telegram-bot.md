@@ -397,7 +397,7 @@ silencing low-priority ones.
 
 Toggle `daily_digest` on a chat to opt that chat into the once-per-day
 summary message. **The digest time is configured on the bot, not on the
-chat** — every opted-in chat receives the same digest at the time set
+chat** — every opted-in chat receives its digest at the time set
 on the provider row's `daily_digest_time`. The chat-card surfaces a
 `📅 HH:MM` badge sourced from the bot's configured time when both ends
 opt in, or an amber `digest off` badge when the chat opted in but the
@@ -412,6 +412,50 @@ The digest is sent at its configured time even when the chat is inside
 its quiet hours. If sending fails, its events are kept for the next
 attempt and dropped after 48 hours; events carried over from an earlier
 day show their date.
+
+#### Digest format
+
+With the daily digest on, the chat's settings offer a **Digest format**:
+
+| Format | What the chat gets |
+|--------|--------------------|
+| **Full event list** | Every event, line by line. This is the default |
+| **Event counts** | One message: how many events there were, and how many of each type |
+| **Yesterday’s production and farm status** | One report: what the farm made yesterday and how it stands now |
+
+The production report has up to four parts:
+
+- **Yesterday's production** – prints completed, failed and stopped, the
+  output after recorded defects, the filament used and the estimated losses.
+  A print belongs to the day it ended on, by the server's clock.
+- **Orders** – up to five orders with their progress, the parts added
+  yesterday and, when the last three days allow an estimate, the time left.
+- **Stock** – full spools in reserve: untouched, 1.75 mm, one colour, without
+  a tag and in no printer. With their weight and, when filament was used in
+  the last week, how many days they last at that pace.
+- **The farm now** – printers online and printing, paused queues, and what
+  needs attention: printers without fresh data, paused prints, plates to
+  clear, HMS errors, low filament and maintenance that is due.
+
+A figure that is not known for every print is left out, not shown as zero.
+**Include costs** adds the cost of the filament, the wear and the losses.
+
+What the chat sees follows its group's permissions and its printers:
+
+| Part | Needs |
+|------|-------|
+| Production | `printers:read`, `stats:read` and `archives:read_all` |
+| Orders | The above, `orders:read` and access to every printer |
+| Stock | The above, `inventory:read` and access to every printer |
+| The farm now | `printers:read`; queues, low filament and maintenance also need `queue:read`, `inventory:read` and `maintenance:read` |
+
+The production report is sent even on a day without a single event. When
+there is nothing to report or the chat may see none of it, the event counts
+come instead.
+
+Both short formats have a **📋 Full event list** button when there were
+events: it opens the list in the chat, page by page. Only the newest digest's
+list opens, and only while the chat still has access to every printer in it.
 
 Two safety rails on the dispatch path:
 

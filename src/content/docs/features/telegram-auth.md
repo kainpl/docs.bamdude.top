@@ -32,7 +32,7 @@ Manage Telegram chats in the web UI at **Settings > Notifications > Telegram Cha
 | **Group** | BamDude group (role) assignment |
 | **Notification Events** | Which events this chat receives |
 | **Quiet Hours** | Time window to suppress notifications |
-| **Daily Digest** | Receive a summary instead of individual messages |
+| **Daily Digest** | One summary a day on top of the individual messages, in the [format](/features/telegram-bot/#digest-format) chosen for the chat |
 | **Active** | Enable/disable the chat |
 
 ---

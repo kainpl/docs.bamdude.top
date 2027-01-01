@@ -583,7 +583,7 @@ Configuration shape varies by provider type — the Telegram bot is special.
 | `quiet_hours_enabled` + `quiet_hours_start` / `quiet_hours_end` | Provider config | Events that fire inside the window are dropped (not queued — quiet hours is "shut up", not "delay"). |
 | `daily_digest_enabled` + `daily_digest_time` | Provider config | Events that fire any time in the day are queued in `notification_digest_queue`; the next time the wall clock crosses `daily_digest_time` BamDude flushes the queue as a digest – one message, or [several](#digest-parts) when it is long. The digest goes out at its time even inside the provider's quiet hours. |
 
-**Telegram (m045)** is structured differently: the bot/provider row keeps only the **schedule** (`daily_digest_enabled` + `daily_digest_time`), while the per-event opt-in, quiet hours, and digest opt-in all live on each `TelegramChat` row. So one chat can be in quiet hours while another stays loud, both fed by the same bot. See [Telegram Bot Setup](/features/telegram-bot/) for the per-chat fields.
+**Telegram (m045)** is structured differently: the bot/provider row keeps only the **schedule** (`daily_digest_enabled` + `daily_digest_time`), while the per-event opt-in, quiet hours, the digest opt-in and its [format](/features/telegram-bot/#digest-format) all live on each `TelegramChat` row. So one chat can be in quiet hours while another stays loud, both fed by the same bot. See [Telegram Bot Setup](/features/telegram-bot/) for the per-chat fields.
 
 ---
 
@@ -620,7 +620,7 @@ There is **one template per event**, for every recipient. As long as you have no
 
 ## :material-email-newsletter: Daily Digest example
 
-When a provider has `daily_digest_enabled` + `daily_digest_time` set, every event that fires during the day is queued and bundled into one summary message at the digest time:
+When a provider has `daily_digest_enabled` + `daily_digest_time` set, every event that fires during the day is queued and bundled into one summary message at the digest time. A Telegram chat can take a [shorter format](/features/telegram-bot/#digest-format) in its place. The full list looks like this:
 
 ```
 Daily Digest - 5 Events
