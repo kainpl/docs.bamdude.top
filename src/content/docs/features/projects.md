@@ -621,6 +621,12 @@ The contact is written together with the dispatch note, or not at all. A custome
 
 With the boxes filled in and [your Nova Poshta key and a dispatch location saved](/reference/settings/#nova-poshta), open **Estimate delivery to a Nova Poshta branch** under them. Choose **From**, the city and the branch, and press **Check price**. BamDude first asks Nova Poshta whether both branches work and take every box by weight and size, then shows the estimated price and who pays. The declared value comes from the location and is one sum for the whole shipment; you can change it here for this shipment only. Nothing is booked and no waybill is made. Delivery to a street address is not estimated, and for a parcel locker the price stays unknown.
 
+#### Checking and linking a waybill { #link-waybill }
+
+Once the parcel has a Nova Poshta waybill, open the dispatch note and unfold **Nova Poshta · verify waybill**. Enter the 14 digits and press **Verify and link existing number**. BamDude finds the waybill with your key and compares it with the note: the recipient's phone and, when the note has boxes, their number. If both agree, the number goes into the note and is marked as linked; if not, nothing changes and you read what differs.
+
+This needs [your Nova Poshta key](/reference/settings/#nova-poshta) and the right to issue the order's goods. One number can be linked to one note only. To move it to another note, or to correct it, change the waybill on the note: the old link goes, and the new number can be checked. A waybill can still be typed without this check.
+
 ### Writing off and issuing in bulk
 
 Two buttons in the Stock section's header work on many rows at once. Both open a picker of what is on the shelves: products in pages, each with its finished-goods positions and its loose counted parts, searchable by product, SKU, part or `SK-` code. Tick a row, tick a product to take all its rows, or tick **Select all on this page**; what you picked stays picked across pages and searches, and the list under the picker sums the rows and units.
