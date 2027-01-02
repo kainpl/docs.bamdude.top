@@ -126,24 +126,7 @@ Rebuild the sidecar images before switching to an unprivileged UID. In a local C
 :::caution[Docker Desktop 4.71 first-build workaround]
 Docker Desktop 4.71 (engine 29.4.1 / compose v5.1.x / buildx 0.33.x-desktop) ships a broken `buildx bake` compose-bridge: `docker compose build` dies immediately with `failed to execute bake: exit status 1` and no further detail, regardless of profile shape. `COMPOSE_BAKE=false` does NOT disable it on this version.
 
-**Workaround for the first build** — force the legacy classic builder; the image is then cached and `compose up -d` reuses it:
-
-```bash
-# bash / zsh
-DOCKER_BUILDKIT=0 COMPOSE_DOCKER_CLI_BUILD=0 \
-  docker compose --profile all build
-docker compose --profile all up -d
-```
-
-```powershell
-# PowerShell
-$env:DOCKER_BUILDKIT = "0"; $env:COMPOSE_DOCKER_CLI_BUILD = "0"
-docker compose --profile all build
-$env:DOCKER_BUILDKIT = $null; $env:COMPOSE_DOCKER_CLI_BUILD = $null
-docker compose --profile all up -d
-```
-
-Or use buildx directly (modern BuildKit, parallel-friendly, faster):
+**Workaround for the first build** — run buildx directly; the image is then cached and `compose up -d` reuses it:
 
 ```bash
 docker buildx bake -f docker-compose.yml orca-slicer-api
@@ -151,7 +134,9 @@ docker buildx bake -f docker-compose.yml bambu-studio-api
 docker compose --profile all up -d
 ```
 
-Older Docker Desktop releases (4.70 and below) and Docker CE on Linux are unaffected — no env vars needed.
+Do not turn BuildKit off (`DOCKER_BUILDKIT=0`) instead: the classic builder does not tell the build which architecture it is for, and the OrcaSlicer image then stops with `Unsupported architecture`.
+
+Older Docker Desktop releases (4.70 and below) and Docker CE on Linux are unaffected.
 :::
 
 ### Running the sidecar(s) on a different host
@@ -165,7 +150,9 @@ You can also override the env-var defaults that BamDude reads at startup: `SLICE
 There are two reasons to rebuild the containers, and the second needs no version change:
 
 - **A newer slicer** — change `ORCA_VERSION` / `BAMBU_VERSION`.
-- **A newer sidecar** — the HTTP wrapper around the slicer is built together with the container, so it is as old as your last build, whatever BamDude it serves. BamDude asks each sidecar for its code version, and when the running one is older than BamDude needs, the Slice dialog says so under the slicer cards: *"This slicer container is older than this BamDude needs: …"*, with the commands below. Slicing keeps working meanwhile, as far as the older container can: some presets may be missing from the lists, a preset the slicer cannot resolve is sliced on the slicer's built-in defaults instead of being [refused](#failure-modes), a setting of -1 (an automatic value, such as Bambu Studio's **Support wall loops**) is sliced with the preset's value instead, and a [slicer's refusal](#failure-modes) shows the slicer's own English line instead of a sentence chosen by the error number.
+- **A newer sidecar** — the HTTP wrapper around the slicer is built together with the container, so it is as old as your last build, whatever BamDude it serves. BamDude asks each sidecar for its version, and when the running one is older than BamDude needs, the Slice dialog says so under the slicer cards, and **Settings → Slicing** under the sidecar's address: *"This slicer container is older than this BamDude needs: …"*, with the commands below. Slicing keeps working meanwhile, as far as the older container can: some presets may be missing from the lists, a preset the slicer cannot resolve is sliced on the slicer's built-in defaults instead of being [refused](#failure-modes), a setting of -1 (an automatic value, such as Bambu Studio's **Support wall loops**) is sliced with the preset's value instead, and a [slicer's refusal](#failure-modes) shows the slicer's own English line instead of a sentence chosen by the error number.
+
+Which version you run stands under each slicer in **Settings → Slicing** and in **Information → Services → Slicers**: *API 1.10.0 (needs 1.8.0 or later) · Node.js 26.15.1 · build ff37f06* — the version of the wrapper beside the oldest one BamDude works with in full, the Node.js it runs on and the commit of its source the image was built from. It is not the slicer's own version, which stands beside the slicer's state. A container built from an older source names its version only, and the oldest ones not even that (*API version not reported*).
 
 Either way, rebuild and restart:
 
@@ -599,9 +586,9 @@ A model painted with several filaments in the slicer keeps its colours when slic
 
 The state of the slicers surfaces in three places, sharing one React Query cache + the `GET /api/v1/slicer/health/{slicer}` endpoint (30 s in-process cache):
 
-- **Settings → Slicing** — a status for each slicer: the version when it is ready, else the error or the [state of the installed slicer](#installed-slicer).
+- **Settings → Slicing** — a status for each slicer: the version when it is ready, else the error or the [state of the installed slicer](#installed-slicer); under it the [version of the service](#updating-the-sidecars) that runs the slicer, with a note when a container is older than BamDude needs.
 - **Slice modal** — the picker cards each carry a live health badge (see above), and a note under them when the picked slicer's container is older than BamDude needs — see [Updating the sidecars](#updating-the-sidecars) — or when the installed slicer is of another version than BamDude is checked with.
-- **Information → Services → Slicers** — version, state and where it runs for each slicer: the address of a sidecar, or the number of restarts of an installed one's service (auto-refresh 30 s alongside the rest of system info).
+- **Information → Services → Slicers** — version, state and where it runs for each slicer: the address of a sidecar, or the number of restarts of an installed one's service; and the version of the service, its Node.js and its build (auto-refresh 30 s alongside the rest of system info).
 
 A persistent toast in the bottom-right tracks the job: live progress percent + elapsed time, replaced by a transient success / error toast on completion. The sliced output lands in the same library folder with `.gcode.3mf` extension and `source_type='sliced'` provenance — the original file is untouched.
 

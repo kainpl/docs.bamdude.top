@@ -19,7 +19,7 @@ The [changelog](https://github.com/kainpl/bamdude/blob/main/CHANGELOG.md) lists 
 
 - **Everyone signs in again, and API keys are replaced.** Sessions, API keys and long-lived camera/monitor tokens now belong to accounts that cannot be recreated. Old API keys (Bambuddy's `bb_…` keys included) and long-lived tokens are retired at the first start; reissue a key for each integration with only the printers and rights it needs. See [API keys](/features/api-keys/) and [Authentication](/features/authentication/).
 - **Scheduled Git backups wait for an administrator.** They stay paused until an administrator saves each configuration again — see [Git backup](/features/backup/).
-- **Rebuild the slicer containers** if you run them: `cd slicer-api && docker compose --profile all build --no-cache && docker compose --profile all up -d`. The Slice dialog says when they are older than BamDude needs — see [Updating the sidecars](/features/slicer-api/#updating-the-sidecars).
+- **Rebuild the slicer containers** if you run them: `cd slicer-api && docker compose --profile all build --no-cache && docker compose --profile all up -d`. The Slice dialog and **Settings → Slicing** say when they are older than BamDude needs — see [Updating the sidecars](/features/slicer-api/#updating-the-sidecars).
 - **The first start runs 62 database migrations** (m216–m278). On a large farm database this can take a few minutes; let it finish.
 
 ### Coming from a version before 0.7.2
