@@ -113,6 +113,9 @@ The same authenticated `/api/v1/metrics` endpoint also exports the following **g
 | `bamdude_print_output_window_prints` | Completed plates by `window` and `review` (`checked` or `unchecked`). |
 | `bamdude_print_output_window_known_prints` | Plates with a known estimate by `window` and `review`. A fully rejected plate counts with an estimate of 0 g. |
 | `bamdude_print_output_window_estimated_grams` | Estimated usable filament by `window` and `review`. Each item gets an equal share of the plate's filament, including supports. Recorded defects reduce that share. Unchecked output is provisional. |
+| `bamdude_shipping_window_dispatches{window}` | Confirmed Nova Poshta dispatches issued in the last `24h`, `7d` or `30d`. Each dispatch counts once across all boxes while the waybill matches the dispatch note. |
+| `bamdude_shipping_window_unknown_expense{window}` | Dispatches in that window without a recorded sender payment. An explicit zero counts as known. |
+| `bamdude_shipping_window_sender_expense_uah{window}` | Sum of recorded sender payments in UAH for those dispatches. Quotes and carrier prices are excluded. If all payments are unknown the value is `NaN`. An empty window gives 0. |
 | `bamdude_production_snapshot_timestamp_seconds` | UTC collection time. Multiple SQL reads are not an immutable production snapshot. |
 | `bamdude_print_loss_window_prints` | Number of affected plates per `window`, `reason` and `basis`. Each plate counts once. Dispatch errors are excluded. |
 | `bamdude_print_loss_window_known_prints` | Plates with known weight (`component="grams"`) or cost (`component="cost"`) by `window`, `reason` and `basis`. Explicit zeros count. |
