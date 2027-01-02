@@ -33,6 +33,8 @@ In the settings window enter your **server URL** and an **API key**. The key nee
 - **Manage Library** — the slicer hand-off uploads plates into your library;
 - **Print labels on a desk printer** — the label poller claims jobs and reports results.
 
+A computer that only prints labels needs just the second one.
+
 The connection check does more than ping: it **proves the key can actually write**, so a wrong-scope key fails at setup time rather than at the first real hand-off.
 
 :::note[One identity per machine]
@@ -63,6 +65,23 @@ From there it polls your server's label queue: BamDude renders the label to a 1-
 :::caution[The NIIMBOT desktop app holds the port exclusively]
 While it runs, nothing else can open the printer and the error is a bare "Access is denied". Close it first.
 :::
+
+## :material-package-variant: Role 3 — parcel labels on Windows printers { #windows-parcels }
+
+Any printer installed in Windows, a label roll or an office printer with A4 or A3, can print the PrintArmy stickers and Nova Poshta labels of a [dispatch note](/features/projects/#link-waybill).
+
+1. In Windows, set the printer's default paper and resolution. A 100 mm square has to fit the area it can print; A4 and A3 are used upright.
+2. In Bridge, open **Label printer → Windows parcel printers** and press **Select** beside each printer you want. A printer that cannot be used says why. Printers that only write a file, such as PDF, are left out.
+3. Press **Start parcel printers**. They then start together with Bridge; the tray menu stops and starts them too.
+4. In BamDude, turn on label printers and approve each printer in **Settings → Filament → Marking**. Compare the last six characters of its id with the ones Bridge shows.
+5. On the dispatch note, unfold **Print profiles**, choose the printer in **Desktop queue** and press **Print via Bridge**. BamDude names the document, the printer and the number of copies and asks before it sends anything.
+
+- **A label is never printed twice by itself.** If Bridge does not say within five minutes how it went, BamDude tells you to check the printer. When the answer comes later, the status is put right. To print again, press the button again.
+- **Submitted to driver** means that Windows took the page. Whether the label came out of the printer, only you can see.
+- **Changed paper or resolution needs a new approval.** Bridge shows **Media changed**: press **Pair again**, approve the new entry in BamDude and choose it in the print profile. Forget the old entry once nothing waits in its queue.
+- **The labels keep their size.** They are drawn once, for 203 or 300 dpi, and never scaled. 600 and 1200 dpi printers repeat each dot a whole number of times.
+- **A label waits for a computer that is off** and comes out when Bridge is back. If the waybill has changed meanwhile, cancel the old job under **Settings → Filament → Marking**.
+- The picture of a label is deleted from BamDude as soon as its job has ended. The documents saved with the dispatch note stay.
 
 ## :material-help-circle: Troubleshooting
 
