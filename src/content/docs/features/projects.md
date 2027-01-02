@@ -627,6 +627,8 @@ Once the parcel has a Nova Poshta waybill, open the dispatch note and unfold **N
 
 This needs [your Nova Poshta key](/reference/settings/#nova-poshta) and the right to issue the order's goods. One number can be linked to one note only. To move it to another note, or to correct it, change the waybill on the note: the old link goes, and the new number can be checked. A waybill can still be typed without this check.
 
+**Labels for the boxes.** Once the number is linked, press **Save Nova Poshta markings**. BamDude takes the carrier's 100 × 100 mm label PDF with your key and keeps it with the note: **Original PDF** as it came, and **Place 1**, **Place 2** and so on, one file for each box. From then on they are downloaded from BamDude, without asking Nova Poshta again. Every page is first checked against the waybill and the number of boxes, and if anything does not match, nothing is saved; take the labels from your Nova Poshta account then. A set holds up to 50 boxes. Only the person who linked the waybill can save and download them. Once the waybill number on the note is changed, the saved labels are no longer offered. The files hold the recipient's details, and so does every backup of BamDude.
+
 ### Writing off and issuing in bulk
 
 Two buttons in the Stock section's header work on many rows at once. Both open a picker of what is on the shelves: products in pages, each with its finished-goods positions and its loose counted parts, searchable by product, SKU, part or `SK-` code. Tick a row, tick a product to take all its rows, or tick **Select all on this page**; what you picked stays picked across pages and searches, and the list under the picker sums the rows and units.
