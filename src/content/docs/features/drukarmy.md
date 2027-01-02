@@ -298,6 +298,10 @@ The **PrintArmy** block lists every parcel: its dispatch note, the units, the wa
 
 **Reported on PrintArmy's site.** A parcel you reported there stands in the list as **On the PrintArmy site**. **Write the dispatch note** opens the issue window with its quantity and waybill and sends no second report. When its note exists already, press **This is DN-…**.
 
+**Save the sticker.** Once PrintArmy has accepted the parcel and the waybill numbers match, open **Saved documents** on the parcel and press **Save sticker with this dispatch note**. You need permission to issue the goods. You can download the saved PDF again even when PrintArmy is offline.
+
+Changing the waybill number marks the previous PDF **Outdated · do not ship**. Changing only the spacing keeps the same version. If you return to the original number, save a fresh sticker once the numbers match again. The saved PDFs contain the recipient’s name, phone number and address and are included in every database backup.
+
 ### Closing the request { #closing }
 
 When everything taken is shipped, PrintArmy marks the request done. Once the order is completed too and every report is there, BamDude moves the request to your archive at PrintArmy. If you bring it back from the archive there, BamDude leaves it alone.
