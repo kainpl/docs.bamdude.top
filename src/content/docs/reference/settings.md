@@ -258,6 +258,18 @@ Has no settings key: an administrator connects the installation on the **Kotushk
 |---|---|---|
 | `KOTUSHKIN_API_BASE` | `https://kotushkin.com` | The Kotushkin site and API. A connection belongs to the address that issued it and is sent nowhere else: after this changes, an administrator connects again. |
 
+### Nova Poshta
+
+Has no settings key: each person keeps their own API key and dispatch locations on the page *Settings → Nova Poshta*. It is there for whoever may issue an order's goods (`orders:read`, `orders:update` and `stock:move`); an API key of BamDude has no such settings.
+
+1. Paste your key from the Nova Poshta business account and press **Save key**. It is stored encrypted and never shown again. **Check connection** asks Nova Poshta for your senders and says how many there are.
+2. Press **Add location**, choose the sender and the contact, then where you dispatch from: a **Branch** or a **Pickup address**.
+3. Name the location, and set who pays, how, and the **Declared value for the entire shipment**. Press **Save location**.
+
+You can keep up to 32 locations. The first one is the default; **Set as default** moves another to its place. **Verify and replace** takes a new key only if the senders, contacts and addresses of your saved locations are found with it, otherwise the old key stays. **Remove key** leaves the locations.
+
+What the key is for: [the price of a delivery](/features/projects/#delivery-price). Over plain HTTP the key travels from your browser unencrypted, and the page says so.
+
 ### PrintArmy
 
 Has no settings key: each person connects their own account on the **PrintArmy** card under *Settings → Network* and chooses there [where the files of the requests they take go](/features/drukarmy/#files) – see [PrintArmy](/features/drukarmy/).
