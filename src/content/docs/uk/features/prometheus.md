@@ -113,6 +113,9 @@ curl -H "Authorization: Bearer YOUR_TOKEN" http://bamdude:8000/api/v1/metrics
 | `bamdude_print_output_window_prints` | Завершені пластини за періодом `window` і станом перевірки `review` (`checked` або `unchecked`). |
 | `bamdude_print_output_window_known_prints` | Кількість пластин із відомою оцінкою за `window` і `review`. Повністю забракована пластина дає 0 г і входить до цієї кількості. |
 | `bamdude_print_output_window_estimated_grams` | Оцінка маси придатних виробів за `window` і `review`. Філамент пластини разом із підтримками ділимо порівну між виробами й віднімаємо частку браку. До перевірки оцінка попередня. |
+| `bamdude_shipping_window_dispatches{window}` | Підтверджені відправлення Нової пошти за часом видачі за останні `24h`, `7d` або `30d`. Відправлення з кількома місцями враховується один раз, доки номер ТТН збігається з номером у видатковій накладній. |
+| `bamdude_shipping_window_unknown_expense{window}` | Відправлення за цей період без запису про суму оплати відправником. Явно вказаний нуль вважається відомою сумою. |
+| `bamdude_shipping_window_sender_expense_uah{window}` | Сума записаних оплат відправника в гривнях за ці відправлення. Оцінка й ціна перевізника до суми не входять. Якщо всі суми невідомі, значення дорівнює `NaN`. Якщо відправлень немає, значення дорівнює 0. |
 | `bamdude_production_snapshot_timestamp_seconds` | Час збору UTC. Кілька SQL-запитів не є незмінним знімком виробництва. |
 | `bamdude_print_loss_window_prints` | Кількість пластин із втратами за періодом `window`, причиною `reason` і способом оцінки `basis`. Кожну пластину враховано один раз. Помилки відправки виключено. |
 | `bamdude_print_loss_window_known_prints` | Кількість пластин із відомою масою (`component="grams"`) або вартістю (`component="cost"`) за `window`, `reason` і `basis`. Нульові значення також враховано. |
