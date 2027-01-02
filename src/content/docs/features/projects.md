@@ -619,7 +619,7 @@ The contact is written together with the dispatch note, or not at all. A custome
 
 #### The price of a delivery { #delivery-price }
 
-With the boxes filled in and [your Nova Poshta key and a dispatch location saved](/reference/settings/#nova-poshta), open **Estimate delivery to a Nova Poshta branch** under them. Choose **From**, the city and the branch, and press **Check price**. BamDude first asks Nova Poshta whether both branches work and take every box by weight and size, then shows the estimated price and who pays. The declared value comes from the location and is one sum for the whole shipment; you can change it here for this shipment only. Nothing is booked and no waybill is made. Delivery to a street address is not estimated, and for a parcel locker the price stays unknown.
+With the boxes filled in and [your Nova Poshta key and a dispatch location saved](/reference/settings/#nova-poshta), open **Estimate delivery to a Nova Poshta branch** under them. Choose **From**, the city and the branch, and the price is worked out by itself; **Check price** asks again. For a [PrintArmy request](/features/drukarmy/#recipient) the city and the branch are filled in when exactly one match is found, and you can pick others. BamDude first asks Nova Poshta whether both branches work and take every box by weight and size, then shows the estimated price and who pays. The declared value comes from the location and is one sum for the whole shipment; you can change it here for this shipment only. Nothing is booked and no waybill is made. Delivery to a street address is not estimated, and for a parcel locker the price stays unknown.
 
 #### Checking and linking a waybill { #link-waybill }
 

@@ -277,7 +277,7 @@ When the answer got lost on the way and you press **Execute** again, no second d
 
 ### The recipient { #recipient }
 
-BamDude reads the recipient from PrintArmy each time the window opens and fills in the name, the phone and the address; you can correct them. What does not fit the fields stands beside them under **PrintArmy also says**. The address is written into the dispatch note and nowhere else, and such a recipient is not saved among the customer's contacts.
+BamDude reads the recipient from PrintArmy each time the window opens and fills in the name, the phone and the address; you can correct them. What does not fit the fields stands beside them under **PrintArmy also says**. The city and the branch also go into the [price of the delivery](/features/projects/#delivery-price). The address is written into the dispatch note and nowhere else, and such a recipient is not saved among the customer's contacts.
 
 ### Photos of the batch { #batch-photos }
 
