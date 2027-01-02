@@ -306,6 +306,10 @@ When you complete an order and less is shipped than taken, nothing happens at Pr
 
 ---
 
+In **Assemble project**, choose **Split STL** when the file has separate parts. Check the previews and the proposed names, tick the confirmation and press **Update this kit**. Each part appears separately in the order, takes the original model's count per kit and gets its own plates. Large STLs are checked when you press **Split STL**.
+
+A later order using the same STL uses the names already saved for those parts and keeps print settings edited by hand. If the library file gets a new version, choose **Split the new STL version** and check which solid goes with each name before confirming. The quantity taken from PrintArmy stays the same.
+
 ## :material-folder-outline: Where the files go { #files }
 
 Each person chooses it on the card, under **Where the files go**:
